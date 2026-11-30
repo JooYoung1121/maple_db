@@ -159,8 +159,9 @@ async def _maybe_send_weekly_news_reminder(conn):
 
     kst = timezone(timedelta(hours=9))
     now = datetime.now(kst)
-    week_start = (now - timedelta(days=now.weekday())).strftime("%Y-%m-%d")
-    week_end = now.strftime("%Y-%m-%d")
+    monday = now - timedelta(days=now.weekday())
+    week_start = (monday - timedelta(days=7)).strftime("%Y-%m-%d")
+    week_end = (monday - timedelta(days=1)).strftime("%Y-%m-%d")
 
     row = conn.execute(
         "SELECT value FROM bot_settings WHERE key='weekly_news_reminder_sent_week'"
@@ -183,7 +184,7 @@ async def _maybe_send_weekly_news_reminder(conn):
         (week_start, week_end),
     ).fetchone()[0]
     if official == 0 and community == 0:
-        print("[scheduler] 주간 메랜 리마인더 스킵 — 이번 주 원자재 없음")
+        print("[scheduler] 주간 메랜 리마인더 스킵 — 발행 대상 주간 원자재 없음")
         return
 
     top_titles = [
@@ -250,9 +251,9 @@ async def _channel_video_job():
 
 
 async def _weekly_reminder_job():
-    """매주 일요일 WEEKLY_REMINDER_HOUR시(KST, 기본 8시)에 발행 리마인더 전송.
+    """매주 월요일 WEEKLY_REMINDER_HOUR시(KST, 기본 8시)에 발행 리마인더 전송.
 
-    재시작으로 정각을 놓친 경우에도 일요일 당일이면 즉시 캐치업한다
+    재시작으로 정각을 놓친 경우에도 월요일 당일이면 즉시 캐치업한다
     (주간 중복 방지는 _maybe_send_weekly_news_reminder의 sent_week 키가 담당).
     """
     from datetime import datetime, timedelta, timezone
@@ -261,8 +262,8 @@ async def _weekly_reminder_job():
     hour = _reminder_hour()
     while True:
         now = datetime.now(kst)
-        # 캐치업: 일요일이고 발송 시각이 지났으면 바로 시도 (이미 보냈으면 내부에서 스킵)
-        if now.weekday() == 6 and now.hour >= hour:
+        # 캐치업: 월요일이고 발송 시각이 지났으면 바로 시도 (이미 보냈으면 내부에서 스킵)
+        if now.weekday() == 0 and now.hour >= hour:
             try:
                 conn = get_connection()
                 await _maybe_send_weekly_news_reminder(conn)
@@ -271,8 +272,8 @@ async def _weekly_reminder_job():
                 print(f"[scheduler] 주간 메랜 리마인더 오류: {e}")
             now = datetime.now(kst)
 
-        # 다음 일요일 hour시까지 대기
-        days_ahead = (6 - now.weekday()) % 7
+        # 다음 월요일 hour시까지 대기
+        days_ahead = -now.weekday() % 7
         target = (now + timedelta(days=days_ahead)).replace(
             hour=hour, minute=0, second=0, microsecond=0
         )

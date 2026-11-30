@@ -270,8 +270,8 @@ python scripts/weekly_news_generate.py publish --yes
     <string>cd /path/to/maple_db && .venv/bin/python scripts/weekly_news_generate.py all</string>
   </array>
   <key>StartCalendarInterval</key><dict>
-    <key>Weekday</key><integer>0</integer>  <!-- 일요일 -->
-    <key>Hour</key><integer>21</integer>
+    <key>Weekday</key><integer>1</integer>  <!-- 월요일 -->
+    <key>Hour</key><integer>8</integer>
     <key>Minute</key><integer>0</integer>
   </dict>
 </dict></plist>

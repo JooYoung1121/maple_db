@@ -233,6 +233,8 @@ web/ 프론트는 v3.18.0(2026-06-23)부터 "픽셀 어드벤처" 디자인 시�
 
 ## project_weekly_news
 
+**현재 운영 기준 (2026-11-30 변경):** 매주 월요일 오전 8시 KST에 직전 월요일~일요일 소식을 발행한다. Orca 자동화 `187cd0ce-fde3-4cba-adb4-4a9e3c24cfc6`를 활성 등록했다(`0 8 * * 1`, `Asia/Seoul`, Codex, origin/main 기반 새 worktree). 실행 호스트의 Orca가 동작해야 한다. 기발행 주차는 건너뛰며, 취재·작성·이미지 검수·audit·라이브 발행·DB 반영 PR까지 진행하고 자동 머지는 하지 않는다. 아래 일요일 관련 기록은 과거 이력이다. 로컬 Python 환경은 `/Users/user/Desktop/maple_db/.venv/bin/python`이다.
+
 *분류: memory · 주간 메랜(주간 뉴스) 발행 파이프라인 — 디시 수집은 로컬 crawl 필수(서버 IP 차단으로 서버 자동 수집은 항상 0건), 호 생성·발행은 로컬 claude -p*
 
 주간 메랜(/weekly, v3.27.0)은 2단 파이프라인: ① 서버가 디시 메이플랜드 갤러리를 `COMMUNITY_CRAWL_INTERVAL_MINUTES`(기본 360분) 주기로 `community_posts`에 수집(발췌 300자+링크만, 저작권 정책) ② 주 1회 로컬에서 `scripts/weekly_news_generate.py` collect→generate(claude -p, 프롬프트 `.claude/commands/weekly-news.md`)→publish.

@@ -151,7 +151,7 @@ def update_discord_settings(body: SettingsUpdate, request: Request):
 async def weekly_reminder_test(request: Request):
     """주간 메랜 리마인더 테스트 전송 — 요일 조건·주간 중복 방지 없이 즉시 발송.
 
-    실제 일요일 알림과 동일한 채널(weekly_reminder_channel_id, 미설정 시 기본 채널)과
+    실제 월요일 알림과 동일한 채널(weekly_reminder_channel_id, 미설정 시 기본 채널)과
     동일한 메시지 형식을 사용한다.
     """
     _check_admin(request)
@@ -163,8 +163,9 @@ async def weekly_reminder_test(request: Request):
 
     kst = timezone(timedelta(hours=9))
     now = datetime.now(kst)
-    week_start = (now - timedelta(days=now.weekday())).strftime("%Y-%m-%d")
-    week_end = now.strftime("%Y-%m-%d")
+    monday = now - timedelta(days=now.weekday())
+    week_start = (monday - timedelta(days=7)).strftime("%Y-%m-%d")
+    week_end = (monday - timedelta(days=1)).strftime("%Y-%m-%d")
 
     conn = get_connection()
     try:

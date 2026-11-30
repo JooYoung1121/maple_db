@@ -15,6 +15,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.28.1",
+    date: "2026-11-30",
+    type: "patch",
+    title: "주간 메랜 월요일 아침 발행",
+    pages: ["/weekly"],
+    features: [{ category: "주간 메랜", items: ["정기 발행을 월요일 오전 8시로 옮깁니다.", "지난주 월요일부터 일요일까지의 소식을 한 호에 담습니다."] }],
+  },
+  {
     version: "4.28.0", date: "2026-11-27", type: "minor",
     title: "네오도쿄 Part. 1 가이드 · 리버스 무기 전체 선택",
     pages: ["/neo-tokyo", "/reverse-sim", "/mobs", "/maps", "/quests", "/maker"],

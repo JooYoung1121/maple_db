@@ -271,7 +271,7 @@ class MapleBot(discord.Client):
         community_count: int,
         top_titles: list[str],
     ):
-        """주간 메랜 발행 리마인더 — 일요일 저녁, 이번 주 원자재 현황 알림.
+        """주간 메랜 발행 리마인더 — 월요일 오전, 지난주 원자재 현황 알림.
 
         발행 완료 알림(길드 공지 채널)과 달리, 별도 리마인더 채널이 설정돼 있으면
         그쪽으로만 보낸다 (작성자 개인용 알림).
@@ -289,7 +289,7 @@ class MapleBot(discord.Client):
             ch = await self._get_channel()
         if not ch:
             return
-        desc_lines = [f"**이번 주** {week_start} ~ {week_end}"]
+        desc_lines = [f"**발행 대상 주간** {week_start} ~ {week_end}"]
         if community_count > 0:
             desc_lines.append(
                 f"공식 소식 **{official_count}건** · 커뮤니티 인기글 **{community_count}건** 쌓였습니다."
@@ -301,7 +301,7 @@ class MapleBot(discord.Client):
             )
         if top_titles:
             desc_lines.append("")
-            desc_lines.append("이번 주 커뮤니티 화제글:")
+            desc_lines.append("발행 대상 주간 커뮤니티 화제글:")
             desc_lines.extend(f"- {t}" for t in top_titles)
         desc_lines.append("")
         desc_lines.append("로컬에서 발행을 실행하세요:")
