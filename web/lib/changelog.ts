@@ -15,6 +15,18 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.29.0",
+    date: "2026-12-01",
+    type: "minor",
+    title: "인기 사냥터 경험치 제보 · 네오도쿄 후속 공략",
+    pages: ["/hunt", "/weekly", "/neo-tokyo", "/items/1092049"],
+    features: [
+      { category: "사냥터", items: ["판테3·스푸키 입구·빨간코 소굴3의 솔플/파사 경험치 제보 7건", "조건·게시일·출처를 함께 표시하고 분당 보고값과 시간당 환산값 구분"] },
+      { category: "주간 메랜", items: ["정기 발행을 월요일 오전 8시로 옮깁니다.", "지난주 월요일부터 일요일까지의 소식을 한 호에 담습니다.", "22호 공식·커뮤니티 출처와 저장본을 재점검했습니다."] },
+      { category: "네오도쿄", items: ["갑주 무사 처치 조건 삭제와 베르가모트·스나이핑 후속 수정 반영", "보스 4종의 길뚫·전투 확인 사항과 커뮤니티 공략 출처 보강", "드래곤 칸쟈르 완성품 제보를 기본 옵션과 구분해 안내"] },
+    ],
+  },
+  {
     version: "4.28.0", date: "2026-11-27", type: "minor",
     title: "네오도쿄 Part. 1 가이드 · 리버스 무기 전체 선택",
     pages: ["/neo-tokyo", "/reverse-sim", "/mobs", "/maps", "/quests", "/maker"],

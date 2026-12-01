@@ -62,6 +62,26 @@ class NeoTokyoTests(unittest.TestCase):
         for f in ['neo_tokyo','reverse_weapons']:
             self.assertIn(f'COPY data/{f}.json data/{f}.json',docker)
 
+    def test_followup_keeps_community_evidence_separate(self):
+        bosses = {m['id'] for m in self.data['monsters'] if m['boss']}
+        self.assertEqual({b['id'] for b in self.data['boss_guides']}, bosses)
+        for boss in self.data['boss_guides']:
+            self.assertTrue(boss['pending'])
+            for tip in boss['tips']:
+                self.assertIn(tip['status'], ['official', 'community'])
+                self.assertTrue(tip['source'].startswith('https://'))
+                if tip['status'] == 'official':
+                    self.assertTrue(tip['source'].startswith('https://maple.land/'))
+        first = self.data['quest_steps'][0]
+        self.assertIn('삭제', first['description'])
+        self.assertEqual(first['source'], self.data['hotfix_source'])
+        notes = json.loads((ROOT/'data/equipment_notes.json').read_text())
+        shield = notes['items']['1092049']
+        self.assertTrue(shield['publish'])
+        self.assertIn('강화보석', shield['note'])
+        self.assertIn('기본', shield['note'])
+        self.assertNotIn('stats', shield)
+
 
 if __name__=='__main__':
     unittest.main()

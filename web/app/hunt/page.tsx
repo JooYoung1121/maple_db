@@ -3,6 +3,7 @@ import NeoTokyoLink from "@/components/NeoTokyoLink";
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
+import HuntExpReports from "@/components/HuntExpReports";
 import HuntSeatMarket from "@/components/HuntSeatMarket";
 import { HUNTING_SPOTS, BURNING, isBurningActive, type HuntingSpot } from "@/data/huntingSpots";
 
@@ -128,6 +129,7 @@ export default function HuntPage() {
 
       <NeoTokyoLink section="maps" />
       <div className="mb-6"><HuntSeatMarket /></div>
+      <HuntExpReports />
 
       {/* 입력 영역 */}
       <div className="pixel-panel p-5 mb-6">

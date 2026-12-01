@@ -56,11 +56,10 @@ MAX_CARD_COUNT = 3
 
 
 def _default_week_start() -> str:
-    """일요일 실행 시 이번 주(월~일), 그 외엔 지난주 월요일."""
+    """월요일 오전 발행 기준: 직전 완료된 주의 월요일."""
     today = datetime.now(KST).date()
     monday = today - timedelta(days=today.weekday())
-    if today.weekday() != 6:  # 일요일이 아니면 지난주
-        monday -= timedelta(days=7)
+    monday -= timedelta(days=7)
     return monday.strftime("%Y-%m-%d")
 
 

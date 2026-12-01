@@ -59,7 +59,7 @@
 - 퀴즈류에서는 900만번대 특수 몹(id ≥ 9000000)을 제외합니다. 도감 노출 판단은 레퍼런스 화이트리스트로 합니다.
 
 ## 7. 정기 운영 업무
-- **주간 메랜(신문)**: 매주 일요일 발행합니다.
+- **주간 메랜(신문)**: 매주 월요일 오전 8시(KST), 지난주 월~일 소식을 발행합니다.
   - 절차는 `.claude/commands/weekly-news.md`와 `scripts/weekly_news_generate.py`, knowledge.md의 `project_weekly_news` 절을 봅니다.
   - 디시 수집은 로컬에서만 돌립니다(서버 IP 차단).
   - 발행 후 `data/maple.db` 반영 커밋과 PR까지 해야 완료입니다.

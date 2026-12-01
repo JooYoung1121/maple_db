@@ -3,17 +3,33 @@ import asyncio
 import sqlite3
 import tempfile
 import unittest
+from datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
 
 from starlette.requests import Request
 from api.routes import weekly_news
 from scripts.weekly_news_generate import (
+    _default_week_start,
     _material_digest,
     _normalize_issue_title,
     validate_issue,
 )
 from scripts.weekly_news_render import render_issue_images
+
+
+class PublicationWeekTests(unittest.TestCase):
+    def test_monday_publication_uses_previous_complete_week(self):
+        for today, expected in [
+            ("2026-11-30", "2026-11-23"),
+            ("2026-12-01", "2026-11-23"),
+            ("2026-12-06", "2026-11-23"),
+            ("2026-12-07", "2026-11-30"),
+            ("2027-01-04", "2026-12-28"),
+        ]:
+            with self.subTest(today=today), patch("scripts.weekly_news_generate.datetime") as clock:
+                clock.now.return_value = datetime.fromisoformat(today)
+                self.assertEqual(_default_week_start(), expected)
 
 
 def sample_material():
