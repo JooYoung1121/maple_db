@@ -9,4 +9,9 @@ export interface NeoTokyoData {
   quest_steps: { title: string; description: string; status: string; source?: string }[];
   crystal_ilbi: { manual_npc: string; manual_location: string; manual_currency: string; manual_cost: number; manual_source: string; note: string };
   other_changes: string[]; notes: string[];
+  hotfix_source: string;
+  boss_guides: { id: number; name: string; difficulty: string; unlock: string;
+    tips: { text: string; status: string; source: string }[]; pending: string }[];
+  item_reports: { id: number; name: string; status: string; source: string;
+    observed: string; caution: string }[];
 }

@@ -16,11 +16,14 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     version: "4.28.1",
-    date: "2026-11-30",
+    date: "2026-12-01",
     type: "patch",
-    title: "주간 메랜 월요일 아침 발행",
-    pages: ["/weekly"],
-    features: [{ category: "주간 메랜", items: ["정기 발행을 월요일 오전 8시로 옮깁니다.", "지난주 월요일부터 일요일까지의 소식을 한 호에 담습니다."] }],
+    title: "네오도쿄 후속 공략 · 주간 메랜 발행 점검",
+    pages: ["/weekly", "/neo-tokyo", "/items/1092049"],
+    features: [
+      { category: "주간 메랜", items: ["정기 발행을 월요일 오전 8시로 옮깁니다.", "지난주 월요일부터 일요일까지의 소식을 한 호에 담습니다.", "22호 공식·커뮤니티 출처와 저장본을 재점검했습니다."] },
+      { category: "네오도쿄", items: ["갑주 무사 처치 조건 삭제와 베르가모트·스나이핑 후속 수정 반영", "보스 4종의 길뚫·전투 확인 사항과 커뮤니티 공략 출처 보강", "드래곤 칸쟈르 완성품 제보를 기본 옵션과 구분해 안내"] },
+    ],
   },
   {
     version: "4.28.0", date: "2026-11-27", type: "minor",
