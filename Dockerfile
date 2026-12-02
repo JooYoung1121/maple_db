@@ -15,6 +15,7 @@ RUN pip install --no-cache-dir -r crawler/requirements.txt -r api/requirements.t
 # 소스 복사
 COPY crawler/ crawler/
 COPY api/ api/
+COPY web/data/expTable.json web/data/expTable.json
 
 # 데이터 디렉토리
 RUN mkdir -p data/cache
