@@ -15,6 +15,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.30.1",
+    date: "2026-12-02",
+    type: "patch",
+    title: "사냥 정산: 인벤토리 보유 메소로 수익 계산",
+    pages: ["/exp"],
+    features: [
+      { category: "사냥 정산", items: ["사냥 전·후 인벤토리 보유 메소를 입력하면 주운 메소를 자동 계산합니다.", "사냥 중 쓴 메소(물약 보충·자리값)와 판매 수입을 보정해 물약 원가·판매대금이 중복 계산되지 않습니다.", "이전 기록은 주운 메소 직접 입력 방식으로 그대로 열립니다."] },
+    ],
+  },
+  {
     version: "4.30.0",
     date: "2026-12-02",
     type: "minor",

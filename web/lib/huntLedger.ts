@@ -7,6 +7,9 @@ export interface HuntData {
   map_name: string; job: string; note: string; duration_seconds: number;
   start_level: number; end_level: number; start_exp: number; end_exp: number;
   meso: number; other_cost: number; potions: PotionLine[]; loot: LootLine[];
+  // inventory: 시작·종료 보유 메소 차이로 직접 획득 메소를 계산. direct: meso를 직접 입력(이전 기록).
+  meso_mode: "inventory" | "direct"; meso_start: number; meso_end: number;
+  meso_shop_spent: number; meso_shop_income: number;
 }
 export interface HuntSummary {
   exp: number; meso: number; sales: number; fees: number; potion_cost: number; other_cost: number;
@@ -24,7 +27,20 @@ export const clockText = (seconds: number) => `${Math.floor(seconds / 3600).toSt
 export function blankHunt(): HuntData {
   return { client_key: crypto.randomUUID(), version: 1, visibility: "private", map_name: "", job: "",
     note: "", duration_seconds: 0, start_level: 1, end_level: 1, start_exp: 0, end_exp: 0,
-    meso: 0, other_cost: 0, potions: [], loot: [] };
+    meso: 0, other_cost: 0, potions: [], loot: [],
+    meso_mode: "inventory", meso_start: 0, meso_end: 0, meso_shop_spent: 0, meso_shop_income: 0 };
+}
+const MESO_DEFAULTS = { meso_mode: "direct" as const, meso_start: 0, meso_end: 0, meso_shop_spent: 0, meso_shop_income: 0 };
+/** 보유 메소 필드가 없는 이전 기록·초안은 직접 입력 방식으로 연다. */
+export function normalizeHunt(d: HuntData): HuntData {
+  const filled = { ...MESO_DEFAULTS, ...d };
+  for (const k of ["meso_start", "meso_end", "meso_shop_spent", "meso_shop_income"] as const) if (typeof filled[k] !== "number") filled[k] = 0;
+  if (filled.meso_mode !== "inventory") filled.meso_mode = "direct";
+  return filled;
+}
+/** 직접 주운 메소: 보유 메소 변화 + 사냥 중 쓴 메소 − 사냥 중 판매 수입. */
+export function pickedMeso(d: HuntData): number {
+  return d.meso_mode === "inventory" ? d.meso_end - d.meso_start + d.meso_shop_spent - d.meso_shop_income : d.meso;
 }
 export function isHuntData(value: unknown): value is HuntData {
   if (!value || typeof value !== "object") return false;
@@ -33,6 +49,8 @@ export function isHuntData(value: unknown): value is HuntData {
   const numbers = ["version", "duration_seconds", "start_level", "end_level", "start_exp", "end_exp", "meso", "other_cost"];
   if (!strings.every(k => typeof d[k] === "string") || !numbers.every(k => typeof d[k] === "number" && Number.isFinite(d[k])) || !["private", "public"].includes(String(d.visibility))) return false;
   if (!Array.isArray(d.potions) || !Array.isArray(d.loot)) return false;
+  if (d.meso_mode !== undefined && !["inventory", "direct"].includes(String(d.meso_mode))) return false;
+  if (["meso_start", "meso_end", "meso_shop_spent", "meso_shop_income"].some(k => d[k] !== undefined && !(typeof d[k] === "number" && Number.isFinite(d[k])))) return false;
   const line = (p: unknown, keys: string[], npc = false) => {
     if (!p || typeof p !== "object") return false;
     const row = p as Record<string, unknown>;
@@ -47,10 +65,11 @@ export function calculateHunt(d: HuntData): HuntSummary {
   const sales = d.loot.reduce((n, p) => n + p.sale_total, 0);
   const fees = d.loot.reduce((n, p) => n + p.fee, 0);
   const remaining_npc = d.loot.reduce((n, p) => n + (p.quantity - p.sold) * (p.npc_price ?? 0), 0);
-  const net = d.meso + sales - fees - potion_cost - d.other_cost;
-  return { exp, meso: d.meso, sales, fees, potion_cost, other_cost: d.other_cost, net, remaining_npc,
+  const meso = pickedMeso(d);
+  const net = meso + sales - fees - potion_cost - d.other_cost;
+  return { exp, meso, sales, fees, potion_cost, other_cost: d.other_cost, net, remaining_npc,
     total_with_npc: net + remaining_npc,
-    npc_baseline: d.meso + d.loot.reduce((n, p) => n + p.quantity * (p.npc_price ?? 0), 0) - potion_cost - d.other_cost,
+    npc_baseline: meso + d.loot.reduce((n, p) => n + p.quantity * (p.npc_price ?? 0), 0) - potion_cost - d.other_cost,
     unknown_npc: d.loot.reduce((n, p) => n + (p.npc_price == null ? p.quantity - p.sold : 0), 0),
     exp_per_hour: d.duration_seconds > 0 ? Math.round(exp * 3600 / d.duration_seconds) : 0,
     net_per_hour: d.duration_seconds > 0 ? Math.round(net * 3600 / d.duration_seconds) : 0 };
@@ -66,7 +85,11 @@ export function validateHunt(d: HuntData): string[] {
   }
   const money = (v: number) => Number.isSafeInteger(v) && v >= 0 && v <= 100_000_000_000;
   const count = (v: number) => Number.isSafeInteger(v) && v >= 0 && v <= 1_000_000;
-  if (!money(d.meso) || !money(d.other_cost)) errors.push("메소와 비용은 0~1,000억 사이의 정수여야 합니다.");
+  if (!money(d.other_cost) || (d.meso_mode === "inventory"
+    ? ![d.meso_start, d.meso_end, d.meso_shop_spent, d.meso_shop_income].every(money)
+    : !money(d.meso))) errors.push("메소와 비용은 0~1,000억 사이의 정수여야 합니다.");
+  else if (d.meso_mode === "inventory" && (pickedMeso(d) < 0 || pickedMeso(d) > 100_000_000_000))
+    errors.push("보유 메소 계산 결과 주운 메소가 음수입니다. 종료 보유 메소와, 사냥 중 쓴 메소(물약 보충·자리값 등)를 확인해 주세요.");
   if (d.potions.length > 40 || d.loot.length > 80) errors.push("물약은 40종, 전리품은 80종까지 기록할 수 있습니다.");
   for (const p of d.potions) {
     if (![p.start, p.added, p.end].every(count) || p.end > p.start + p.added || !money(p.unit_cost)) errors.push(`${p.name}: 수량·단가를 확인하세요. 종료 수량은 시작+보충 이하여야 합니다.`);

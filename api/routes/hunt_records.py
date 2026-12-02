@@ -64,7 +64,14 @@ class HuntInput(BaseModel):
     end_level: int = Field(ge=1, le=200, strict=True)
     start_exp: Money = 0
     end_exp: Money = 0
-    meso: Money = 0  # 직접 획득 메소만. 전리품 판매대금 제외.
+    meso: Money = 0  # 직접 획득 메소만. 전리품 판매대금 제외. inventory 모드에서는 서버가 다시 계산한다.
+    # inventory: 시작·종료 보유 메소 차이 + 사냥 중 쓴 메소 − 사냥 중 판매 수입 = 직접 획득 메소.
+    # 필드가 없는 이전 기록은 direct(직접 입력)로 처리한다.
+    meso_mode: Literal["inventory", "direct"] = "direct"
+    meso_start: Money = 0
+    meso_end: Money = 0
+    meso_shop_spent: Money = 0
+    meso_shop_income: Money = 0
     other_cost: Money = 0
     potions: list[Potion] = Field(default_factory=list, max_length=40)
     loot: list[Loot] = Field(default_factory=list, max_length=80)
@@ -74,6 +81,13 @@ class HuntInput(BaseModel):
         for level, exp in ((self.start_level, self.start_exp), (self.end_level, self.end_exp)):
             if (level == 200 and exp != 0) or (level < 200 and exp >= EXP[level]):
                 raise ValueError("현재 경험치는 해당 레벨 필요 경험치 미만이어야 합니다. 200레벨은 0을 입력하세요.")
+        if self.meso_mode == "inventory":
+            picked = self.meso_end - self.meso_start + self.meso_shop_spent - self.meso_shop_income
+            if picked < 0:
+                raise ValueError("보유 메소 계산 결과 주운 메소가 음수입니다. 종료 보유 메소와 사냥 중 쓴 메소를 확인하세요.")
+            if picked > 100_000_000_000:
+                raise ValueError("주운 메소는 1,000억 이하여야 합니다.")
+            self.meso = picked
         for lines in (self.potions, self.loot):
             if len({line.item_id for line in lines}) != len(lines):
                 raise ValueError("같은 아이템은 한 줄에 합쳐 입력하세요.")

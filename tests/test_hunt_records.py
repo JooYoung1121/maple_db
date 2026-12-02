@@ -118,3 +118,27 @@ def test_half_hourly_rounding_matches_browser():
         end_level=1, start_exp=0, end_exp=1, meso=0, other_cost=1, potions=[], loot=[])))
     assert s["exp_per_hour"] == 1
     assert s["net_per_hour"] == 0
+
+
+def test_inventory_meso_mode():
+    # 보유 메소 50,000 → 58,000, 사냥 중 물약 보충 2,000 지출, 상점 판매 1,000 수입 → 주운 메소 9,000
+    body = routes.HuntInput(**sample(meso=0, meso_mode="inventory", meso_start=50000, meso_end=58000,
+                                     meso_shop_spent=2000, meso_shop_income=1000))
+    assert body.meso == 9000
+    s = routes.calculate(body)
+    assert s["meso"] == 9000
+    assert s["net"] == 9000 + 1000 - 50 - 3000 - 500
+
+
+def test_inventory_meso_ignores_client_meso_and_rejects_negative(client):
+    r = client.post("/api/hunt-records", json=sample(meso=999, meso_mode="inventory", meso_start=100, meso_end=300),
+                    headers={"X-Test-User": "1"})
+    assert r.status_code == 200, r.text
+    assert r.json()["data"]["meso"] == 200 and r.json()["summary"]["meso"] == 200
+    bad = sample(client_key="b68f1ce1-d456-40bc-aea0-a12345678901", meso_mode="inventory", meso_start=500, meso_end=100)
+    assert client.post("/api/hunt-records", json=bad, headers={"X-Test-User": "1"}).status_code == 422
+
+
+def test_legacy_record_defaults_to_direct():
+    body = routes.HuntInput(**sample())
+    assert body.meso_mode == "direct" and body.meso == 10000

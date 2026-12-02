@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { API, blankHunt, calculateHunt, clockText, elapsedSeconds, fmt, HuntData, SavedHunt, requestJSON, validateHunt, isHuntData } from "@/lib/huntLedger";
+import { API, blankHunt, calculateHunt, clockText, elapsedSeconds, fmt, HuntData, SavedHunt, requestJSON, validateHunt, isHuntData, normalizeHunt, pickedMeso } from "@/lib/huntLedger";
 import { EXP_TABLE } from "@/lib/expTable";
 import { JOB_TREE } from "@/lib/jobs";
 import ItemPicker, { PickedItem } from "./ItemPicker";
@@ -57,7 +57,7 @@ export default function HuntLedger() {
   const editor = useRef<HTMLDivElement>(null);
 
   const openRecord = useCallback((record: SavedHunt) => {
-    setData({ ...record.data, version: record.version }); setCloudId(record.id);
+    setData(normalizeHunt({ ...record.data, version: record.version })); setCloudId(record.id);
     setStartedAt(null); setSeconds(record.data.duration_seconds); setReadOnly(!record.owned);
     setMessage(record.owned ? "저장한 기록을 열었습니다. 나중에 판매한 전리품도 수정할 수 있어요." : `${record.author}님의 공유 기록 · 읽기 전용`);
     editor.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -69,10 +69,10 @@ export default function HuntLedger() {
     try {
       draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "{}");
       const stored = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
-      if (Array.isArray(stored)) setHistory(stored.filter(r => isHuntData(r?.data)).slice(0,100));
+      if (Array.isArray(stored)) setHistory(stored.filter(r => isHuntData(r?.data)).slice(0,100).map(r => ({ ...r, data: normalizeHunt(r.data) })));
     } catch { setStorageError("브라우저 저장 기록을 읽지 못했습니다. 새 정산으로 시작합니다."); }
     const valid = isHuntData(draft?.data);
-    const restored = valid ? draft.data! : blankHunt();
+    const restored = valid ? normalizeHunt(draft.data!) : blankHunt();
     setData(restored); setCloudId(valid ? draft.cloudId ?? null : null);
     const start = valid && Number.isFinite(draft.startedAt) && Number(draft.startedAt) > 0 ? Number(draft.startedAt) : null;
     setStartedAt(start); setSeconds(start ? elapsedSeconds(start) : restored.duration_seconds); setReady(true);
@@ -142,6 +142,7 @@ export default function HuntLedger() {
   const fresh = () => {
     if (!window.confirm("새 사냥을 시작할까요? 보관하려는 현재 기록은 먼저 저장해 주세요.")) return;
     const next = blankHunt(); next.map_name = d.map_name; next.job = d.job;
+    next.meso_mode = d.meso_mode; next.meso_start = d.meso_end; next.meso_end = d.meso_end;
     next.start_level = d.end_level; next.end_level = d.end_level; next.start_exp = d.end_exp; next.end_exp = d.end_exp;
     setData(next); setCloudId(null); setReadOnly(false); setStartedAt(null); setSeconds(0); setMessage("");
     window.history.replaceState(null, "", "/exp");
@@ -156,8 +157,8 @@ export default function HuntLedger() {
     if (errors.length || startedAt || busy) return;
     setBusy(true); setMessage("");
     try {
-      const r = await requestJSON<SavedHunt>(`/api/hunt-records${cloudId ? `/${cloudId}` : ""}`, { method: cloudId ? "PUT" : "POST", body: JSON.stringify(d) });
-      setData({ ...r.data, version: r.version }); setCloudId(r.id); setRefresh(v => v + 1);
+      const r = await requestJSON<SavedHunt>(`/api/hunt-records${cloudId ? `/${cloudId}` : ""}`, { method: cloudId ? "PUT" : "POST", body: JSON.stringify({ ...d, meso: pickedMeso(d) }) });
+      setData(normalizeHunt({ ...r.data, version: r.version })); setCloudId(r.id); setRefresh(v => v + 1);
       setMessage(r.data.visibility === "public" ? "공유 기록으로 저장했습니다. 링크를 복사해 길드원에게 보내세요." : "비공개로 저장했습니다. 내 기록에서 다시 열 수 있어요.");
       window.history.replaceState(null, "", `/exp?record=${r.id}`);
     } catch (e) { setMessage(e instanceof Error ? e.message : "저장하지 못했습니다."); }
@@ -203,13 +204,19 @@ export default function HuntLedger() {
       </section>
 
       <section className="pixel-panel space-y-4 p-5">
-        <h3 className="font-pixel">02. 경험치와 직접 획득 메소</h3>
-        <div className="grid gap-4 sm:grid-cols-2">{(["start", "end"] as const).map(side => <div key={side} className="bg-surface2 p-3"><h4 className="mb-3 text-sm font-semibold">{side === "start" ? "사냥 전" : "사냥 후"}</h4><div className="grid grid-cols-[80px_1fr] gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-pixel">02. 경험치와 메소</h3>
+          <div className="flex gap-1" role="group" aria-label="메소 입력 방식">{([["inventory","보유 메소로 계산"],["direct","주운 메소 직접 입력"]] as const).map(([mode,label]) => <button key={mode} type="button" aria-pressed={d.meso_mode === mode} className={`px-3 py-1 text-xs ${d.meso_mode === mode ? "pixel-btn" : "border-2 border-edge bg-surface2 text-ink"}`} onClick={() => change("meso_mode", mode)}>{label}</button>)}</div></div>
+        <div className="grid gap-4 sm:grid-cols-2">{(["start", "end"] as const).map(side => <div key={side} className="space-y-2 bg-surface2 p-3"><h4 className="mb-1 text-sm font-semibold">{side === "start" ? "사냥 전" : "사냥 후"}</h4><div className="grid grid-cols-[80px_1fr] gap-2">
           <NumberField label="레벨" value={d[`${side}_level`]} max={200} onChange={n => change(`${side}_level`, n)} />
           <NumberField label="현재 경험치 (수치)" value={d[`${side}_exp`]} onChange={n => change(`${side}_exp`, n)} hint={d[`${side}_level`] === 200 ? "만렙은 0 입력" : `다음 레벨까지 ${fmt(EXP_TABLE[d[`${side}_level`]] || 0)} EXP`} />
-        </div></div>)}</div>
+        </div>{d.meso_mode === "inventory" && <NumberField label="인벤토리 보유 메소" value={d[`meso_${side}`]} onChange={n => change(`meso_${side}`, n)} hint={side === "start" ? "사냥 시작 직전 인벤토리 메소" : "사냥 종료 직후, 판매·구매 전 인벤토리 메소"} />}</div>)}</div>
         <p className="text-xs text-dim">경험치 바에 표시되는 현재 수치를 입력하세요. 레벨업했다면 종료 레벨도 바꾸면 됩니다. 퍼센트 환산 없이 레벨별 필요 경험치를 합산합니다.</p>
-        <div className="grid gap-3 sm:grid-cols-2"><NumberField label="직접 주운 메소" value={d.meso} onChange={n => change("meso", n)} hint="전리품 판매대금은 제외하세요. 아래에서 별도로 더합니다." /><NumberField label="기타 지출 합계" value={d.other_cost} onChange={n => change("other_cost", n)} hint="자리값·심비·이동비 등. 물약 비용은 아래에서 계산합니다." /></div>
+        {d.meso_mode === "inventory" ? <div className="space-y-3 border border-edge p-3">
+          <p className="text-xs text-dim">사냥 중에 상점이나 자리값으로 메소를 쓰거나 팔아서 받았다면 아래에 적어 주세요. 물약 원가와 판매대금은 03·04에서 따로 계산하므로, 여기서 보정해야 두 번 계산되지 않습니다. 없으면 비워 두세요.</p>
+          <div className="grid gap-3 sm:grid-cols-2"><NumberField label="사냥 중 쓴 메소 (선택)" value={d.meso_shop_spent} onChange={n => change("meso_shop_spent", n)} hint="물약 보충 구매, 사냥 중 낸 자리값 등" /><NumberField label="사냥 중 판매로 들어온 메소 (선택)" value={d.meso_shop_income} onChange={n => change("meso_shop_income", n)} hint="사냥 중 상점에 판 금액. 04 전리품 판매 내역에도 기록하세요." /></div>
+          <p className="text-right text-sm">보유 메소 변화 <b className={d.meso_end - d.meso_start < 0 ? "text-mush" : "text-ink"}>{d.meso_end - d.meso_start > 0 ? "+" : ""}{fmt(d.meso_end - d.meso_start)}</b> → 직접 주운 메소 <b className={pickedMeso(d) < 0 ? "text-mush" : "text-slime"}>{fmt(pickedMeso(d))} 메소</b></p>
+        </div> : null}
+        <div className="grid gap-3 sm:grid-cols-2">{d.meso_mode === "direct" && <NumberField label="직접 주운 메소" value={d.meso} onChange={n => change("meso", n)} hint="전리품 판매대금은 제외하세요. 아래에서 별도로 더합니다." />}<NumberField label="기타 지출 합계" value={d.other_cost} onChange={n => change("other_cost", n)} hint="자리값·심비·이동비 등. 물약 비용은 아래에서 계산합니다." /></div>
       </section>
 
       <section className="pixel-panel space-y-4 p-5">
