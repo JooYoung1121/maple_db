@@ -30,6 +30,7 @@ from api.routes import codi
 from api.routes import versus
 from api.routes import hunt_market, itemchart
 from api.routes import game_results
+from api.routes import hunt_records
 from api.routes import guild
 from api.routes import guild_members
 from api.routes import guild_boss
@@ -395,6 +396,7 @@ app.include_router(community.router, prefix="/api")
 app.include_router(maple_land.router, prefix="/api")
 app.include_router(neo_tokyo.router, prefix="/api")
 app.include_router(game_results.router, prefix="/api")
+app.include_router(hunt_records.router, prefix="/api")
 app.include_router(worldcup.router, prefix="/api")
 app.include_router(codi.router, prefix="/api")
 app.include_router(versus.router, prefix="/api")

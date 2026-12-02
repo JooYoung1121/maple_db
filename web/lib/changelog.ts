@@ -15,6 +15,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.30.0",
+    date: "2026-12-02",
+    type: "minor",
+    title: "한타임 사냥 정산·전리품 장부·기록 공유",
+    pages: ["/exp"],
+    features: [
+      { category: "사냥 정산", items: ["경험치 실수치와 실제 경과 시간으로 사냥 결과를 계산합니다.", "DB 아이템 검색으로 물약별 시작·보충·종료 수량과 전리품을 기록합니다.", "실제 판매 순수익과 미판매 전리품의 상점 가치를 구분해 시각화합니다."] },
+      { category: "기록 공유", items: ["브라우저 저장과 계정별 비공개·공유 저장을 지원합니다.", "공유 기록을 사냥터·직업·시작 레벨로 검색하고, 작성자는 나중에 판매 내역을 수정할 수 있습니다."] },
+    ],
+  },
+  {
     version: "4.29.0",
     date: "2026-12-01",
     type: "minor",

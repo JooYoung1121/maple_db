@@ -501,6 +501,25 @@ CREATE TABLE IF NOT EXISTS weekly_comments (
 );
 
 -- 디스코드 로그인 계정 (유저 데이터 — 시드 동기화 금지)
+-- 사냥 정산 기록: 유저 데이터. 배포 SEED_TABLES에 포함하지 않는다.
+CREATE TABLE IF NOT EXISTS hunt_records (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    client_key TEXT NOT NULL,
+    visibility TEXT NOT NULL DEFAULT 'private',
+    map_name TEXT NOT NULL,
+    job TEXT NOT NULL,
+    level INTEGER NOT NULL,
+    payload_json TEXT NOT NULL,
+    summary_json TEXT NOT NULL,
+    version INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(user_id, client_key)
+);
+CREATE INDEX IF NOT EXISTS idx_hunt_public ON hunt_records(visibility, id DESC);
+CREATE INDEX IF NOT EXISTS idx_hunt_owner ON hunt_records(user_id, id DESC);
+
 CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     discord_id TEXT NOT NULL UNIQUE,
