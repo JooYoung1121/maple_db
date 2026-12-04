@@ -9,13 +9,20 @@ import { getMakerData } from "@/lib/api";
 import type { MakerData } from "@/lib/types";
 import ReverseCraftSimulator from "./ReverseCraftSimulator";
 import MakerGemSim from "./MakerGemSim";
+import DragonWeaponSim from "./DragonWeaponSim";
 
-type Tab = "reverse" | "gem";
+type Tab = "reverse" | "dragon" | "gem";
 
 export default function ReverseSimPage() {
   const [tab, setTab] = useState<Tab>("reverse");
   const [data, setData] = useState<MakerData | null>(null);
   const [loading, setLoading] = useState(false);
+
+  // /reverse-sim?tab=dragon 처럼 탭을 바로 열 수 있게 한다
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get("tab");
+    if (t === "dragon" || t === "gem" || t === "reverse") setTab(t);
+  }, []);
 
   // 보석 시뮬 탭을 열 때만 메이커 데이터를 가져온다
   useEffect(() => {
@@ -32,13 +39,13 @@ export default function ReverseSimPage() {
       <div>
         <h1 className="font-pixel text-xl font-bold text-ink">🔁 리버스 시뮬레이터</h1>
         <p className="text-sm text-dim mt-1">
-          리버스 무기 한 자루를 만들 때 촉매 파괴·레벨업 옵션·주문서까지 굴려 기대값과 분포를 보고, 메이커 보석 가공도 시뮬레이션합니다.
+          리버스 무기 한 자루를 만들 때 촉매 파괴·레벨업 옵션·주문서까지 굴려 기대값과 분포를 보고, 리프레 모스의 110제 드래곤 무기 제작과 메이커 보석 가공도 시뮬레이션합니다.
           제작 재료·수수료·재료 획득처는 <Link href="/maker" className="text-maple underline">메이커</Link>에서.
         </p>
       </div>
 
       <div className="flex overflow-x-auto border-2 border-edge">
-        {([["reverse", "리버스 기대값"], ["gem", "보석 가공 · 장비 제작 시뮬"]] as [Tab, string][]).map(([t, label]) => (
+        {([["reverse", "리버스 기대값"], ["dragon", "드래곤 무기(모스)"], ["gem", "보석 가공 · 장비 제작 시뮬"]] as [Tab, string][]).map(([t, label]) => (
           <button
             key={t}
             type="button"
@@ -53,6 +60,7 @@ export default function ReverseSimPage() {
       </div>
 
       {tab === "reverse" && <ReverseCraftSimulator />}
+      {tab === "dragon" && <DragonWeaponSim />}
       {tab === "gem" && (
         loading ? (
           <div className="py-10 text-center text-dim">불러오는 중...</div>

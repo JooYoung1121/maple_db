@@ -574,6 +574,10 @@ export async function getMakerData() {
   return fetchJSON<import("./types").MakerData>(`/api/maker/data`);
 }
 
+export async function getDragonWeapons() {
+  return fetchJSON<import("./dragonCraft").DragonWeaponData>(`/api/maker/dragon-weapons`);
+}
+
 export async function getReverseWeapons() {
   return fetchJSON<{ weapons: import("./reverseCraft").Weapon[] }>(`/api/maker/reverse-weapons`);
 }

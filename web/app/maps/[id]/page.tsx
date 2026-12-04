@@ -316,6 +316,7 @@ export default function MapDetailPage() {
           <span className="px-2 py-0.5 border border-skill text-skill font-medium">총 젠 {totalSpawn}마리</span>
         )}
         {detail?.bgm && <span className="px-2 py-0.5 border border-edge text-dim">♪ {detail.bgm.split("/").pop()}</span>}
+        <Link href={`/route?to=${map.id}`} className="px-2 py-0.5 border border-maple text-maple hover:underline">🧭 여기까지 길찾기</Link>
         <CanonDiffInfo entry={CANON_DIFFS["system.spawn-policy"]} />
         {(map.id >= 310000000 && map.id < 311000000) && <CanonDiffInfo entry={CANON_DIFFS["edelstein.data-provenance"]} />}
         {map.original_data_conflict && <CanonDiffInfo entry={CANON_DIFFS["data.map-id-collision"]} />}

@@ -20,6 +20,13 @@ def get_reverse_weapons():
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+@router.get("/maker/dragon-weapons")
+def get_dragon_weapons():
+    """리프레 모스 110제 드래곤 무기 제작 레시피(메이플랜드 도감 기준). scripts/build_dragon_weapons.py 로 생성."""
+    path = _MAKER_DATA_PATH.with_name("dragon_weapons.json")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 @lru_cache(maxsize=1)
 def _maker_data() -> dict:
     try:

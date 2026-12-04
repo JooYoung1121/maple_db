@@ -8,7 +8,7 @@ import { ALL_SITE_FEATURES } from "@/lib/siteFeatures";
 import { MY_MAPLE_UPDATED_EVENT, readRecentFeatures, type RecentFeature } from "@/lib/myMaple";
 
 const GROUPS = [
-  {label: "오늘의 게임 · 가볍게 한 판", paths: ["/daily-mob", "/mapletle", "/fortune", "/quiz", "/highlow", "/map-guess", "/drop-chain"]},
+  {label: "오늘의 게임 · 가볍게 한 판", paths: ["/daily-mob", "/mapletle", "/fortune", "/quiz", "/route-quiz", "/highlow", "/map-guess", "/drop-chain", "/mob-cards"]},
   {label: "파티 결정 도구 · 함께 놀기", paths: ["/play", "/pq/amorian-solver", "/lotto", "/versus", "/worldcup"]},
   {label: "도감 · 아카이브", paths: ["/chosung", "/ox", "/museum", "/tespia-bosses"]},
 ];
@@ -24,6 +24,7 @@ export default function PlaygroundPage() {
         const today = new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Seoul'}).format(new Date());
         const completed = [];
         if (JSON.parse(localStorage.getItem(`daily_mob_${today}`) || '{}').solved === true) completed.push('/daily-mob');
+        if (JSON.parse(localStorage.getItem(`route_quiz_${today}`) || '{}').solved === true) completed.push('/route-quiz');
         for (let i = 0; i < localStorage.length; i++) {
           const key = localStorage.key(i);
           if (key?.startsWith(`mapletle_${today}_`) && JSON.parse(localStorage.getItem(key) || '{}').solved === true) {
