@@ -15,6 +15,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.33.1",
+    date: "2026-12-04",
+    type: "patch",
+    title: "닌자성 몬스터 드롭 목록 채움",
+    pages: ["/mobs"],
+    features: [
+      { category: "드롭", items: ["드롭 정보가 하나도 없던 닌자성 몬스터 4종(중급닌자·닌자두목·갑주무사·쿠노이치)에 메랜닷컴 드롭 목록 31건을 채웠습니다. '메랜닷컴' 배지가 붙은 값은 원작(GMS) 덤프 기반이라 메이플랜드 실제 값과 다를 수 있습니다.", "기존 드롭 정보(메랜DB·메팁·실측)는 그대로 두었습니다."] },
+    ],
+  },
+  {
     version: "4.33.0",
     date: "2026-12-04",
     type: "minor",
