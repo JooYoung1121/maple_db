@@ -10,6 +10,7 @@ export interface NeoTokyoData {
   crystal_ilbi: { manual_npc: string; manual_location: string; manual_currency: string; manual_cost: number; manual_source: string; note: string };
   other_changes: string[]; notes: string[];
   hotfix_source: string;
+  latest_patch?: { title: string; source: string; changes: string[] };
   boss_guides: { id: number; name: string; difficulty: string; unlock: string;
     tips: { text: string; status: string; source: string }[]; pending: string }[];
   item_reports: { id: number; name: string; status: string; source: string;

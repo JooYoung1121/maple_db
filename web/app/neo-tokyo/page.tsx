@@ -33,7 +33,12 @@ export default function NeoTokyoPage() {
       <div className="flex flex-wrap gap-2 text-xs"><span className="pixel-card px-3 py-2">Part. 1 출시</span><span className="pixel-card px-3 py-2">Lv. {data.min_level} 이상</span><span className="pixel-card px-3 py-2">일반 몬스터 8종 · 보스 4종</span></div>
       <p className="text-xs text-dim"><Source href={data.source}>공식 패치노트</Source> · <Source href={data.official_image}>입장·지역 안내 이미지</Source></p>
     </header>
-    <nav aria-label="네오도쿄 목차" className="flex flex-wrap gap-2">{[["entry","입장"],["maps","사냥터·지역"],["monsters","몬스터"],["bosses","보스·공략"],["drops","드롭"],["crafting","제작·크리스탈 일비"],["quests","길뚫·퀘스트"],["patch","후속 패치"]].map(([id,label]) => <a key={id} href={`#${id}`} className="pixel-card px-3 py-2 text-sm hover:text-maple">{label}</a>)}</nav>
+    <nav aria-label="네오도쿄 목차" className="flex flex-wrap gap-2">{[...(data.latest_patch ? [["latest","최신 패치"]] : []),["entry","입장"],["maps","사냥터·지역"],["monsters","몬스터"],["bosses","보스·공략"],["drops","드롭"],["crafting","제작·크리스탈 일비"],["quests","길뚫·퀘스트"],["patch","후속 패치"]].map(([id,label]) => <a key={id} href={`#${id}`} className="pixel-card px-3 py-2 text-sm hover:text-maple">{label}</a>)}</nav>
+    {data.latest_patch && <section id="latest" className="pixel-panel p-5 scroll-mt-24 border-maple/60">
+      <h2 className="font-pixel text-lg text-maple">{data.latest_patch.title}</h2>
+      <ul className="list-disc pl-5 mt-4 space-y-2 text-sm leading-6">{data.latest_patch.changes.map(s => <li key={s}>{s}</li>)}</ul>
+      <p className="text-xs mt-4"><Source href={data.latest_patch.source}>공식 패치노트</Source></p>
+    </section>}
     <section id="entry" className="pixel-panel p-5 scroll-mt-24">
       <h2 className="font-pixel text-lg">입장부터 확인하세요</h2>
       <p className="text-sm text-maple mt-3">121레벨 이상만 입장할 수 있습니다. 120레벨 이하 캐릭터는 입장할 수 없습니다.</p>
@@ -71,11 +76,11 @@ export default function NeoTokyoPage() {
     </section>
     <section id="drops" className="pixel-panel p-5 scroll-mt-24 space-y-4">
       <h2 className="font-pixel text-lg">드롭 아이템 · 원작 참고</h2>
-      <p className="text-sm leading-6 text-dim">아래 목록은 메이플노트의 과거 메이플 데이터입니다. 메이플랜드 확정 드롭이 아니며 확률은 표시하지 않습니다. 본섭에서 드롭되지 않거나 조건이 다를 수 있습니다. 크리스탈 일비 등의 제작 해금과 몬스터 드롭은 별개입니다.</p>
+      <p className="text-sm leading-6 text-dim">아래 목록은 메이플노트의 과거 메이플 데이터입니다. 메이플랜드 확정 드롭이 아니며 확률은 표시하지 않습니다. 본섭에서 드롭되지 않거나 조건이 다를 수 있습니다. 12/4 패치로 추가된 신규 드롭은 공지에 품목이 없어 아직 목록에 없습니다. 크리스탈 일비 등의 제작 해금과 몬스터 드롭은 별개입니다.</p>
       <div className="grid sm:grid-cols-2 gap-3"><label className="text-xs text-dim">몬스터 선택<select aria-label="드롭 몬스터 선택" value={mobId} onChange={e => { setMobId(Number(e.target.value)); setDropQuery(""); }} className="pixel-input w-full mt-1 p-2">{data.monsters.filter(m => !m.boss).map(m => <option value={m.id} key={m.id}>{m.name}</option>)}</select></label><label className="text-xs text-dim">전체 8종의 참고 드롭 검색<input aria-label="참고 드롭 검색" value={dropQuery} onChange={e => setDropQuery(e.target.value)} placeholder="은화, 나노 플랜트, 드래곤…" className="pixel-input w-full mt-1 p-2" /></label></div>
       {!query && <p className="text-xs"><Source href={selected.reference_drop_source!}>{selected.name} 참고 원문</Source></p>}
       {!drops.length ? <p className="text-sm text-dim">참고 목록에서 찾지 못했습니다. 본섭에서 드롭되지 않는다는 뜻은 아닙니다.</p> : <ul className="grid sm:grid-cols-2 gap-2">{drops.map(d => <li key={`${d.mobId}-${d.item_id}`} className="pixel-card p-3 text-sm"><span>{d.name}</span><span className="block text-xs text-dim mt-1">원작 참고 · 확률 미확인{query && <> · <Source href={d.source}>{d.mob}</Source></>}</span></li>)}</ul>}
-      <p className="text-xs text-dim">보스 드롭은 시나리오/일반 분리와 실제 보상 검증이 필요해 등록을 보류했습니다.</p>
+      <p className="text-xs text-dim">보스 드롭은 시나리오/일반 분리와 실제 보상 검증이 필요해 등록을 보류했습니다. 12/4부터 보스 4종은 은화 100개 대신 은화 주머니를 드롭합니다.</p>
     </section>
     <section id="crafting" className="scroll-mt-24 space-y-3">
       <h2 className="font-pixel text-lg">추가된 메이커 제작 품목</h2>
