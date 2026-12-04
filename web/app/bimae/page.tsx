@@ -15,6 +15,7 @@ interface BimaePost {
   created_at: string;
   upvotes: number;
   downvotes: number;
+  mine?: boolean;
 }
 
 const JOB_GROUPS: { group: string; jobs: string[] }[] = [
@@ -49,14 +50,22 @@ export default function BimaePage() {
   const [jobClass, setJobClass] = useState("");
   const [level, setLevel] = useState("");
   const [reason, setReason] = useState("");
-  const [author, setAuthor] = useState("");
+  const [formError, setFormError] = useState("");
+  const [me, setMe] = useState<{ display_name: string } | null | undefined>(undefined); // undefined = 확인 중
+
+  useEffect(() => {
+    fetch(`${API_BASE}/api/auth/me`, { credentials: "include" })
+      .then((r) => r.json())
+      .then((d) => setMe(d.user ?? null))
+      .catch(() => setMe(null));
+  }, []);
 
   const fetchPosts = useCallback(async () => {
     setLoading(true);
     try {
       const params = new URLSearchParams({ page: String(page), per_page: String(perPage) });
       if (sort) params.set("sort", sort);
-      const res = await fetch(`${API_BASE}/api/bimae?${params}`);
+      const res = await fetch(`${API_BASE}/api/bimae?${params}`, { credentials: "include" });
       const data = await res.json();
       setPosts(data.posts || []);
       setTotal(data.total || 0);
@@ -75,16 +84,17 @@ export default function BimaePage() {
     e.preventDefault();
     if (!nickname.trim()) return;
     setSubmitting(true);
+    setFormError("");
     try {
       const res = await fetch(`${API_BASE}/api/bimae`, {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           nickname: nickname.trim(),
           job_class: jobClass || null,
           level: level ? Number(level) : null,
           reason: reason.trim() || null,
-          author: author.trim() || "익명",
         }),
       });
       if (res.ok) {
@@ -92,11 +102,15 @@ export default function BimaePage() {
         setJobClass("");
         setLevel("");
         setReason("");
-        setAuthor("");
         setShowForm(false);
         setPage(1);
         fetchPosts();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        setFormError(typeof data.detail === "string" ? data.detail : "등록하지 못했습니다.");
       }
+    } catch {
+      setFormError("등록하지 못했습니다.");
     } finally {
       setSubmitting(false);
     }
@@ -131,6 +145,14 @@ export default function BimaePage() {
     } catch { /* ignore */ }
   }
 
+  async function removePost(postId: number) {
+    if (!window.confirm("내가 쓴 이 글을 삭제할까요?")) return;
+    try {
+      const res = await fetch(`${API_BASE}/api/bimae/${postId}`, { method: "DELETE", credentials: "include" });
+      if (res.ok) fetchPosts();
+    } catch { /* ignore */ }
+  }
+
   function formatDate(iso: string) {
     try {
       const d = new Date(iso + "Z");
@@ -161,8 +183,22 @@ export default function BimaePage() {
         </button>
       </div>
 
+      <p className="text-xs text-dim mb-4">
+        글쓰기는 디스코드 로그인 후 가능하며 작성자 이름은 계정 닉네임으로 표시됩니다. 사실과 다른 내용이나 욕설·개인정보가 담긴 글은 관리자가 삭제합니다.
+      </p>
+
+      {/* 로그인 안내 */}
+      {showForm && me === null && (
+        <div className="pixel-panel p-5 mb-6 text-sm text-ink">
+          박제 글은 로그인한 계정으로만 작성할 수 있어요.{" "}
+          <a href={`/api/auth/discord/login?next=${encodeURIComponent("/bimae")}`} className="text-maple underline">
+            디스코드로 로그인
+          </a>
+        </div>
+      )}
+
       {/* 등록 폼 */}
-      {showForm && (
+      {showForm && me && (
         <form onSubmit={handleSubmit} className="pixel-panel p-5 mb-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -172,6 +208,7 @@ export default function BimaePage() {
                 value={nickname}
                 onChange={(e) => setNickname(e.target.value)}
                 placeholder="박제할 캐릭터명"
+                maxLength={20}
                 className="pixel-input w-full px-3 py-2 text-sm"
                 required
               />
@@ -204,14 +241,8 @@ export default function BimaePage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-dim mb-1 font-pixel">작성자</label>
-              <input
-                type="text"
-                value={author}
-                onChange={(e) => setAuthor(e.target.value)}
-                placeholder="익명"
-                className="pixel-input w-full px-3 py-2 text-sm"
-              />
+              <span className="block text-xs font-medium text-dim mb-1 font-pixel">작성자</span>
+              <div className="px-3 py-2 text-sm text-ink">{me.display_name}</div>
             </div>
           </div>
           <div className="mt-4">
@@ -221,9 +252,11 @@ export default function BimaePage() {
               onChange={(e) => setReason(e.target.value)}
               placeholder="왜 비매라고 생각하시나요? (장비, 메소, 행동 등)"
               rows={3}
+              maxLength={500}
               className="pixel-input w-full px-3 py-2 text-sm resize-none"
             />
           </div>
+          {formError && <p className="mt-3 text-sm text-mush">{formError}</p>}
           <div className="mt-4 flex justify-end">
             <button
               type="submit"
@@ -284,6 +317,11 @@ export default function BimaePage() {
                     <div className="flex items-center gap-3 mt-3 text-xs text-dim">
                       <span>{post.author}</span>
                       <span>{formatDate(post.created_at)}</span>
+                      {post.mine && (
+                        <button onClick={() => removePost(post.id)} className="text-dim hover:text-maple underline">
+                          삭제
+                        </button>
+                      )}
                     </div>
                   </div>
 

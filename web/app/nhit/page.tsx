@@ -24,6 +24,8 @@ import {
   type BuffSkill,
   type JobSkillData,
 } from "@/lib/jobSkillData";
+import ProfileLoadHint from "@/components/ProfileLoadHint";
+import type { ProfileCalcPreset } from "@/lib/myMaple";
 import PageGuide from "@/components/PageGuide";
 import { NHIT_GUIDE } from "@/lib/pageGuides";
 
@@ -632,6 +634,17 @@ export default function NHitPage() {
     if (autoStatEnabled) applyLevelStats(charLevel, sub);
   };
 
+  // 마이페이지 프로필 적용 (계열 → 세부 직업 → 레벨 순)
+  const applyProfile = (p: ProfileCalcPreset) => {
+    const subs = JOB_GROUPS[p.branch];
+    if (!subs) return;
+    handleJobGroupChange(p.branch);
+    const sub = subs[p.pathIndex ?? 0] ?? subs[0];
+    if (sub !== subs[0]) handleSubJobChange(sub);
+    setCharLevel(p.level);
+    if (autoStatEnabled) applyLevelStats(p.level, sub);
+  };
+
   // 현재 스킬 정보
   const actives = jobData?.actives ?? [];
   const passives = jobData?.passives ?? [];
@@ -859,6 +872,8 @@ export default function NHitPage() {
       <p className="text-sm text-dim mb-6">
         데미지를 계산하고 몬스터 N방컷을 확인하세요
       </p>
+
+      <ProfileLoadHint onApply={applyProfile} />
 
       {/* 탭 */}
       <div className="flex gap-1 mb-6 bg-surface2 p-1 w-fit">

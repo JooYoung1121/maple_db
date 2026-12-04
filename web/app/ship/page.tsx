@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { formatCountdown, formatKstClock, nextDepartures } from "@/lib/shipSchedule";
+import { playBeep, requestNotifyPermission, showSystemNotification, useWorkerTick } from "@/lib/timerAlert";
 
 // ─── 정기 노선 (타이머 적용) ───
 interface ShipRoute {
@@ -177,43 +179,60 @@ const INSTANT_ROUTES: InstantRoute[] = [
 ];
 
 // ─── 유틸 ───
-function getNextDeparture(intervalMinutes: number): { minutesLeft: number; secondsLeft: number } {
-  const now = new Date();
-  const totalMinutes = now.getHours() * 60 + now.getMinutes();
-  const currentSeconds = now.getSeconds();
+const ALARM_LEAD_SECONDS = 120; // 출발 2분 전 알림 (탑승 마감은 출발 1분 전)
+const OFFSET_KEY = "ship_clock_offset_v1";
+const ALARMS_KEY = "ship_alarms_v1";
 
-  const minuteInCycle = totalMinutes % intervalMinutes;
-  const minutesLeft = intervalMinutes - minuteInCycle - (currentSeconds > 0 ? 1 : 0);
-  const secondsLeft = currentSeconds > 0 ? 60 - currentSeconds : 0;
-
-  return {
-    minutesLeft: minutesLeft < 0 ? intervalMinutes - 1 : minutesLeft,
-    secondsLeft,
-  };
+interface ShipClock {
+  now: number;
+  ready: boolean;
+  offset: number;
+  alarms: Set<string>;
+  toggleAlarm: (route: ShipRoute) => void;
 }
 
-function getStatusColor(minutesLeft: number): { bg: string; text: string; label: string } {
-  if (minutesLeft < 2) {
+const ShipClockContext = createContext<ShipClock>({ now: 0, ready: false, offset: 0, alarms: new Set(), toggleAlarm: () => {} });
+
+function getStatusColor(secondsLeft: number): { bg: string; text: string; label: string } {
+  if (secondsLeft < 120) {
     return { bg: "bg-green-100 dark:bg-green-900/40", text: "text-green-700 dark:text-green-400", label: "곧 출발" };
   }
-  if (minutesLeft < 5) {
+  if (secondsLeft < 300) {
     return { bg: "bg-yellow-100 dark:bg-yellow-900/40", text: "text-yellow-700 dark:text-yellow-400", label: "대기 중" };
   }
   return { bg: "bg-surface2", text: "text-dim", label: "대기 중" };
 }
 
+function useRouteTimer(route: ShipRoute) {
+  const { now, ready, offset, alarms, toggleAlarm } = useContext(ShipClockContext);
+  const deps = nextDepartures(route.intervalMinutes, now, offset, 3);
+  return {
+    deps,
+    countdown: ready ? formatCountdown(deps[0].secondsLeft) : "--:--",
+    status: getStatusColor(deps[0].secondsLeft),
+    alarmOn: alarms.has(route.id),
+    toggle: () => toggleAlarm(route),
+    upcoming: ready ? deps.map((d) => formatKstClock(d.at, offset)).join(" · ") : "",
+  };
+}
+
+function AlarmButton({ on, onClick, label }: { on: boolean; onClick: () => void; label: string }) {
+  return (
+    <button
+      onClick={onClick}
+      aria-pressed={on}
+      title={on ? "출발 2분 전 알림 끄기" : "출발 2분 전 알림 켜기"}
+      aria-label={`${label} 출발 알림 ${on ? "끄기" : "켜기"}`}
+      className={`border-2 px-1.5 py-0.5 text-xs ${on ? "border-maple text-maple" : "border-edge text-dim hover:text-ink"}`}
+    >
+      {on ? "🔔" : "🔕"}
+    </button>
+  );
+}
+
 // ─── 정기 노선 행 ───
 function RouteRow({ route }: { route: ShipRoute }) {
-  const [timer, setTimer] = useState(() => getNextDeparture(route.intervalMinutes));
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setTimer(getNextDeparture(route.intervalMinutes));
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [route.intervalMinutes]);
-
-  const status = getStatusColor(timer.minutesLeft);
+  const { countdown, status, alarmOn, toggle, upcoming } = useRouteTimer(route);
 
   return (
     <tr className="border-t border-edge/40 hover:bg-[color-mix(in_srgb,var(--c-maple)_10%,transparent)] transition-colors">
@@ -246,9 +265,11 @@ function RouteRow({ route }: { route: ShipRoute }) {
             {status.label}
           </span>
           <span className="text-sm font-mono font-bold text-ink min-w-[4rem]">
-            {timer.minutesLeft}:{timer.secondsLeft.toString().padStart(2, "0")}
+            {countdown}
           </span>
+          <AlarmButton on={alarmOn} onClick={toggle} label={`${route.from}→${route.to}`} />
         </div>
+        <div className="text-[11px] text-dim font-mono mt-0.5">{upcoming}</div>
       </td>
     </tr>
   );
@@ -256,16 +277,7 @@ function RouteRow({ route }: { route: ShipRoute }) {
 
 // ─── 정기 노선 모바일 카드 ───
 function RouteCard({ route }: { route: ShipRoute }) {
-  const [timer, setTimer] = useState(() => getNextDeparture(route.intervalMinutes));
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setTimer(getNextDeparture(route.intervalMinutes));
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [route.intervalMinutes]);
-
-  const status = getStatusColor(timer.minutesLeft);
+  const { countdown, status, alarmOn, toggle, upcoming } = useRouteTimer(route);
 
   return (
     <div className="pixel-panel p-4">
@@ -277,18 +289,22 @@ function RouteCard({ route }: { route: ShipRoute }) {
           </svg>
           <span className="font-medium text-sm">{route.to}</span>
         </div>
-        <span className={`text-xs px-2 py-0.5 rounded font-medium ${status.bg} ${status.text}`}>
-          {status.label}
-        </span>
+        <div className="flex items-center gap-2">
+          <span className={`text-xs px-2 py-0.5 rounded font-medium ${status.bg} ${status.text}`}>
+            {status.label}
+          </span>
+          <AlarmButton on={alarmOn} onClick={toggle} label={`${route.from}→${route.to}`} />
+        </div>
       </div>
       <div className="flex items-center justify-between">
         <div className="text-xs text-dim">
           {route.vehicle} / 매 {route.intervalMinutes}분 / 약 {route.durationMinutes}분 / {route.cost}
         </div>
         <div className="text-lg font-mono font-bold text-maple">
-          {timer.minutesLeft}:{timer.secondsLeft.toString().padStart(2, "0")}
+          {countdown}
         </div>
       </div>
+      <div className="text-[11px] text-dim font-mono mt-1">다음 출발 {upcoming}</div>
       {route.note && (
         <p className="text-xs text-maple mt-1.5">{route.note}</p>
       )}
@@ -298,12 +314,74 @@ function RouteCard({ route }: { route: ShipRoute }) {
 
 // ─── 메인 ───
 export default function ShipPage() {
-  const [now, setNow] = useState(new Date());
+  // 서버 렌더와 시각이 어긋나지 않도록 마운트 후에만 시각을 채운다
+  const [now, setNow] = useState<number | null>(null);
+  const [offset, setOffset] = useState(0);
+  const [alarms, setAlarms] = useState<Set<string>>(() => new Set());
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const firedRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
-    const interval = setInterval(() => setNow(new Date()), 1000);
+    try {
+      const o = Number(localStorage.getItem(OFFSET_KEY));
+      if (Number.isFinite(o)) setOffset(Math.max(-300, Math.min(300, Math.round(o))));
+      const a = JSON.parse(localStorage.getItem(ALARMS_KEY) || "[]");
+      if (Array.isArray(a)) setAlarms(new Set(a.filter((id) => SHIP_ROUTES.some((r) => r.id === id))));
+    } catch {
+      // 저장값이 없거나 깨졌으면 기본값
+    }
+  }, []);
+
+  useEffect(() => {
+    setNow(Date.now());
+    const interval = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(interval);
   }, []);
+  // 알림이 켜져 있으면 숨긴 탭에서도 1초 틱 유지
+  useWorkerTick(alarms.size > 0, () => setNow(Date.now()));
+
+  // 출발 2분 전 알림 — 회차당 한 번
+  useEffect(() => {
+    if (now === null) return;
+    for (const route of SHIP_ROUTES) {
+      if (!alarms.has(route.id)) continue;
+      const [next] = nextDepartures(route.intervalMinutes, now, offset, 1);
+      if (next.secondsLeft > ALARM_LEAD_SECONDS || next.secondsLeft <= 0) continue;
+      const key = `${route.id}-${next.at}`;
+      if (firedRef.current.has(key)) continue;
+      firedRef.current.add(key);
+      playBeep(audioCtxRef, 880, 0.2, 0.4);
+      setTimeout(() => playBeep(audioCtxRef, 1175, 0.3, 0.4), 250);
+      showSystemNotification(
+        `🚢 ${route.from} → ${route.to}`,
+        `${formatKstClock(next.at, offset)} 출발 · ${formatCountdown(next.secondsLeft)} 남음 (탑승 마감 1분 전)`,
+        key,
+      );
+    }
+  }, [now, offset, alarms]);
+
+  const toggleAlarm = useCallback((route: ShipRoute) => {
+    const turningOn = !alarms.has(route.id);
+    if (turningOn) {
+      // 클릭(사용자 제스처) 시점에 오디오를 깨우고 OS 알림 권한을 요청한다
+      playBeep(audioCtxRef, 660, 0.08, 0.2);
+      requestNotifyPermission();
+      // 이미 2분 안쪽인 회차는 켜자마자 울리지 않게 표시
+      const [dep] = nextDepartures(route.intervalMinutes, Date.now(), offset, 1);
+      firedRef.current.add(`${route.id}-${dep.at}`);
+    }
+    const next = new Set(alarms);
+    if (turningOn) next.add(route.id);
+    else next.delete(route.id);
+    setAlarms(next);
+    try { localStorage.setItem(ALARMS_KEY, JSON.stringify([...next])); } catch { /* ignore */ }
+  }, [alarms, offset]);
+
+  const changeOffset = (value: number) => {
+    const v = Math.max(-300, Math.min(300, Math.round(value) || 0));
+    setOffset(v);
+    try { localStorage.setItem(OFFSET_KEY, String(v)); } catch { /* ignore */ }
+  };
 
   const victoriaRoutes = useMemo(
     () => SHIP_ROUTES.filter((r) => r.group === "victoria-orbis"),
@@ -315,20 +393,34 @@ export default function ShipPage() {
   );
 
   return (
+    <ShipClockContext.Provider value={{ now: now ?? 0, ready: now !== null, offset, alarms, toggleAlarm }}>
     <div className="max-w-4xl mx-auto">
       <h1 className="text-2xl font-bold mb-1 font-pixel">배 시간표</h1>
       <p className="text-sm text-dim mb-6">
-        메이플랜드 배/이동수단 실시간 출발 타이머
+        메이플랜드 배/이동수단 실시간 출발 타이머 · 한국 시간(KST) 기준
       </p>
 
       {/* 현재 시간 */}
       <div className="pixel-panel p-4 mb-6 text-center">
-        <p className="text-xs text-dim mb-0.5">현재 시간</p>
-        <p className="text-2xl font-mono font-bold text-ink">
-          {now.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
-        </p>
+        <p className="text-xs text-dim mb-0.5">현재 게임 시간 (KST{offset ? `, 보정 ${offset > 0 ? "+" : ""}${offset}초` : ""})</p>
+        <p className="text-2xl font-mono font-bold text-ink">{now === null ? "--:--:--" : formatKstClock(now, offset, true)}</p>
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-xs text-dim">
+          <span>게임 시계와 다르면 보정</span>
+          <button className="border-2 border-edge px-1.5 hover:text-ink" onClick={() => changeOffset(offset - 5)} aria-label="5초 늦추기">−5초</button>
+          <input
+            type="number"
+            value={offset}
+            onChange={(e) => changeOffset(Number(e.target.value))}
+            className="pixel-input w-16 px-1 text-center text-ink"
+            aria-label="게임 시계 보정(초)"
+          />
+          <button className="border-2 border-edge px-1.5 hover:text-ink" onClick={() => changeOffset(offset + 5)} aria-label="5초 앞당기기">+5초</button>
+          {offset !== 0 && (
+            <button className="hover:text-ink underline" onClick={() => changeOffset(0)}>초기화</button>
+          )}
+        </div>
         <p className="text-xs text-dim mt-1">
-          타이머는 게임 내 서버 시간과 약간의 차이가 있을 수 있습니다
+          🔔를 누르면 출발 2분 전에 알림음과 브라우저 알림이 울립니다(탑승 마감 1분 전).
         </p>
       </div>
 
@@ -449,6 +541,7 @@ export default function ShipPage() {
         </ul>
       </div>
     </div>
+    </ShipClockContext.Provider>
   );
 }
 

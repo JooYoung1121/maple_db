@@ -677,6 +677,7 @@ def migrate_db(conn: sqlite3.Connection) -> None:
         ("npcs", "related_quests", "TEXT"),
         ("npcs", "found_at", "TEXT"),
         ("guild_members", "alias", "TEXT"),
+        ("bimae_posts", "user_id", "INTEGER"),  # 작성자 계정 (v4.32.0부터 로그인 필수, 이전 글은 NULL)
         ("community_polls", "allow_user_options", "INTEGER DEFAULT 0"),
         ("community_polls", "allow_multiple", "INTEGER DEFAULT 0"),
         ("community_polls", "deadline", "TEXT"),

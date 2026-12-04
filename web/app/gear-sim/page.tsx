@@ -1,6 +1,7 @@
 "use client";
 
 import PageGuide from "@/components/PageGuide";
+import ProfileLoadHint from "@/components/ProfileLoadHint";
 import { GEAR_SIM_GUIDE } from "@/lib/pageGuides";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
@@ -366,6 +367,13 @@ export default function GearSimPage() {
         장비를 조합해 스탯 합계와 기본 데미지를 확인하세요. 작(주문서) 결과는 아래 <span className="text-maple">추가 보정</span>에 합산 입력하면 됩니다.
         세팅은 브라우저에 저장됩니다.
       </p>
+
+      <ProfileLoadHint
+        onApply={(p) => {
+          if ((JOBS as readonly string[]).includes(p.branch)) setJob(p.branch as Job);
+          setLevel(p.level);
+        }}
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* ── 좌: 캐릭터 설정 ── */}

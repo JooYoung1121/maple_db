@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { createBossTimerRoom, pollBossTimerRoom, bossTimerAction, pinBossTimerRoom } from "@/lib/api";
+import { playBeep, showSystemNotification, useWakeLock, useWorkerTick } from "@/lib/timerAlert";
 
 /* ── 타입 ── */
 interface RaidTimer {
@@ -383,25 +384,6 @@ function timerState(timer: RaidTimer, now: number) {
   return { running, repeatOn, remaining: Math.max(0, remaining), cycle, expired, urgent };
 }
 
-function playBeep(audioCtxRef: React.MutableRefObject<AudioContext | null>, frequency: number, duration: number, volume: number) {
-  try {
-    if (!audioCtxRef.current) audioCtxRef.current = new AudioContext();
-    const ctx = audioCtxRef.current;
-    if (ctx.state === "suspended") ctx.resume();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "square";
-    osc.frequency.value = frequency;
-    gain.gain.value = volume;
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + duration);
-  } catch {
-    // audio not supported
-  }
-}
-
 /* 만료 알림음 1회 재생 마커 — 같은 실행(endAt)·회차당 한 번만 */
 const beepedKeys = new Set<string>();
 let sharedAudioCtx: { current: AudioContext | null } = { current: null };
@@ -444,10 +426,7 @@ function SysNotifyOnce({ notifyKey, title, body }: { notifyKey: string; title: s
     if (notifiedKeys.has(notifyKey)) return;
     notifiedKeys.add(notifyKey);
     try {
-      if (typeof Notification !== "undefined" && Notification.permission === "granted") {
-        const n = new Notification(title, { body, tag: notifyKey });
-        setTimeout(() => { try { n.close(); } catch { /* ignore */ } }, 8000);
-      }
+      showSystemNotification(title, body, notifyKey);
     } catch {
       // notification not supported
     }
@@ -878,25 +857,9 @@ export default function BossTimerPage() {
     return () => clearInterval(id);
   }, [anyRunning]);
 
-  /* 백그라운드 틱 보강 — 숨긴 탭에선 window 타이머가 최대 1분까지 지연(크롬 intensive throttling)되므로
-   * 스로틀이 없는 워커 타이머로 1초 틱을 유지해 알림음·TTS·시스템 알림이 제때 울리게 한다 */
-  useEffect(() => {
-    if (!anyRunning) return;
-    let worker: Worker | null = null;
-    let url = "";
-    try {
-      const blob = new Blob(["setInterval(function(){postMessage(0)},1000)"], { type: "text/javascript" });
-      url = URL.createObjectURL(blob);
-      worker = new Worker(url);
-      worker.onmessage = () => setNow(Date.now());
-    } catch {
-      // 워커 생성 실패(CSP 등) 시 기존 틱만 사용
-    }
-    return () => {
-      worker?.terminate();
-      if (url) URL.revokeObjectURL(url);
-    };
-  }, [anyRunning]);
+  /* 백그라운드 틱 보강(숨긴 탭 스로틀 회피) + 타이머 동작 중 화면 꺼짐 방지 */
+  useWorkerTick(anyRunning, () => setNow(Date.now()));
+  useWakeLock(anyRunning);
 
   /* 시스템 알림 토글 — 켤 때 브라우저 권한을 요청한다 */
   const toggleSysNotify = useCallback(async () => {
