@@ -15,6 +15,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.32.0",
+    date: "2026-12-04",
+    type: "minor",
+    title: "익명 페이지 사용량 집계",
+    features: [
+      { category: "사이트 운영", items: ["메뉴별 조회수와 일 방문자 수를 날짜별로 집계합니다. IP·쿠키·계정 정보는 저장하지 않습니다.", "관리자 대시보드에서 7·30·90일 사용량, 직전 기간 대비 증감, 조회가 없는 메뉴를 확인할 수 있습니다."] },
+      { category: "버그 수정", items: ["배포 이미지에 사이트 기능 목록(site_features.json)이 빠져 챗봇의 페이지 안내 규칙이 적용되지 않던 문제를 고쳤습니다."] },
+    ],
+  },
+  {
     version: "4.31.0", date: "2026-12-04", type: "minor",
     title: "주간 메랜 취재·이미지·발행 검수 개선", pages: ["/weekly"],
     features: [{ category: "주간 메랜", items: ["공식 패치 키워드 취재와 분야별 후보 선정으로 공략·실측 자료 보강", "기사에 맞는 표지·전후 비교·핵심 요약 이미지 구성", "기사·이미지 변경 검출과 출처·모바일 가독성 검수 강화"] }],

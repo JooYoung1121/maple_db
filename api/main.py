@@ -62,6 +62,7 @@ from api.routes import guild_settlements
 from api.routes import playground
 from api.routes import recruit_card
 from api.routes import ox_quiz
+from api.routes import analytics
 from api.discord_bot import start_bot, get_bot
 
 
@@ -397,6 +398,7 @@ app.include_router(maple_land.router, prefix="/api")
 app.include_router(neo_tokyo.router, prefix="/api")
 app.include_router(game_results.router, prefix="/api")
 app.include_router(hunt_records.router, prefix="/api")
+app.include_router(analytics.router, prefix="/api")
 app.include_router(worldcup.router, prefix="/api")
 app.include_router(codi.router, prefix="/api")
 app.include_router(versus.router, prefix="/api")

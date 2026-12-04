@@ -520,6 +520,15 @@ CREATE TABLE IF NOT EXISTS hunt_records (
 CREATE INDEX IF NOT EXISTS idx_hunt_public ON hunt_records(visibility, id DESC);
 CREATE INDEX IF NOT EXISTS idx_hunt_owner ON hunt_records(user_id, id DESC);
 
+-- 페이지 사용량 일별 집계 (익명 카운터, 유저 활동 데이터 — 시드 동기화 금지)
+CREATE TABLE IF NOT EXISTS page_views_daily (
+    day TEXT NOT NULL,
+    path TEXT NOT NULL,
+    views INTEGER NOT NULL DEFAULT 0,
+    visitors INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, path)
+);
+
 CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     discord_id TEXT NOT NULL UNIQUE,

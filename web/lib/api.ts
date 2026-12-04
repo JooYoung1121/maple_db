@@ -221,6 +221,20 @@ export async function getAdminStats(pw: string) {
   }>(`/api/admin/stats`, { "X-Admin-Password": pw });
 }
 
+export interface AdminAnalytics {
+  days: number;
+  start: string;
+  collecting_since: string | null;
+  total_views: number;
+  total_visitors: number;
+  daily: { day: string; views: number; visitors: number }[];
+  pages: { path: string; label: string; views: number; visitors: number; prev_views: number; last_day: string | null }[];
+}
+
+export async function getAdminAnalytics(pw: string, days = 30) {
+  return fetchJSON<AdminAnalytics>(`/api/admin/analytics?${qs({ days })}`, { "X-Admin-Password": pw });
+}
+
 export async function getAdminMobs(pw: string, params: {
   page?: number;
   per_page?: number;
