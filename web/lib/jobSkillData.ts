@@ -123,7 +123,7 @@ export const JOB_SKILL_DATA: Record<string, JobSkillData> = {
       {
         name: "버서크",
         type: "passive",
-        description: "HP 50% 이하 시 모든 데미지 ×2",
+        description: "온오프 스킬 · 켜면 최대 HP 50% 고정, 모든 데미지 ×2 (마스터 기준, 12/4 패치)",
         damageMultiplier: 2.0,
       },
       {
