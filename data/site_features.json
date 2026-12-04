@@ -211,13 +211,18 @@
   "href": "/reverse-sim",
   "label": "리버스 시뮬레이터",
   "homeLabel": null,
-  "description": "리버스 무기 기대값 · 보석 가공 시뮬",
+  "description": "리버스 무기 기대값 · 드래곤 무기(모스) 제작 · 보석 가공 시뮬",
   "keywords": [
    "리버스",
    "촉매",
    "보석 가공",
    "메이커 시뮬",
-   "리버스 기대값"
+   "리버스 기대값",
+   "드래곤 무기",
+   "모스",
+   "드래곤의 비늘",
+   "드래곤의 영혼",
+   "110제"
   ]
  },
  {
@@ -617,6 +622,28 @@
   "homeLabel": null,
   "description": "몬스터·드랍템·사냥터 연결",
   "keywords": []
+ },
+ {
+  "href": "/route-quiz",
+  "label": "몇 번 만에 갈까?",
+  "homeLabel": null,
+  "description": "두 맵 사이 최단 이동 횟수 맞히기 · 매일 5문제",
+  "keywords": [
+   "길찾기 퀴즈",
+   "포털",
+   "맵 퀴즈"
+  ]
+ },
+ {
+  "href": "/mob-cards",
+  "label": "몬스터 카드 배틀",
+  "homeLabel": null,
+  "description": "레벨·HP·경험치로 겨루는 몬스터 카드 대결",
+  "keywords": [
+   "카드 게임",
+   "몬스터 카드",
+   "컴퓨터 대전"
+  ]
  },
  {
   "href": "/mapletle",

@@ -12,7 +12,9 @@ from __future__ import annotations
 
 import heapq
 import json
+import random
 import threading
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from fastapi import APIRouter, HTTPException, Query
@@ -174,3 +176,55 @@ def find_route(
     ]
     transports = [s["label"] for s in steps if s["via"] in ("ship", "instant")]
     return {"found": True, "steps": steps, "moves": len(steps) - 1, "transports": transports}
+
+
+QUIZ_ROUNDS = 5
+QUIZ_MIN_MOVES = 3
+QUIZ_MAX_MOVES = 12
+KST = timezone(timedelta(hours=9))
+
+
+def quiz_rounds(graph, names: dict[int, str], linked: set[int], seed: str, rounds: int = QUIZ_ROUNDS) -> list[dict]:
+    """날짜 시드로 같은 날엔 모두 같은 문제. 헤네시스와 이어진 맵 중 이동 3~12번 거리의 쌍을 고른다(맵은 하루에 한 번만)."""
+    rng = random.Random(seed)
+    pool = sorted(m for m in linked if m in names and _region(names[m]))
+    out: list[dict] = []
+    used: set[int] = set()
+    for _ in range(400):
+        if len(out) >= rounds or len(pool) < 2:
+            break
+        a, b = rng.sample(pool, 2)
+        if a in used or b in used:
+            continue
+        path = shortest_path(graph, a, b)
+        if not path:
+            continue
+        moves = len(path) - 1
+        if not QUIZ_MIN_MOVES <= moves <= QUIZ_MAX_MOVES:
+            continue
+        used.update((a, b))
+        # 정답 위치(정렬했을 때 몇 번째인지)를 균등하게 — 오프셋만 무작위로 고르면 정답이 가운데에 몰린다
+        lower = list(range(max(1, moves - 6), moves))
+        k = rng.randrange(min(4, len(lower) + 1))
+        below = rng.sample(lower, k)
+        above = rng.sample(range(moves + 1, moves + 7), 3 - k)
+        choices = sorted(below + above + [moves])
+        out.append({
+            "from": {"id": a, "name": _short(names[a]), "region": _region(names[a])},
+            "to": {"id": b, "name": _short(names[b]), "region": _region(names[b])},
+            "moves": moves,
+            "choices": choices,
+        })
+    return out
+
+
+@router.get("/route/quiz")
+def route_quiz(date: Optional[str] = None):
+    """오늘의 '몇 번 만에 갈까?' — KST 날짜별 고정 5문제. 순위 없는 혼자 놀기라 정답을 함께 보낸다."""
+    graph, names = _load()
+    day = date or datetime.now(KST).strftime("%Y-%m-%d")
+    try:
+        datetime.strptime(day, "%Y-%m-%d")
+    except ValueError:
+        raise HTTPException(status_code=400, detail="date 형식은 YYYY-MM-DD 입니다")
+    return {"date": day, "rounds": quiz_rounds(graph, names, _main, f"route-quiz:{day}")}

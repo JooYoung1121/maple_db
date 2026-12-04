@@ -184,3 +184,25 @@ def drop_chain_round():
         }
     finally:
         conn.close()
+
+
+MOB_CARD_DECK = 20
+
+
+@router.get("/playground/mob-cards/deck")
+def mob_card_deck():
+    """몬스터 카드 배틀용 덱 — 메이플랜드 노출 일반 몬스터 중 HP·EXP가 있는 20장."""
+    conn = get_connection()
+    try:
+        pool = [p for p in load_pool(conn) if p["hp"] > 0 and p["exp"] > 0 and not p["is_boss"]]
+    finally:
+        conn.close()
+    if len(pool) < MOB_CARD_DECK:
+        raise HTTPException(status_code=503, detail="카드로 쓸 몬스터가 부족합니다")
+    cards = random.sample(pool, MOB_CARD_DECK)
+    return {"cards": [
+        {"id": c["id"], "name": c["name"], "level": c["level"], "hp": c["hp"], "exp": c["exp"],
+         "region": c["regions"][0] if c["regions"] else "불명",
+         "icon_url": f"https://maplestory.io/api/gms/92/mob/{c['id']}/icon"}
+        for c in cards
+    ]}

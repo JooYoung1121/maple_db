@@ -2,6 +2,8 @@
 // 새 페이지를 출시하면 여기에 한 줄 추가하면 된다 (릴리즈 절차: version.ts + changelog.ts + 필요시 이 파일).
 export const NEW_FEATURES: Record<string, string> = {
   "/route": "2026-12-04",
+  "/route-quiz": "2026-12-04",
+  "/mob-cards": "2026-12-04",
   "/scroll-sim": "2026-10-13",
   "/reverse-sim": "2026-10-13",
   "/chaos": "2026-10-12",

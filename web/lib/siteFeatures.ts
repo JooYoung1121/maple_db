@@ -65,7 +65,7 @@ export const SITE_SECTIONS: SiteSection[] = [
     items: [
       { href: "/chaos", label: "혼줌 시뮬레이터", icon: "🌀", description: "혼돈의 주문서 직접 발라보기 · 사용 내역·비용 · 기대값 분포", keywords: ["혼줌", "혼돈의 주문서", "검은색 허리띠", "허리띠작", "혼줌작", "무릉 허리띠", "혼줌 비용"] },
       { href: "/scroll-sim", label: "주문서 시뮬레이터", icon: "🎲", description: "주문서 작 연출 무대 · 사용 내역·비용 · 트별 기록 · 랭킹", keywords: ["주문서작", "작 시뮬", "올작", "주문서 시뮬", "주문서 바르기", "작 비용"] },
-      { href: "/reverse-sim", label: "리버스 시뮬레이터", icon: "🔁", description: "리버스 무기 기대값 · 보석 가공 시뮬", keywords: ["리버스", "촉매", "보석 가공", "메이커 시뮬", "리버스 기대값"] },
+      { href: "/reverse-sim", label: "리버스 시뮬레이터", icon: "🔁", description: "리버스 무기 기대값 · 드래곤 무기(모스) 제작 · 보석 가공 시뮬", keywords: ["리버스", "촉매", "보석 가공", "메이커 시뮬", "리버스 기대값", "드래곤 무기", "모스", "드래곤의 비늘", "드래곤의 영혼", "110제"] },
       { href: "/skill-sim", label: "스킬 시뮬레이터", icon: "✨", description: "직업별 스킬 빌드 설계" },
       { href: "/gear-sim", label: "장비 세팅", icon: "🧰", description: "장비 조합 스탯 · 데미지 시뮬" },
       { href: "/codi", label: "코디 시뮬레이터", icon: "🎨", description: "헤어 · 성형 · 장비 입혀보기" },
@@ -133,6 +133,8 @@ export const SITE_SECTIONS: SiteSection[] = [
       { href: "/highlow", label: "메랜 하이로우", icon: "📈", description: "레벨·HP·EXP 높낮이 연승" },
       { href: "/map-guess", label: "미니맵 어디게?", icon: "🗺️", description: "미니맵 모양으로 장소 추리" },
       { href: "/drop-chain", label: "드랍 연결 퍼즐", icon: "🔗", description: "몬스터·드랍템·사냥터 연결" },
+      { href: "/route-quiz", label: "몇 번 만에 갈까?", icon: "🧭", description: "두 맵 사이 최단 이동 횟수 맞히기 · 매일 5문제", keywords: ["길찾기 퀴즈", "포털", "맵 퀴즈"] },
+      { href: "/mob-cards", label: "몬스터 카드 배틀", icon: "🃏", description: "레벨·HP·경험치로 겨루는 몬스터 카드 대결", keywords: ["카드 게임", "몬스터 카드", "컴퓨터 대전"] },
       { href: "/mapletle", label: "추억틀", icon: "🌡️", description: "단어 유사도로 메랜 단어 추리" },
       { href: "/worldcup", label: "이상형 월드컵", icon: "🏆", description: "몬스터 · 코디템 최애 뽑기" },
       { href: "/versus", label: "대전 게임", icon: "⚔️", description: "오목 · 짝맞추기 · 원카드 · 윷놀이" },
