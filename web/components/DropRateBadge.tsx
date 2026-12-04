@@ -4,6 +4,7 @@
  * - community: 커뮤니티 실측 검증 (몬스터북·툴팁 스크린샷)
  * - mapledb:   메랜DB(mapledb.kr) 2024 스냅샷 동기화 값
  * - matip:     메팁 옛날 메이플 DB(matip.kr/com/db) 드롭 테이블 값 (2026-10 수집)
+ * - itshim:    메랜닷컴(maple-land.itshim.dev) 드롭 목록 — 드롭 정보가 없던 몹에만 채움 (2026-12 수집)
  * - maplekibun: 옛메 블로그 참고값 (메랜 실측 아님 — 상이할 수 있음)
  */
 const SOURCE_META: Record<string, { label: string; title: string; className: string }> = {
@@ -26,6 +27,11 @@ const SOURCE_META: Record<string, { label: string; title: string; className: str
     label: "메팁DB",
     title: "메팁 옛날 메이플 DB(matip.kr/com/db) 드롭 테이블 기준 드랍률 — 2026-10 수집",
     className: "border-maple/60 text-amber-900 dark:text-maple",
+  },
+  itshim: {
+    label: "메랜닷컴",
+    title: "메랜닷컴(maple-land.itshim.dev) 드롭 목록 기준 — 원작(GMS) 덤프 기반이라 메이플랜드 실제 값과 다를 수 있습니다 (2026-12 수집)",
+    className: "border-edge text-dim",
   },
   maplekibun: {
     label: "참고",
