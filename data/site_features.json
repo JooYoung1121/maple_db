@@ -76,6 +76,21 @@
   "keywords": []
  },
  {
+  "href": "/route",
+  "label": "길찾기",
+  "homeLabel": null,
+  "description": "맵 사이 최단 이동 경로 — 포털·배·NPC 이동 포함",
+  "keywords": [
+   "길찾기",
+   "가는 법",
+   "가는길",
+   "경로",
+   "이동",
+   "네비",
+   "어떻게 가"
+  ]
+ },
+ {
   "href": "/drop-search",
   "label": "획득 경로",
   "homeLabel": null,

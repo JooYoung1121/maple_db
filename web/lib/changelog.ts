@@ -15,6 +15,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.33.0",
+    date: "2026-12-04",
+    type: "minor",
+    title: "길찾기 — 맵 사이 최단 이동 경로",
+    pages: ["/route", "/maps"],
+    features: [
+      { category: "길찾기", items: ["출발 맵과 도착 맵을 고르면 포털·정기선·NPC 이동(학·돌고래·낙타 택시)을 포함한 최단 경로를 단계별로 안내합니다.", "맵 이름 자동완성, 출발·도착 바꾸기, 최근 경로 5개, 주소 공유(/route?from=&to=)를 지원합니다.", "맵 상세 페이지에 '여기까지 길찾기' 버튼을 추가했습니다."] },
+      { category: "데이터", items: ["원작(GMS v92) 맵 포털 연결을 1,240개 맵분 새로 수집했습니다. 메이플랜드 2.0에서 바뀐 길·스크립트 이동은 반영되지 않을 수 있습니다."] },
+    ],
+  },
+  {
     version: "4.32.0",
     date: "2026-12-04",
     type: "minor",

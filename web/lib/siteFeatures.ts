@@ -41,6 +41,7 @@ export const SITE_SECTIONS: SiteSection[] = [
       { href: "/quests", label: "퀘스트", icon: "📜", description: "메인, 서브 퀘스트" },
       { href: "/quest-roadmap", label: "퀘스트 로드맵", icon: "🧭", description: "레벨별 퀘스트 진행 가이드" },
       { href: "/skills", label: "스킬", icon: "✨", description: "직업별 스킬 정보" },
+      { href: "/route", label: "길찾기", icon: "🧭", description: "맵 사이 최단 이동 경로 — 포털·배·NPC 이동 포함", keywords: ["길찾기", "가는 법", "가는길", "경로", "이동", "네비", "어떻게 가"] },
       { href: "/drop-search", label: "획득 경로", icon: "🔎", description: "아이템 → 몬스터 → 출현 맵" },
       { href: "/maker", label: "메이커", icon: "⚒️", description: "제작 정보 · 강화 시뮬 · 재료 획득 · 보석 가성비", keywords: ["제작", "메이커 스킬", "강화 시뮬", "명예의전당", "보석"] },
       { href: "/market", label: "아이템 시세", icon: "💰", description: "메팁 집계 시세 · 일·주·월 가격 추이", keywords: ["시세", "가격", "거래소", "메소", "경매장", "가성비", "매물 비교"] },
