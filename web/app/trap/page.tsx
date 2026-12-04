@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { playBeep, useWakeLock, useWorkerTick } from "@/lib/timerAlert";
 
 // ─── 타입 ───
 type ViewMode = "gradient" | "compact" | "sound" | "multi" | "pip";
@@ -133,33 +134,6 @@ function getPhase(remaining: number, warnAt: number, dangerAt: number, visibleDu
   return "safe";
 }
 
-// ─── 오디오 유틸 ───
-function playBeep(
-  audioCtxRef: React.MutableRefObject<AudioContext | null>,
-  frequency: number,
-  duration: number,
-  volume: number
-) {
-  try {
-    if (!audioCtxRef.current) {
-      audioCtxRef.current = new AudioContext();
-    }
-    const ctx = audioCtxRef.current;
-    if (ctx.state === "suspended") ctx.resume();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "square";
-    osc.frequency.value = frequency;
-    gain.gain.value = volume;
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + duration);
-  } catch {
-    // Audio not supported
-  }
-}
-
 // ─── 메인 컴포넌트 ───
 export default function TrapTimerPage() {
   // 모드 및 설정
@@ -275,6 +249,19 @@ export default function TrapTimerPage() {
     }, 50);
     return () => clearInterval(id);
   }, [startedAt, cycleTotal]);
+
+  // 백그라운드 탭에서도 1초 틱 유지(알림음 지연 방지) + 타이머 동작 중 화면 꺼짐 방지
+  const trapActive = startedAt !== null || multiTimers.some((t) => t.startedAt !== null);
+  useWorkerTick(trapActive, () => {
+    if (document.visibilityState === "visible") return;
+    if (startedAt !== null) setRemaining(getSecondsRemaining(startedAt, cycleTotal));
+    if (multiTimers.some((t) => t.startedAt !== null)) {
+      const next: Record<string, number> = {};
+      multiTimers.forEach((t) => { next[t.id] = getSecondsRemaining(t.startedAt, cycleTotal); });
+      setMultiRemainings(next);
+    }
+  }, 250);
+  useWakeLock(trapActive);
 
   // 멀티 타이머 루프
   useEffect(() => {

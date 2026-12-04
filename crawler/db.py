@@ -520,6 +520,15 @@ CREATE TABLE IF NOT EXISTS hunt_records (
 CREATE INDEX IF NOT EXISTS idx_hunt_public ON hunt_records(visibility, id DESC);
 CREATE INDEX IF NOT EXISTS idx_hunt_owner ON hunt_records(user_id, id DESC);
 
+-- 페이지 사용량 일별 집계 (익명 카운터, 유저 활동 데이터 — 시드 동기화 금지)
+CREATE TABLE IF NOT EXISTS page_views_daily (
+    day TEXT NOT NULL,
+    path TEXT NOT NULL,
+    views INTEGER NOT NULL DEFAULT 0,
+    visitors INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, path)
+);
+
 CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     discord_id TEXT NOT NULL UNIQUE,
@@ -668,6 +677,7 @@ def migrate_db(conn: sqlite3.Connection) -> None:
         ("npcs", "related_quests", "TEXT"),
         ("npcs", "found_at", "TEXT"),
         ("guild_members", "alias", "TEXT"),
+        ("bimae_posts", "user_id", "INTEGER"),  # 작성자 계정 (v4.32.0부터 로그인 필수, 이전 글은 NULL)
         ("community_polls", "allow_user_options", "INTEGER DEFAULT 0"),
         ("community_polls", "allow_multiple", "INTEGER DEFAULT 0"),
         ("community_polls", "deadline", "TEXT"),

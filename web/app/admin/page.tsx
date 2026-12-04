@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import { getAdminStats, getAdminMobs, patchAdminMob, deleteAdminMob } from "@/lib/api";
 import type { AdminMob } from "@/lib/types";
 import Pagination from "@/components/Pagination";
+import AnalyticsPanel from "./AnalyticsPanel";
 
 interface Stats {
   total_mobs: number;
@@ -125,6 +126,8 @@ export default function AdminPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 py-6">
       <h1 className="text-2xl font-bold mb-6 font-pixel text-ink">관리자 대시보드</h1>
+
+      <AnalyticsPanel password={passwordInput} />
 
       {/* Stats bar */}
       {stats && (

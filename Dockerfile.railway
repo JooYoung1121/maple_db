@@ -53,6 +53,7 @@ COPY data/reverse_weapons.json data/reverse_weapons.json
 COPY data/neo_tokyo.json data/neo_tokyo.json
 COPY data/skill_sim_data.json data/skill_sim_data.json
 COPY data/ox_quiz.json data/ox_quiz.json
+COPY data/site_features.json data/site_features.json
 RUN python -c "from crawler.db import init_db; init_db()"
 
 # 시작 스크립트

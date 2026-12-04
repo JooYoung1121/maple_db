@@ -1,3 +1,5 @@
+import { JOB_BRANCHES, JOB_TREE } from "@/lib/jobs";
+
 export interface MyMapleProfile {
   nickname: string;
   job: string;      // 계열 (전사/마법사/궁수/도적/해적)
@@ -71,3 +73,31 @@ export const GOAL_LABELS: Record<MyMapleProfile["goal"], string> = {
   meso: "메소·장비",
   play: "가볍게 놀기",
 };
+
+/**
+ * 계산기용 프로필 프리셋 — 마이페이지의 계열·세부 직업·레벨을 계산기 직업 체계로 바꾼다.
+ * 세부 직업은 같은 계열 안의 갈래 순서(예: 파이터·크루세이더 → 히어로)로 4차 직업명에 맞춘다.
+ * 프로필이 없거나 계열이 비어 있으면 null.
+ */
+export interface ProfileCalcPreset {
+  branch: string;
+  /** 4차 기준 갈래 인덱스(0부터). 1차·미선택이면 null */
+  pathIndex: number | null;
+  level: number;
+  label: string;
+}
+
+export function readProfileCalcPreset(): ProfileCalcPreset | null {
+  const profile = readMyMapleProfile();
+  if (!(JOB_BRANCHES as readonly string[]).includes(profile.job)) return null;
+  const level = Math.min(200, Math.max(1, Math.round(profile.level || 1)));
+  let pathIndex: number | null = null;
+  if (profile.subJob) {
+    const tiers = JOB_TREE[profile.job] ?? {};
+    for (const names of Object.values(tiers)) {
+      const idx = names.indexOf(profile.subJob);
+      if (idx >= 0 && names.length > 1) pathIndex = idx;
+    }
+  }
+  return { branch: profile.job, pathIndex, level, label: `${profile.subJob || profile.job} Lv.${level}` };
+}
