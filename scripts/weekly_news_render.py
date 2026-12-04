@@ -1,6 +1,6 @@
 """주간 메랜 표지·카드뉴스 합성 렌더러
 
-Claude가 쓴 연출 JSON(scene spec)을 받아 실제 게임 스프라이트로 픽셀 콜라주를 합성한다.
+작성 에이전트의 연출 JSON(scene spec)으로 장면·비교·요약 카드를 합성한다.
 - 배경: 프로시저럴 픽셀 그라디언트 (헤네시스/하늘/석양/밤/던전/신문지)
 - 스프라이트: 로컬 DB의 icon_url에서 다운로드(캐시) 후 nearest-neighbor 확대
 - 텍스트: Galmuri 픽셀 폰트 (제목 외곽선, 말풍선, 캡션)
@@ -17,6 +17,7 @@ scene spec 예시:
 from __future__ import annotations
 
 import hashlib
+import json
 import sys
 import urllib.request
 from pathlib import Path
@@ -161,25 +162,6 @@ def _load_sprite(ref_type: str, entity_id: int) -> Image.Image | None:
         return None
 
 
-def _paste_sprite(canvas: Image.Image, spec: dict) -> bool:
-    sprite = _load_sprite(spec.get("type", ""), int(spec.get("id", 0)))
-    if sprite is None:
-        return False
-    scale = max(1, min(int(spec.get("scale", 3)), 8))
-    # 원본이 큰 스프라이트(보스 등)는 캔버스 높이의 55%를 넘지 않게 자동 제한
-    max_h = int(canvas.height * 0.55)
-    if sprite.height * scale > max_h:
-        scale = max(1, max_h // sprite.height)
-    sprite = sprite.resize((sprite.width * scale, sprite.height * scale), Image.NEAREST)
-    if spec.get("flip"):
-        sprite = sprite.transpose(Image.FLIP_LEFT_RIGHT)
-    # (x, y)는 0~1 비율, 스프라이트의 바닥 중앙 기준
-    x = int(float(spec.get("x", 0.5)) * canvas.width - sprite.width / 2)
-    y = int(float(spec.get("y", 0.85)) * canvas.height - sprite.height)
-    canvas.paste(sprite, (x, y), sprite)
-    return True
-
-
 def _iter_scene_sprite_refs(issue: dict):
     scenes: list[dict] = []
     cover = issue.get("cover")
@@ -214,86 +196,118 @@ def validate_issue_sprite_assets(issue: dict) -> list[str]:
     return problems
 
 
-def _wrap(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont, max_w: int) -> list[str]:
-    lines, current = [], ""
-    for word in text.split():
-        trial = f"{current} {word}".strip()
-        if draw.textlength(trial, font=font) <= max_w:
-            current = trial
+def _fit_text(draw, text, box, *, size=36, fill=INK, max_lines=3):
+    """Wrap Korean without spaces too. Never silently truncate a headline."""
+    x,y,w,h = box
+    for fontsize in range(size, 15, -1):
+        font = _font(fontsize, bold=True)
+        lines, line = [], ''
+        for char in text:
+            if char == '\n' or draw.textlength(line+char,font=font)>w:
+                lines.append(line); line = '' if char=='\n' else char
+            else: line += char
+        if line: lines.append(line)
+        if len(lines)<=max_lines and len(lines)*(fontsize+8)<=h:
+            for i,line in enumerate(lines): draw.text((x,y+i*(fontsize+8)),line,font=font,fill=fill)
+            return
+    raise ValueError('텍스트가 안전 영역을 벗어납니다. 문구를 줄이세요: '+text[:40])
+
+
+def render_scene(spec: dict, kind: str = 'cover') -> Image.Image:
+    size = COVER_SIZE if kind == 'cover' else CARD_SIZE
+    w,h = size
+    canvas = _draw_background(size, str(spec.get('bg',DEFAULT_BG)),_seed(spec.get('title','maple')))
+    draw = ImageDraw.Draw(canvas)
+    margin = 28
+    # Dedicated masthead/title/caption areas: sprites never cover text.
+    draw.rectangle((0,0,w,48), fill=INK)
+    draw.text((margin,10),'주간 메랜  /  WEEKLY MAPLE',font=_font(22,True),fill=(255,244,224))
+    title_h = 126 if kind=='cover' else 90
+    draw.rectangle((margin,64,w-margin,64+title_h),fill=(255,244,224))
+    _fit_text(draw,str(spec.get('title','')),(margin+20,72,w-2*margin-40,title_h-10),size=50 if kind=='cover' else 36,max_lines=2)
+    top = 64+title_h+18
+    bottom = h-65
+    layout = spec.get('layout','hero')
+    panels = spec.get('panels') or []
+    if layout in ('comparison','briefing'):
+        expected = 2 if layout=='comparison' else 3
+        if len(panels)!=expected: raise ValueError(f'{layout}: panels {expected}개가 필요합니다.')
+        if spec.get('sprites') or spec.get('bubbles'): raise ValueError('정보 카드에는 sprites/bubbles 대신 panels를 사용하세요.')
+        gap=16; pw=(w-2*margin-gap*(expected-1))//expected
+        for i,panel in enumerate(panels):
+            x=margin+i*(pw+gap)
+            draw.rectangle((x,top,x+pw,bottom),fill=(255,244,224),outline=INK,width=3)
+            draw.rectangle((x,top,x+pw,top+6),fill=MAPLE_ORANGE)
+            _fit_text(draw,str(panel.get('label','')),(x+14,top+18,pw-28,60),size=28,max_lines=2)
+            _fit_text(draw,str(panel.get('text','')),(x+14,top+85,pw-28,bottom-top-100),size=24,max_lines=5)
+    else:
+        refs = spec.get('sprites') or []
+        bubbles = spec.get('bubbles') or []
+        if len(refs)>3 or len(bubbles)>2: raise ValueError('hero: 스프라이트3개·말풍선2개까지 허용합니다.')
+        if bubbles:
+            for i,bubble in enumerate(bubbles):
+                bw=(w-2*margin)//len(bubbles)
+                _fit_text(draw,str(bubble.get('text','')),(margin+i*bw,top,bw-16,42),size=24,fill=(255,255,255),max_lines=1)
+            top+=54
+        if refs:
+            cell=(w-2*margin)//len(refs)
+            for i,ref in enumerate(refs):
+                sprite=_load_sprite(ref.get('type',''),int(ref.get('id',0)))
+                if sprite is None: raise ValueError(f'표시할 수 없는 스프라이트: {ref}')
+                sprite=sprite.crop(sprite.getbbox())
+                ratio=min((cell-30)/sprite.width,(bottom-top-16)/sprite.height,5)
+                sprite=sprite.resize((max(1,int(sprite.width*ratio)),max(1,int(sprite.height*ratio))),Image.Resampling.NEAREST)
+                if ref.get('flip'): sprite=sprite.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+                x=margin+i*cell+(cell-sprite.width)//2
+                canvas.paste(sprite,(x,bottom-sprite.height),sprite)
         else:
-            if current:
-                lines.append(current)
-            current = word
-    if current:
-        lines.append(current)
-    return lines[:2]  # 최대 2줄
-
-
-def _text_outline(draw, xy, text, font, fill, outline=INK, width=2, anchor="ma"):
-    x, y = xy
-    for dx in range(-width, width + 1):
-        for dy in range(-width, width + 1):
-            if dx or dy:
-                draw.text((x + dx, y + dy), text, font=font, fill=outline, anchor=anchor)
-    draw.text(xy, text, font=font, fill=fill, anchor=anchor)
-
-
-def _draw_bubble(canvas: Image.Image, spec: dict) -> None:
-    text = str(spec.get("text", ""))[:14]
-    if not text:
-        return
-    draw = ImageDraw.Draw(canvas)
-    font = _font(22, bold=True)
-    tw = draw.textlength(text, font=font)
-    pad = 12
-    cx = int(float(spec.get("x", 0.5)) * canvas.width)
-    cy = int(float(spec.get("y", 0.3)) * canvas.height)
-    x0, y0 = cx - tw // 2 - pad, cy - 22
-    x1, y1 = cx + tw // 2 + pad, cy + 22
-    draw.rectangle([x0, y0, x1, y1], fill=(255, 255, 255), outline=INK, width=3)
-    draw.polygon([(cx - 8, y1), (cx + 8, y1), (cx, y1 + 14)], fill=(255, 255, 255), outline=INK)
-    draw.text((cx, cy), text, font=font, fill=INK, anchor="mm")
-
-
-def render_scene(spec: dict, kind: str = "cover") -> Image.Image:
-    """연출 JSON → 합성 이미지. kind: 'cover' | 'card'"""
-    size = COVER_SIZE if kind == "cover" else CARD_SIZE
-    title = str(spec.get("title", ""))[:24]
-    canvas = _draw_background(size, str(spec.get("bg", DEFAULT_BG)), _seed(title or "maple"))
-
-    sprite_specs = (spec.get("sprites") or [])[:4]
-    pasted = sum(1 for sprite_spec in sprite_specs if _paste_sprite(canvas, sprite_spec))
-    if sprite_specs and pasted != len(sprite_specs):
-        raise ValueError(
-            f"{kind} 스프라이트 {len(sprite_specs)}개 중 {pasted}개만 렌더되었습니다."
-        )
-    for bubble_spec in (spec.get("bubbles") or [])[:3]:
-        _draw_bubble(canvas, bubble_spec)
-
-    draw = ImageDraw.Draw(canvas)
-    if title:
-        font = _font(44 if kind == "cover" else 33, bold=True)
-        lines = _wrap(draw, title, font, size[0] - 120) or [title]
-        y = 36 if kind == "cover" else 28
-        for line in lines:
-            _text_outline(draw, (size[0] // 2, y), line, font,
-                          fill=(255, 255, 255), outline=INK, width=3, anchor="ma")
-            y += (font.size + 10)
-
-    caption = str(spec.get("caption", ""))[:40]
-    if caption:
-        font = _font(22)
-        band_h = 40
-        draw.rectangle([0, size[1] - band_h, size[0], size[1]], fill=INK)
-        draw.text((size[0] // 2, size[1] - band_h // 2), caption,
-                  font=font, fill=(255, 244, 224), anchor="mm")
-
-    # 좌하단 발행 브랜드 스탬프 (제목과 겹치지 않게 하단 배치, 캡션 띠 위에 배지처럼)
-    stamp_font = _font(22, bold=True)
-    y1 = size[1] - 10
-    draw.rectangle([14, y1 - 34, 150, y1], fill=MAPLE_ORANGE, outline=INK, width=2)
-    draw.text((82, y1 - 17), "주간 메랜", font=stamp_font, fill=(255, 255, 255), anchor="mm")
+            # A deliberate typographic cover instead of unrelated random monsters.
+            draw.rectangle((margin,top,w-margin,bottom),fill=INK)
+            text_w=int((w-2*margin)*0.62)
+            draw.text((margin+28,top+22),'THIS WEEK / FOCUS',font=_font(20,True),fill=MAPLE_ORANGE)
+            _fit_text(draw,str(spec.get('kicker','이번 주의 변화와 발견')),(margin+28,top+64,text_w-44,bottom-top-85),size=52 if kind=='cover' else 32,fill=(255,244,224),max_lines=3)
+            # Newspaper illustration is editorial decoration, not a fabricated game scene.
+            px=margin+text_w+20; py=top+24; pw=w-margin-px-24; ph=bottom-py-24
+            draw.rectangle((px+8,py+8,px+pw+8,py+ph+8),fill=MAPLE_ORANGE)
+            draw.rectangle((px,py,px+pw,py+ph),fill=(255,244,224))
+            draw.rectangle((px+16,py+16,px+pw-16,py+45),fill=MAPLE_ORANGE)
+            for offset in range(66,int(ph)-16,26):
+                draw.rectangle((px+16,py+offset,px+pw-16-(30 if offset%52 else 0),py+offset+7),fill=INK)
+    draw.rectangle((0,h-48,w,h),fill=INK)
+    _fit_text(draw,str(spec.get('caption','')),(margin,h-40,w-2*margin,36),size=22,fill=(255,244,224),max_lines=1)
     return canvas
+
+
+RENDER_VERSION = 2
+
+
+from crawler.weekly_quality import issue_render_digest
+
+
+def validate_rendered_images(issue, out_dir):
+    problems=[]
+    try:
+        manifest=json.loads((out_dir/'manifest.json').read_text())
+        if manifest.get('version')!=RENDER_VERSION or manifest.get('issue_sha256')!=issue_render_digest(issue):
+            problems.append('기사/연출이 렌더 이후 변경되었습니다. render를 다시 실행하세요.')
+        expected={'cover':COVER_SIZE}
+        index=0
+        for section in issue.get('sections',[]):
+            for article in section.get('articles',[]):
+                if isinstance(article.get('card'),dict):
+                    index+=1; slot=f'card-{index}'
+                    if article.get('card_slot')!=slot: problems.append('카드 슬롯이 연출과 일치하지 않습니다.')
+                    expected[slot]=CARD_SIZE
+        if set(manifest.get('images',{}))!=set(expected): problems.append('렌더 이미지 슬롯 누락/불일치')
+        for slot,size in expected.items():
+            path=out_dir/f'{slot}.png'
+            if hashlib.sha256(path.read_bytes()).hexdigest()!=manifest.get('images',{}).get(slot): problems.append(f'이미지 해시 불일치: {slot}')
+            with Image.open(path) as image:
+                if image.size!=size or image.format!='PNG': problems.append(f'이미지 형식/크기 오류: {slot}')
+                image.verify()
+    except (OSError,ValueError,KeyError,TypeError):
+        problems.append('렌더 매니페스트 또는 이미지가 없거나 손상됐습니다. render를 다시 실행하세요.')
+    return problems
 
 
 def render_issue_images(issue: dict, out_dir: Path) -> dict[str, Path]:
@@ -302,6 +316,7 @@ def render_issue_images(issue: dict, out_dir: Path) -> dict[str, Path]:
     기사에 card 연출이 있으면 content에 card_slot을 심어 프론트가 참조하게 한다.
     """
     out_dir.mkdir(parents=True, exist_ok=True)
+    issue.setdefault("_meta", {}).setdefault("editorial_review", {})["visual_approved"] = False
     # 재렌더 시 이전 카드 슬롯이 발행 페이로드에 섞이지 않도록 정확히 정리한다.
     for old_path in out_dir.glob("*.png"):
         old_path.unlink()
@@ -329,4 +344,13 @@ def render_issue_images(issue: dict, out_dir: Path) -> dict[str, Path]:
             article["card_slot"] = slot
             rendered[slot] = path
 
+    previews=out_dir/'previews'
+    previews.mkdir(exist_ok=True)
+    for stale in previews.glob('*.png'): stale.unlink()
+    for slot,path in rendered.items():
+        with Image.open(path) as original:
+            original.resize((390,round(original.height*390/original.width)),Image.Resampling.LANCZOS).save(previews/f'{slot}.png')
+    manifest={'version':RENDER_VERSION,'issue_sha256':issue_render_digest(issue),
+        'images':{slot:hashlib.sha256(path.read_bytes()).hexdigest() for slot,path in rendered.items()}}
+    (out_dir/'manifest.json').write_text(json.dumps(manifest,indent=2))
     return rendered

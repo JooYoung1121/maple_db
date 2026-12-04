@@ -63,6 +63,9 @@
   - 절차는 `.claude/commands/weekly-news.md`와 `scripts/weekly_news_generate.py`, knowledge.md의 `project_weekly_news` 절을 봅니다.
   - 디시 수집은 로컬에서만 돌립니다(서버 IP 차단).
   - 발행 후 `data/maple.db` 반영 커밋과 PR까지 해야 완료입니다.
+  - schema3 기준: crawl → collect --local → research → 세션 작성(import-issue) 또는 generate → render → 원본/390px 이미지 직접 검수 → review-images → audit → publish. 상세 명령은 README를 봅니다.
+  - `all --yes`도 렌더에서 끝납니다. 작성 에이전트가 남은 검수·발행·DB 반영을 이어서 완료하며 사용자에게 추가 승인 질문을 하지 않습니다.
+  - 원자재의 날짜별 수집량·분야 편중을 확인하고 채택 출처별 사실/첨부 검토 기록을 남깁니다. 기록을 자동으로 꾸며 채우지 않습니다.
   - 실명 저격이나 사적 분쟁 글은 제외합니다.
 - **이벤트 정리**: 라이브 admin API(`/api/events`)로 관리합니다. 수정 전에 GET으로 백업합니다.
 - **패치 대응**: 공지 확인 → `scripts/patch_*.py` → reference와 overrides 갱신 → 관련 가이드 페이지 수정 → 버전 올림 → PR.

@@ -208,6 +208,7 @@ function SectionBlock({
       <h2 className="font-pixel text-sm font-bold text-maple mb-1 pb-2 border-b-2 border-edge tracking-wide">
         {SECTION_ICONS[section.id] ?? "📌"} {section.heading}
       </h2>
+      {section.articles.length === 0 && section.empty_reason && <p className="text-sm text-dim py-3">{section.empty_reason}</p>}
       <div className="divide-y divide-edge/60">
         {section.articles.map((a, i) => (
           <div key={i} className="py-3 first:pt-2 last:pb-0">

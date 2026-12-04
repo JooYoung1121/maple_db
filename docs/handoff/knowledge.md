@@ -233,6 +233,8 @@ web/ 프론트는 v3.18.0(2026-06-23)부터 "픽셀 어드벤처" 디자인 시�
 
 ## project_weekly_news
 
+**2026-12-04 품질 기준 개편:** 분야별 균형 후보, 공식 공지 키워드 추가 검색(최대6×2페이지), 원문/첨부 URL 취재와 외부 보조 출처 가져오기를 지원한다. CLI/API 원자재 선정은 `crawler/weekly_editorial.py`를 공유한다. 랜덤 스프라이트는 없애고 기사 관련 후보만 쓴다. 표지(hero)/비교(comparison)/요약(briefing) 안전영역 렌더와 390px 미리보기를 생성한다. `import-issue`로 세션 직접 작성도 동일 검수를 적용한다. schema3은 `_meta.editorial_review`의 기간별 수집 판단·출처별 검토와 이미지 육안 검수 기록을 요구한다. `render`는 이전 이미지 검수를 무효화하므로 작성 에이전트가 원본/축소본을 확인한 후 `review-images → audit → publish`까지 이어서 실행한다. `all --yes`는 검수 우회가 아니며 렌더에서 끝난다. 사용자 추가 승인 단계가 아니다. 원자재·기사·PNG 해시로 과거 이미지 재사용을 차단한다. 기존 발행 호/유저 DB는 자동 수정하지 않는다. 아래 Claude 전용·랜덤 콜라주 관련 설명은 과거 이력이며 현재 기준은 README/작성 프롬프트를 따른다.
+
 **현재 운영 기준 (2026-11-30 변경):** 매주 월요일 오전 8시 KST에 직전 월요일~일요일 소식을 발행한다. Orca 자동화 `187cd0ce-fde3-4cba-adb4-4a9e3c24cfc6`를 활성 등록했다(`0 8 * * 1`, `Asia/Seoul`, Codex, origin/main 기반 새 worktree). 실행 호스트의 Orca가 동작해야 한다. 기발행 주차는 건너뛰며, 취재·작성·이미지 검수·audit·라이브 발행·DB 반영 PR까지 진행하고 자동 머지는 하지 않는다. 아래 일요일 관련 기록은 과거 이력이다. 로컬 Python 환경은 `/Users/user/Desktop/maple_db/.venv/bin/python`이다.
 
 *분류: memory · 주간 메랜(주간 뉴스) 발행 파이프라인 — 디시 수집은 로컬 crawl 필수(서버 IP 차단으로 서버 자동 수집은 항상 0건), 호 생성·발행은 로컬 claude -p*
