@@ -247,14 +247,27 @@ DELETE /api/weekly-news/{issue_no}       # 삭제 (admin)
 export WEEKLY_API_BASE=https://<라이브 도메인>   # 없으면 로컬 DB만 사용
 export GAME_ADMIN_PASSWORD=<관리자 비밀번호>
 
-python scripts/weekly_news_generate.py collect    # 지난주 원자재 번들 생성
-python scripts/weekly_news_generate.py generate   # claude -p 로 호 JSON 생성 (요구: claude CLI)
-# 출처·지표·스프라이트·원자재 해시 감사
+python scripts/weekly_news_generate.py crawl
+python scripts/weekly_news_generate.py collect --local
+# 필요하면 collect --local --supplement /path/to/reviewed-sources.json
+python scripts/weekly_news_generate.py research --limit 12
+# 작성 에이전트가 원문·첨부를 검토하고 JSON 작성 (CLI 모델은 선택 사항)
+python scripts/weekly_news_generate.py generate
+# 세션 직접 작성 시 generate 대신:
+# python scripts/weekly_news_generate.py import-issue --week-start YYYY-MM-DD --file /path/to/issue.json
+python scripts/weekly_news_generate.py render
+# 에이전트가 원본 이미지와 images-<주>/previews/의 390px 축소본을 직접 확인
+python scripts/weekly_news_generate.py review-images --week-start YYYY-MM-DD --note "실제로 확인한 결과"
 python scripts/weekly_news_generate.py audit
-# data/weekly_news/issue-<주>.json 및 렌더 이미지 검토 후
 python scripts/weekly_news_generate.py publish --yes
 ```
 
+- `all`/`all --yes`는 렌더까지 수행합니다. 렌더는 이전 육안 검수를 무효화하므로 작성 에이전트가 이미지 확인→review-images→audit→publish까지 이어서 완료합니다. 사용자에게 별도 승인을 요구하는 절차가 아닙니다.
+- 수집 후보는 보스/사냥/제작/패치/일반 분야를 순환 선정합니다. 키워드 검색은 공식 공지 기반 최대6개×2페이지이며 게시판 전체 수집을 의미하지 않습니다.
+- `research`는 최대40건(기본12건)의 원문을 재조회하고 300자 발췌·첨부 URL·본문 해시를 기록합니다. 조회 성공과 사실 검증 완료는 다릅니다.
+- 보조 출처 JSON은 `[{"url":"https://...", "title":"...", "published_at":"YYYY-MM-DD", "excerpt":"직접 요약", "has_image":true}]` 형식입니다. 취재 기간 내 최대20건, 요약1200자 이하. 인벤·영상 등을 추가할 수 있지만 자동 수집한 것처럼 기록하지 않습니다.
+- 원본/렌더 이미지의 해시·형식·크기와 검수 기록을 발행 전에 검사합니다. 기사 수정 후 재렌더 및 재검수가 필요합니다. 관련 없는 랜덤 몬스터는 쓰지 않고 비교/요약 카드나 타이포그래피로 대체합니다.
+- schema3 이후 검수 기준은 새 발행본에 적용합니다. 과거 호는 자동 수정하지 않으며 레거시 감사는 읽기 전용입니다.
 - 생성 프롬프트: `.claude/commands/weekly-news.md` (발췌·출처 링크 원칙, 원문 복붙 금지)
 - 같은 `week_start`를 다시 발행하면 기존 호를 갱신하며 새 호가 중복 생성되지 않는다.
 - 발행본은 원자재 SHA-256을 기록하며, 생성 후 원자재가 바뀌면 재생성 전까지 발행을 차단한다.
@@ -277,7 +290,7 @@ python scripts/weekly_news_generate.py publish --yes
 </dict></plist>
 ```
 
-`all`은 발행 직전에 멈추므로(검토 권장) 완전 자동화하려면 `all --yes`를 사용한다.
+`all`은 렌더에서 멈춥니다. 정기 자동화는 작성 에이전트가 이미지 검수와 후속 발행·DB 반영까지 수행하는 방식으로 운영하며, `--yes`만으로 검수를 건너뛰지 않습니다.
 
 ---
 

@@ -15,6 +15,11 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.31.0", date: "2026-12-04", type: "minor",
+    title: "주간 메랜 취재·이미지·발행 검수 개선", pages: ["/weekly"],
+    features: [{ category: "주간 메랜", items: ["공식 패치 키워드 취재와 분야별 후보 선정으로 공략·실측 자료 보강", "기사에 맞는 표지·전후 비교·핵심 요약 이미지 구성", "기사·이미지 변경 검출과 출처·모바일 가독성 검수 강화"] }],
+  },
+  {
     version: "4.30.1",
     date: "2026-12-02",
     type: "patch",

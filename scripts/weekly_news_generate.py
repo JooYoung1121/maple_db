@@ -6,7 +6,7 @@
     python scripts/weekly_news_generate.py collect            # 원자재 번들 생성
     python scripts/weekly_news_generate.py generate           # claude -p 로 호 JSON 생성
     python scripts/weekly_news_generate.py publish --yes      # 라이브/로컬 발행
-    python scripts/weekly_news_generate.py all --yes          # 위 3단계 연속 실행
+    python scripts/weekly_news_generate.py all                # 수집~렌더, 육안 검수 후 별도 발행
 
 환경변수:
     WEEKLY_API_BASE      라이브 API 베이스 URL (예: https://example.up.railway.app)
@@ -50,7 +50,7 @@ def _load_dotenv() -> None:
 _load_dotenv()
 
 REQUIRED_SECTION_IDS = {"headline", "official", "community"}
-MATERIAL_SCHEMA_VERSION = 2
+from crawler.weekly_editorial import SCHEMA_VERSION as MATERIAL_SCHEMA_VERSION
 OFFICIAL_EXCERPT_CHARS = 5_000
 MAX_CARD_COUNT = 3
 
@@ -111,27 +111,9 @@ def _collect_local(week_start: str) -> dict:
             """,
             (week_start, week_end),
         ).fetchall()
-        community = conn.execute(
-            """
-            SELECT source, source_post_id, board, title, excerpt, url, author,
-                   views, recommends, comment_count, is_recommended, has_image, published_at
-            FROM community_posts
-            WHERE SUBSTR(COALESCE(published_at, first_seen_at), 1, 10) BETWEEN ? AND ?
-            ORDER BY is_recommended DESC, recommends DESC, views DESC
-            LIMIT 40
-            """,
-            (week_start, week_end),
-        ).fetchall()
-        sprite_pool = []
-        for ref_type, table, limit in (("mob", "mobs", 30), ("npc", "npcs", 15), ("item", "items", 15)):
-            extra = "AND id < 9000000" if ref_type == "mob" else ""
-            rows = conn.execute(
-                f"SELECT id, name FROM {table} "
-                f"WHERE icon_url IS NOT NULL AND icon_url != '' {extra} "
-                f"ORDER BY RANDOM() LIMIT {limit}"
-            ).fetchall()
-            sprite_pool.extend({"type": ref_type, "id": r["id"], "name": r["name"]} for r in rows)
-        return {
+
+        from crawler.weekly_editorial import enrich_material
+        return enrich_material(conn, {
             "schema_version": MATERIAL_SCHEMA_VERSION,
             "collected_at": datetime.now(KST).isoformat(),
             "week_start": week_start,
@@ -139,10 +121,7 @@ def _collect_local(week_start: str) -> dict:
             "official_posts": [dict(r) for r in official],
             "updated_official_posts": updated_official_posts(conn, week_start, week_end),
             "crawl_status": crawl_status(conn),
-            "warnings": [] if community else ["해당 기간 커뮤니티 자료가 0건입니다. 수집 상태와 원문을 확인한 뒤 발행하세요."],
-            "community_posts": [dict(r) for r in community],
-            "sprite_pool": sprite_pool,
-        }
+        })
     finally:
         conn.close()
 
@@ -221,6 +200,21 @@ def _iter_sprite_refs(value, path: str = "content"):
 
 def _validate_scene(scene: dict, label: str, *, cover: bool = False) -> list[str]:
     problems: list[str] = []
+    layout = scene.get('layout', 'hero')
+    if layout not in ('hero','comparison','briefing'):
+        problems.append(f'{label} 지원하지 않는 layout: {layout}')
+    if layout in ('comparison','briefing'):
+        panels=scene.get('panels') or []
+        expected=2 if layout=='comparison' else 3
+        if not isinstance(panels,list) or len(panels)!=expected:
+            problems.append(f'{label} panels {expected}개가 필요합니다.')
+        else:
+            for panel in panels:
+                if not isinstance(panel,dict) or not panel.get('label') or not panel.get('text') or len(str(panel.get('label','')))>12 or len(str(panel.get('text','')))>60:
+                    problems.append(f'{label} 패널 제목12자/본문60자 이내의 내용이 필요합니다.')
+        if scene.get('sprites') or scene.get('bubbles'): problems.append(f'{label} 정보 카드에는 sprites/bubbles를 사용하지 않습니다.')
+    if len(scene.get('sprites') or [])>3 or len(scene.get('bubbles') or [])>2:
+        problems.append(f'{label} 스프라이트3개·말풍선2개까지 허용합니다.')
     title_limit = 16 if cover else 24
     caption_limit = 30 if cover else 40
     if len(str(scene.get("title", ""))) > title_limit:
@@ -242,7 +236,10 @@ def validate_issue(
     require_provenance: bool = False,
 ) -> list[str]:
     """발행 전 검증. 문제 목록 반환 (빈 리스트면 통과)."""
-    problems: list[str] = []
+    from crawler.weekly_quality import editorial_problems
+    problems: list[str] = editorial_problems(content, material)
+    if problems:
+        return problems
     sections = content.get("sections")
     if not isinstance(sections, list) or not sections:
         return ["sections 배열이 없습니다."]
@@ -271,7 +268,7 @@ def validate_issue(
     community_by_url: dict[str, dict] = {}
     sprite_pool: set[tuple[str, int]] = set()
     if material is not None:
-        for post in material.get("official_posts", []) + material.get("updated_official_posts", []):
+        for post in material.get("official_posts", []) + material.get("updated_official_posts", []) + material.get("supplemental_posts", []):
             if post.get("url"):
                 material_urls.add(post["url"])
         for post in material.get("community_posts", []):
@@ -290,6 +287,8 @@ def validate_issue(
             problems.append("발행본과 원자재의 week_end가 다릅니다.")
 
         meta = content.get("_meta") or {}
+        if material.get('schema_version',0)>=3 and meta.get('material_schema_version')!=material['schema_version']:
+            problems.append('현재 원자재의 material_schema_version이 필요합니다. import-issue로 등록하세요.')
         digest = _material_digest(material)
         if meta.get("material_sha256") and meta["material_sha256"] != digest:
             problems.append("발행본 생성 후 원자재가 변경되었습니다. 다시 생성해야 합니다.")
@@ -302,6 +301,8 @@ def validate_issue(
             problems.append(f"섹션 형식 오류: {s!r:.80}")
             continue
         section_id = str(s.get("id", ""))
+        if not isinstance(s.get("articles"), list):
+            continue
         for a in s.get("articles", []):
             if not isinstance(a, dict) or not a.get("title"):
                 problems.append(f"[{s['id']}] 제목 없는 기사")
@@ -394,7 +395,7 @@ def crawl(week_start: str | None):
 
     from crawler.client import ThrottledClient
     from crawler.db import init_db
-    from crawler.parsers.dcinside import backfill_weekly_excerpts, crawl_dcinside
+    from crawler.parsers.dcinside import backfill_weekly_excerpts, crawl_dcinside, crawl_weekly_search
     from crawler.parsers.maple_land import crawl_maple_land
 
     week_start = week_start or _default_week_start()
@@ -407,13 +408,20 @@ def crawl(week_start: str | None):
         async with ThrottledClient() as client:
             n1 = await crawl_maple_land(conn, client, force=False, refresh_lists=True)
             n2 = await crawl_dcinside(conn, client)
+            from crawler.weekly_editorial import patch_keywords
+            material = _collect_local(week_start)
+            search = await crawl_weekly_search(conn, client, keywords=patch_keywords(material), week_start=week_start, week_end=week_end)
+            OUT_DIR.mkdir(parents=True, exist_ok=True)
+            (OUT_DIR / f"search-{week_start}.json").write_text(json.dumps(search, ensure_ascii=False, indent=2))
             n3 = await backfill_weekly_excerpts(
                 conn, client, week_start=week_start, week_end=week_end, limit=40,
             )
             return n1, n2, n3
 
-    n1, n2, n3 = asyncio.run(_run())
-    conn.close()
+    try:
+        n1, n2, n3 = asyncio.run(_run())
+    finally:
+        conn.close()
     click.echo(
         f"[crawl] 공홈 {n1}건, 디시 {n2}건 수집/갱신, "
         f"주간 상위글 본문 {n3}건 보강"
@@ -423,7 +431,8 @@ def crawl(week_start: str | None):
 @cli.command()
 @click.option("--week-start", default=None, help="YYYY-MM-DD (기본: 지난주 월요일)")
 @click.option("--local", "use_local", is_flag=True, default=False, help="라이브 대신 로컬 DB에서 수집")
-def collect(week_start: str | None, use_local: bool = False):
+@click.option("--supplement", type=click.Path(exists=True, path_type=Path), default=None)
+def collect(week_start: str | None, use_local: bool = False, supplement=None):
     """주간 원자재 번들 수집 → data/weekly_news/material-<주>.json"""
     week_start = week_start or _default_week_start()
     api_base = None if use_local else _api_base()
@@ -434,6 +443,20 @@ def collect(week_start: str | None, use_local: bool = False):
         click.echo("[collect] WEEKLY_API_BASE 미설정 — 로컬 DB에서 수집")
         material = _collect_local(week_start)
 
+    if supplement:
+        from urllib.parse import urlparse
+        posts = json.loads(supplement.read_text())
+        if not isinstance(posts, list) or len(posts)>20:
+            raise click.ClickException('보조 자료는 최대 20개 배열이어야 합니다.')
+        for post in posts:
+            if not isinstance(post, dict) or urlparse(post.get('url','')).scheme not in ('http','https') or not post.get('title') or not post.get('excerpt'):
+                raise click.ClickException('보조 자료에는 http(s) 원문 URL·제목·직접 요약한 excerpt가 필요합니다.')
+            if len(post['excerpt'])>1200 or not material['week_start'] <= str(post.get('published_at',''))[:10] <= material['week_end']:
+                raise click.ClickException('보조 자료는 취재 기간 내 게시물·요약 1200자 이하만 허용합니다.')
+        material['supplemental_posts'] = posts
+    search_path = OUT_DIR / f"search-{week_start}.json"
+    if use_local and search_path.exists():
+        material["keyword_search"] = json.loads(search_path.read_text())
     material.setdefault("schema_version", MATERIAL_SCHEMA_VERSION)
     material.setdefault("collected_at", datetime.now(KST).isoformat())
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -476,13 +499,10 @@ def generate(week_start: str | None, model: str | None):
     feedback = ""
     for attempt in (1, 2, 3):
         click.echo(f"[generate] claude 실행 (시도 {attempt}/3)...")
-        result = subprocess.run(
-            cmd,
-            input=full_prompt + feedback,
-            capture_output=True,
-            text=True,
-            timeout=600,
-        )
+        try:
+            result = subprocess.run(cmd, input=full_prompt + feedback, capture_output=True, text=True, timeout=600)
+        except (subprocess.TimeoutExpired, FileNotFoundError) as exc:
+            raise click.ClickException('작성 CLI 실행 실패. 세션 작성 후 import-issue를 사용할 수 있습니다: '+type(exc).__name__) from exc
         if result.returncode != 0:
             click.echo(f"[generate] claude 오류: {result.stderr[:500]}", err=True)
             continue
@@ -494,6 +514,7 @@ def generate(week_start: str | None, model: str | None):
         content["title"] = _normalize_issue_title(content.get("title", ""), issue_no)
         content["issue_no"] = issue_no
         content["_meta"] = {
+            "editorial_review": (content.get("_meta") or {}).get("editorial_review", {}),
             "material_schema_version": material.get("schema_version", 1),
             "material_sha256": _material_digest(material),
             "generated_at": datetime.now(KST).isoformat(),
@@ -508,7 +529,7 @@ def generate(week_start: str | None, model: str | None):
             require_provenance=True,
         )
         if not problems:
-            from weekly_news_render import validate_issue_sprite_assets
+            from scripts.weekly_news_render import validate_issue_sprite_assets
 
             problems.extend(validate_issue_sprite_assets(content))
         if problems:
@@ -528,6 +549,74 @@ def generate(week_start: str | None, model: str | None):
     raise click.ClickException("생성 3회 모두 실패했습니다.")
 
 
+@cli.command("review-images")
+@click.option("--week-start", required=True)
+@click.option("--note", required=True, help="실제로 확인한 가독성·주제 적합성·겹침 결과")
+def review_images(week_start, note):
+    """작성 에이전트가 원본/축소본을 본 뒤 결과 기록. 별도 사용자 승인 아님."""
+    from scripts.weekly_news_render import validate_rendered_images, issue_render_digest
+    path=_issue_path(week_start)
+    content=json.loads(path.read_text())
+    problems=validate_rendered_images(content, OUT_DIR/f'images-{week_start}')
+    if problems or not note.strip(): raise click.ClickException('이미지 검증 실패 또는 검토 기록 누락: '+'; '.join(problems))
+    content.setdefault('_meta',{}).setdefault('editorial_review',{}).update(
+        visual_note=note.strip(), visual_approved=True, visual_sha256=issue_render_digest(content))
+    path.write_text(json.dumps(content,ensure_ascii=False,indent=2))
+    click.echo('이미지 검토 결과 저장. audit 후 publish할 수 있습니다.')
+
+
+@cli.command("research")
+@click.option("--week-start", default=None)
+@click.option("--limit", type=click.IntRange(1, 40), default=12)
+def research(week_start, limit):
+    """균형 선정 후보의 원문을 재조회하고 첨부 URL·수집 시각을 원자재에 동결."""
+    import asyncio
+    from bs4 import BeautifulSoup
+    from crawler.client import ThrottledClient
+    from crawler.parsers.dcinside import BROWSER_HEADERS
+    week_start = week_start or _default_week_start()
+    path = _material_path(week_start)
+    material = json.loads(path.read_text())
+    async def run():
+        async with ThrottledClient() as client:
+            for post in material.get('community_posts',[])[:limit]:
+                try:
+                    html=await client.get(post['url'],use_cache=False,headers=BROWSER_HEADERS)
+                    body=BeautifulSoup(html,'html.parser').select_one('.write_div')
+                    if body is None: raise ValueError('본문 없음')
+                    post['excerpt']=body.get_text(' ',strip=True)[:300]
+                    post['media_urls']=[i.get('src') for i in body.select('img[src]') if i.get('src','').startswith('https://')][:8]
+                    post['has_image']=bool(post['media_urls'])
+                    post['research']={'retrieved_at':datetime.now(KST).isoformat(),
+                        'body_sha256':hashlib.sha256(str(body).encode()).hexdigest(),
+                        'status':'retrieved', 'note':'원문 조회 성공은 사실 검증 완료를 뜻하지 않습니다.'}
+                except Exception as exc:
+                    post['research']={'status':'error','error_kind':type(exc).__name__}
+    asyncio.run(run())
+    material.setdefault('coverage',{})['excerpt_count']=sum(bool(p.get('excerpt')) for p in material['community_posts'])
+    path.write_text(json.dumps(material,ensure_ascii=False,indent=2))
+    click.echo('원문·이미지 링크 수집 완료. 채택 전 사실/조건을 검토하세요. 기존 발행본은 원자재 해시가 달라져 재검증이 필요합니다.')
+
+
+@cli.command("import-issue")
+@click.option("--week-start", required=True)
+@click.option("--file", "input_path", type=click.Path(exists=True, path_type=Path), required=True)
+def import_issue(week_start, input_path):
+    """세션에서 작성·검토한 JSON을 공통 검증 경로에 등록. 렌더/감사는 이후 실행."""
+    material = json.loads(_material_path(week_start).read_text())
+    content = json.loads(input_path.read_text())
+    issue_no = _resolve_issue_no(week_start)
+    content['title'] = _normalize_issue_title(content.get('title',''), issue_no)
+    content['issue_no'] = issue_no
+    content.setdefault('_meta',{}).update(material_sha256=_material_digest(material),
+        material_schema_version=material.get('schema_version'), generator='session-import', issue_no=issue_no)
+    problems = validate_issue(content, material=material, expected_week_start=week_start,
+        expected_issue_no=issue_no, require_provenance=True)
+    if problems: raise click.ClickException('검증 실패: ' + '\n'.join(problems))
+    _issue_path(week_start).write_text(json.dumps(content, ensure_ascii=False, indent=2))
+    click.echo('등록 완료. render → audit → publish 순서로 진행하세요.')
+
+
 @cli.command()
 @click.option("--week-start", default=None)
 def render(week_start: str | None):
@@ -536,7 +625,7 @@ def render(week_start: str | None):
     issue_file = _issue_path(week_start)
     if not issue_file.exists():
         raise click.ClickException(f"호 파일이 없습니다. 먼저 generate 실행: {issue_file}")
-    from weekly_news_render import render_issue_images, validate_issue_sprite_assets
+    from scripts.weekly_news_render import render_issue_images, validate_issue_sprite_assets
 
     issue = json.loads(issue_file.read_text(encoding="utf-8"))
     sprite_problems = validate_issue_sprite_assets(issue)
@@ -559,6 +648,14 @@ def _collect_images(week_start: str, content: dict) -> list[dict]:
     import base64
 
     img_dir = OUT_DIR / f"images-{week_start}"
+    from scripts.weekly_news_render import validate_rendered_images
+    problems = validate_rendered_images(content, img_dir)
+    if problems: raise click.ClickException('렌더 검증 실패: ' + '\n'.join(problems))
+    if content.get('_meta',{}).get('material_schema_version',0)>=3:
+        from scripts.weekly_news_render import issue_render_digest
+        review=content.get('_meta',{}).get('editorial_review',{})
+        if review.get('visual_approved') is not True or review.get('visual_sha256')!=issue_render_digest(content):
+            raise click.ClickException('현재 렌더의 육안 검수 기록이 없습니다. 이미지를 확인한 뒤 review-images를 실행하세요.')
     expected_slots: list[str] = []
     if isinstance(content.get("cover"), dict):
         expected_slots.append("cover")
@@ -722,11 +819,13 @@ def audit(week_start: str | None, allow_legacy: bool):
         require_provenance=not allow_legacy,
     )
     if not problems:
-        from weekly_news_render import validate_issue_sprite_assets
+        from scripts.weekly_news_render import validate_issue_sprite_assets
 
         problems.extend(validate_issue_sprite_assets(content))
     if problems:
         raise click.ClickException("감사 실패:\n  - " + "\n  - ".join(problems))
+    if not allow_legacy:
+        _collect_images(week_start, content)
     scope = (
         "출처·지표·스프라이트 구조 일치(레거시)"
         if allow_legacy
@@ -740,18 +839,19 @@ def audit(week_start: str | None, allow_legacy: bool):
 @click.option("--yes", is_flag=True, default=False)
 @click.pass_context
 def run_all(ctx: click.Context, week_start: str | None, yes: bool):
-    """collect → generate → publish 연속 실행 (publish는 --yes 필요)."""
+    """수집→취재→작성→렌더. 이미지 육안 검수 후 review-images/audit/publish."""
     week_start = week_start or _default_week_start()
     ctx.invoke(crawl, week_start=week_start)
     # 디시는 서버 IP가 차단돼 라이브 DB에 커뮤니티 글이 없다 → 로컬 크롤 후 로컬에서 수집
-    ctx.invoke(collect, week_start=week_start, use_local=True)
+    ctx.invoke(collect, week_start=week_start, use_local=True, supplement=None)
+    ctx.invoke(research, week_start=week_start, limit=12)
     ctx.invoke(generate, week_start=week_start, model=None)
     ctx.invoke(render, week_start=week_start)
+    click.echo('[all] 원본과 previews/390px 이미지를 확인한 후 review-images → audit → publish --yes로 마무리하세요.')
+    # Rendering deliberately invalidates any earlier visual review. --yes is not a review bypass.
     if yes:
-        ctx.invoke(publish, week_start=week_start, yes=True, dry_run=False, issue_no=None)
-    else:
-        click.echo("[all] 검토 후 발행하세요: publish --week-start "
-                   f"{week_start} --yes")
+        click.echo('[all] --yes로도 새 이미지 검수는 생략하지 않습니다.')
+    return
 
 
 if __name__ == "__main__":

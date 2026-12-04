@@ -456,6 +456,7 @@ export interface WeeklyArticle {
 }
 
 export interface WeeklySection {
+  empty_reason?: string;
   id: string;
   heading: string;
   articles: WeeklyArticle[];

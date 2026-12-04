@@ -24,7 +24,7 @@ from api.routes.admin import _require_admin
 router = APIRouter()
 
 KST = timezone(timedelta(hours=9))
-MATERIAL_SCHEMA_VERSION = 2
+from crawler.weekly_editorial import SCHEMA_VERSION as MATERIAL_SCHEMA_VERSION
 OFFICIAL_EXCERPT_CHARS = 5_000
 
 # 유저 대면 기능에서 900만번대 퀘스트/이벤트 변종몹 제외 (스프라이트 재사용 몹)
@@ -39,7 +39,14 @@ SPRITE_TABLES = {
 REQUIRED_SECTION_KEYS = {"id", "heading", "articles"}
 
 
-def _validate_content(content: dict) -> None:
+def _validate_content(content: dict, *, published=False) -> None:
+    if published and content.get('_meta',{}).get('material_schema_version',0)>=3:
+        from crawler.weekly_quality import editorial_problems, issue_render_digest
+        errors=editorial_problems(content, {'schema_version':3})
+        review=content.get('_meta',{}).get('editorial_review',{})
+        if review.get('visual_approved') is not True or review.get('visual_sha256')!=issue_render_digest(content):
+            errors.append('현재 발행본의 이미지 검수 기록이 필요합니다.')
+        if errors: raise HTTPException(status_code=422, detail=errors)
     sections = content.get("sections")
     if not isinstance(sections, list) or not sections:
         raise HTTPException(status_code=422, detail="content_json.sections 배열이 필요합니다.")
@@ -187,32 +194,9 @@ def get_weekly_material(
             (week_start, end_str),
         ).fetchall()
 
-        community = conn.execute(
-            """
-            SELECT source, source_post_id, board, title, excerpt, url, author,
-                   views, recommends, comment_count, is_recommended, has_image,
-                   published_at
-            FROM community_posts
-            WHERE SUBSTR(COALESCE(published_at, first_seen_at), 1, 10) BETWEEN ? AND ?
-            ORDER BY is_recommended DESC, recommends DESC, views DESC
-            LIMIT ?
-            """,
-            (week_start, end_str, community_limit),
-        ).fetchall()
 
-        sprite_pool = []
-        for ref_type, table, limit in (("mob", "mobs", 30), ("npc", "npcs", 15), ("item", "items", 15)):
-            extra = f"AND id < {MOB_ID_LIMIT}" if ref_type == "mob" else ""
-            rows = conn.execute(
-                f"""
-                SELECT id, name FROM {table}
-                WHERE icon_url IS NOT NULL AND icon_url != '' {extra}
-                ORDER BY RANDOM() LIMIT {limit}
-                """
-            ).fetchall()
-            sprite_pool.extend({"type": ref_type, "id": r["id"], "name": r["name"]} for r in rows)
-
-        return {
+        from crawler.weekly_editorial import enrich_material
+        return enrich_material(conn, {
             "schema_version": MATERIAL_SCHEMA_VERSION,
             "collected_at": datetime.now(KST).isoformat(),
             "week_start": week_start,
@@ -220,10 +204,7 @@ def get_weekly_material(
             "official_posts": [dict(r) for r in official],
             "updated_official_posts": updated_official_posts(conn, week_start, end_str),
             "crawl_status": crawl_status(conn),
-            "warnings": [] if community else ["해당 기간 커뮤니티 자료가 0건입니다. 수집 상태와 원문을 확인한 뒤 발행하세요."],
-            "community_posts": [dict(r) for r in community],
-            "sprite_pool": sprite_pool,
-        }
+        }, limit=community_limit)
     finally:
         conn.close()
 
@@ -337,7 +318,7 @@ async def create_issue(body: IssueUpsert, request: Request):
     _require_admin(request)
     if body.status not in ("draft", "published"):
         raise HTTPException(status_code=422, detail="status는 draft|published 만 가능합니다.")
-    _validate_content(body.content)
+    _validate_content(body.content, published=body.status == "published")
 
     conn = get_connection()
     try:
@@ -413,7 +394,7 @@ async def create_issue(body: IssueUpsert, request: Request):
 def update_issue(issue_no: int, body: IssueUpsert, request: Request):
     """기존 호 수정 (관리자)."""
     _require_admin(request)
-    _validate_content(body.content)
+    _validate_content(body.content, published=body.status == "published")
     conn = get_connection()
     try:
         now = datetime.now(KST).isoformat()

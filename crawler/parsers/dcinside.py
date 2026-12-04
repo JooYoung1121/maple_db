@@ -238,16 +238,8 @@ async def backfill_weekly_excerpts(
     실제 material 정렬과 같은 상위 N건을 다시 확인한다.
     """
     parser = DcinsideParser()
-    rows = conn.execute(
-        """
-        SELECT source_post_id, url, excerpt
-        FROM community_posts
-        WHERE SUBSTR(COALESCE(published_at, first_seen_at), 1, 10) BETWEEN ? AND ?
-        ORDER BY is_recommended DESC, recommends DESC, views DESC
-        LIMIT ?
-        """,
-        (week_start, week_end, limit),
-    ).fetchall()
+    from crawler.weekly_editorial import select_community
+    rows, _ = select_community(conn, week_start, week_end, limit)
 
     filled = 0
     for row in rows:
@@ -286,3 +278,33 @@ async def backfill_weekly_excerpts(
     if filled:
         print(f"[dcinside] 주간 상위 {limit}건 중 빈 본문 {filled}건 보강")
     return filled
+
+
+async def crawl_weekly_search(conn, client, *, keywords, week_start, week_end, pages=2):
+    """Bounded keyword collection. Never treat the page budget as complete coverage."""
+    from urllib.parse import urlencode
+    parser = DcinsideParser()
+    now = datetime.now(timezone.utc).isoformat()
+    report = {'keywords': list(keywords[:6]), 'pages': 0, 'saved': 0, 'errors': 0, 'complete': False}
+    for keyword in keywords[:6]:
+        for page in range(1, min(pages, 3)+1):
+            url = LIST_URL + '&' + urlencode({'s_type':'search_subject_memo','s_keyword':keyword,'page':page})
+            try:
+                html = await client.get(url, use_cache=False, headers=BROWSER_HEADERS)
+                rows = parser.parse_list(html)
+                report['pages'] += 1
+                if not rows: break
+                for entry in rows:
+                    date = (entry.get('published_at') or '')[:10]
+                    if not week_start <= date <= week_end: continue
+                    # Preserve recommendation flags on an already collected post.
+                    existing = conn.execute("SELECT is_recommended FROM community_posts WHERE source='dcinside' AND source_post_id=?",(entry['source_post_id'],)).fetchone()
+                    entry.update(source='dcinside', excerpt=None, is_recommended=int(existing[0]) if existing else 0, last_seen_at=now)
+                    parser.save(conn,entry)
+                    report['saved'] += 1
+                conn.commit()
+                if all((r.get('published_at') or '')[:10] < week_start for r in rows): break
+            except (httpx.HTTPStatusError, httpx.TransportError):
+                report['errors'] += 1
+                break
+    return report
