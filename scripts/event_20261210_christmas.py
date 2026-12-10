@@ -14,6 +14,8 @@
 --apply 는 환경변수 GAME_ADMIN_PASSWORD 또는 저장소 루트 .env 의 같은 키를 쓴다.
 API 주소는 EVENTS_API_BASE(기본 https://memorymapledb.up.railway.app).
 """
+from __future__ import annotations
+
 import argparse
 import json
 import os
