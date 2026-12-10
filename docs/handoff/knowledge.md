@@ -511,6 +511,8 @@ v4.10.0·v4.10.1 모두 머지·태그·릴리즈·배포 검증 완료 (2026-10
 
 **How to apply:** 패치나 이벤트가 나오면 공식 이벤트 게시판(maple.land/board/events)에서 기간·보상·기한을 확인한 뒤 위 형식으로 등록한다. 관련: `project_admin_auth`, `feedback-version`
 
+**2026 크리스마스(12/10) 등록:** `happy-village-christmas-2026`는 `scripts/event_20261210_christmas.py`로 만든다(dry-run 기본, `--apply`는 GET 백업 후 POST/PUT, 비밀번호는 env 또는 .env). 기간 12/10 점검 후 ~ 2027-01-07 0시, 견장 2/1 0시, 견장 혼줌 1/7 0시, 경쿠는 수령 후 7일. 1회성 경쿠 41장 = 토르의 뿔 5 + 겨울 준비 퀘스트 12개×3(디시 "경쿠 41장" 글과 일치). 퀘스트별 재료·위치·스노우보드 드롭처는 난동군 영상(ppCxmdNxb4k, 스크립트 패널+화면 자막 대조), 장비 수치·토르의 뿔 캐시샵 1메소·축복과 경쿠 중첩 불가는 사용자 제공 정리 이미지. 영상 자막과 게임 추적창이 다른 값(겨울 쉼터 돌조각 100/50)은 둘 다 표기. 남은 확인 항목은 정리의 '아직 확인 중' 절 — 실측이 나오면 스크립트 표를 고쳐 다시 `--apply`.
+
 **3주년(2026-10-27) 등록:** `mapleland-3rd-anniversary-2026`·`monster-park-returns-2026`·`maple-first-step-2026` 라이브 등록, 미리보기는 status=ended. 빌더 스크립트 패턴: 공지 본문은 maple_land_posts, 교환표는 공지 이미지(cdn.content.maple.land)와 디시 정리글 NPC 스크린샷(data-original 속성에 실제 이미지)로 교차 확인. 10/28 2차 보강: 몬파 클리어 경험치 = 버닝값 ÷ 1.5(버닝 월드는 Lv.120 미만 몬스터 경험치 1.5배, 공지 zrt6bke4vgf5ufb2lbqi8lyr; 자경구 2,898,000 실측 일치), 주문서 조각 = 무기 60% + 조각 1 + 30만 메소 → 65%, 가가 재입고 매주 화요일(난동군 영상 1Yih9Kv87vI). 영상 자막은 scratch venv의 yt-dlp --write-auto-subs로 받음. 주말 이벤트는 공식 21시(영상의 20시는 오기).
 
 ---

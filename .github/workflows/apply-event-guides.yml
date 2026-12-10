@@ -1,0 +1,70 @@
+# 이벤트 정리(event_guides) 자동 등록
+# main에 scripts/event_*.py 변경이 머지되면 바뀐 스크립트를 --apply 로 실행해 라이브 사이트에 반영한다.
+# 스크립트는 기존 정리를 GET으로 백업한 뒤 POST/PUT 하며, 백업은 워크플로 아티팩트로 남긴다.
+# 필요한 저장소 시크릿: GAME_ADMIN_PASSWORD (Railway 서비스 변수와 같은 값)
+name: Apply event guides
+
+on:
+  push:
+    branches: [main]
+    paths: ["scripts/event_*.py"]
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "다시 적용할 스크립트 경로 (예: scripts/event_20261210_christmas.py)"
+        required: true
+
+concurrency:
+  group: apply-event-guides
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Find changed event scripts
+        id: changed
+        env:
+          INPUT_SCRIPT: ${{ github.event.inputs.script }}
+        run: |
+          if [ -n "$INPUT_SCRIPT" ]; then
+            files="$INPUT_SCRIPT"
+          else
+            files=$(git diff --name-only --diff-filter=AM HEAD^ HEAD -- 'scripts/event_*.py')
+          fi
+          echo "files<<EOF" >> "$GITHUB_OUTPUT"
+          echo "$files" >> "$GITHUB_OUTPUT"
+          echo "EOF" >> "$GITHUB_OUTPUT"
+          echo "대상: ${files:-없음}"
+      - name: Apply
+        if: steps.changed.outputs.files != ''
+        env:
+          GAME_ADMIN_PASSWORD: ${{ secrets.GAME_ADMIN_PASSWORD }}
+          FILES: ${{ steps.changed.outputs.files }}
+        run: |
+          if [ -z "$GAME_ADMIN_PASSWORD" ]; then
+            echo "::error::저장소 시크릿 GAME_ADMIN_PASSWORD가 없습니다."
+            exit 1
+          fi
+          for f in $FILES; do
+            case "$f" in scripts/event_*.py) ;; *) echo "::error::이벤트 스크립트가 아닙니다: $f"; exit 1;; esac
+            echo "== $f"
+            python "$f" --apply
+          done
+      - name: Keep backups
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: event-guide-backups
+          path: /tmp/event_backup_*.json
+          if-no-files-found: ignore
+          retention-days: 90

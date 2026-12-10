@@ -102,7 +102,7 @@ export default function NeoTokyoPage() {
       <ol className="list-decimal pl-5 mt-5 space-y-5">{data.quest_steps.map(s => <li key={s.title}><h3 className="text-sm font-bold">{s.title}</h3><p className="text-sm leading-6 text-dim mt-1">{s.description}</p><p className="text-xs mt-2"><Source href={s.source || data.source}>{s.status === "community" ? "커뮤니티 제보" : "공식 안내"}</Source></p></li>)}</ol>
       <p className="text-xs text-dim mt-5">현재의 일반 퀘스트 완료 개수·퀘스트 스페셜리스트 계산에는 미확인 퀘스트를 추가하지 않았습니다.</p>
     </section>
-    <section id="patch" className="pixel-panel p-5 scroll-mt-24"><h2 className="font-pixel text-lg">11/27 출시와 후속 패치</h2><ul className="list-disc pl-5 mt-4 space-y-3 text-sm">{data.other_changes.map(s => <li key={s}>{s}</li>)}</ul><p className="text-xs mt-4"><Source href={data.source}>출시 공지</Source> · <Source href={data.hotfix_source}>19시 후속 배포 공지</Source></p></section>
+    <section id="patch" className="pixel-panel p-5 scroll-mt-24"><h2 className="font-pixel text-lg">11/27 출시와 후속 패치</h2><ul className="list-disc pl-5 mt-4 space-y-3 text-sm">{data.other_changes.map(s => <li key={s}>{s}</li>)}</ul><p className="text-xs mt-4"><Source href={data.source}>출시 공지</Source> · <Source href={data.hotfix_source}>19시 후속 배포 공지</Source> · <Source href="https://maple.land/board/notices/ke61vb8evskxfdi4w0uxwqnf">12/4 패치노트</Source></p></section>
     <details className="pixel-panel p-5 text-xs text-dim"><summary className="cursor-pointer font-bold text-sm">정보 확인 기준과 남은 확인 항목</summary><ul className="list-disc pl-5 mt-4 space-y-3">{data.notes.map(s => <li key={s}>{s}</li>)}</ul></details>
   </div>;
 }
