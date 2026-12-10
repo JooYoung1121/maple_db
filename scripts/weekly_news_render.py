@@ -196,17 +196,36 @@ def validate_issue_sprite_assets(issue: dict) -> list[str]:
     return problems
 
 
+def _wrap_lines(draw, text, font, w):
+    """띄어쓰기 단위로 줄을 나누고, 한 단어가 한 줄보다 길 때만 글자 단위로 자른다
+    (23호: '캐릭/터', '1/0장'처럼 단어 중간에서 끊기던 문제)."""
+    lines = []
+    for para in str(text).split('\n'):
+        line = ''
+        for word in para.split(' '):
+            cand = f'{line} {word}' if line else word
+            if draw.textlength(cand, font=font) <= w:
+                line = cand
+                continue
+            if line:
+                lines.append(line)
+            line = ''
+            for char in word:
+                if line and draw.textlength(line + char, font=font) > w:
+                    lines.append(line)
+                    line = char
+                else:
+                    line += char
+        lines.append(line)
+    return lines
+
+
 def _fit_text(draw, text, box, *, size=36, fill=INK, max_lines=3):
-    """Wrap Korean without spaces too. Never silently truncate a headline."""
+    """Wrap at spaces (Korean words without spaces still split). Never silently truncate a headline."""
     x,y,w,h = box
     for fontsize in range(size, 15, -1):
         font = _font(fontsize, bold=True)
-        lines, line = [], ''
-        for char in text:
-            if char == '\n' or draw.textlength(line+char,font=font)>w:
-                lines.append(line); line = '' if char=='\n' else char
-            else: line += char
-        if line: lines.append(line)
+        lines = _wrap_lines(draw, text, font, w)
         if len(lines)<=max_lines and len(lines)*(fontsize+8)<=h:
             for i,line in enumerate(lines): draw.text((x,y+i*(fontsize+8)),line,font=font,fill=fill)
             return

@@ -153,3 +153,29 @@ class WeeklyIntegrationTests(unittest.TestCase):
             # Re-render invalidates the review even if the article has not changed.
             runner.invoke(gen.cli,['render','--week-start','2026-07-20'])
             self.assertNotEqual(runner.invoke(gen.cli,['publish','--dry-run','--week-start','2026-07-20']).exit_code,0)
+
+    def test_panel_text_wraps_at_spaces(self):
+        from PIL import ImageDraw
+        from scripts.weekly_news_render import _wrap_lines, _font
+        draw=ImageDraw.Draw(Image.new('RGB',(10,10)))
+        font=_font(24,True)
+        width=draw.textlength('13레벨 이상 캐릭',font=font)
+        self.assertEqual(_wrap_lines(draw,'13레벨 이상 캐릭터',font,width),['13레벨 이상','캐릭터'])
+        # 띄어쓰기 없는 긴 단어는 글자 단위로라도 자른다
+        long_word=_wrap_lines(draw,'가'*40,font,width)
+        self.assertGreater(len(long_word),1)
+        self.assertEqual(''.join(long_word),'가'*40)
+
+    def test_sprite_pool_matches_korean_names_not_english_or_placeholder(self):
+        # 23호 사고: 영문 name 컬럼과 한글 본문을 비교해 몹이 하나도 안 잡히고 '???' NPC만 걸렸다
+        c=sqlite3.connect(':memory:')
+        for table in ('mobs','npcs','items'):
+            c.execute(f'CREATE TABLE {table} (id INTEGER PRIMARY KEY, name TEXT, icon_url TEXT)')
+        c.executemany('INSERT INTO mobs VALUES (?,?,?)',[(4230112,'Master Robo','u'),(9400263,'Bergamot','u'),(100100,'Snail','')])
+        c.executemany('INSERT INTO npcs VALUES (?,?,?)',[(1204004,'???','u'),(9201000,'Myo Myo','u')])
+        names={'mob':{4230112:'마스터 로보',9400263:'베르가모트',100100:'달팽이'},'npc':{1204004:'???',9201000:'보따리상인 묘묘'},'item':{}}
+        posts=[{'title':'마스터 로보랑 베르가모트 잡고 달팽이 구경 ???','excerpt':'보따리상인 묘묘 가격'}]
+        pool=relevant_sprites(c,posts,names_by_kind=names)
+        self.assertEqual({(r['type'],r['id']) for r in pool},{('mob',4230112),('npc',9201000)})
+        self.assertEqual(pool[0]['name'],'마스터 로보')
+        c.close()

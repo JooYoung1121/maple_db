@@ -15,6 +15,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.33.3",
+    date: "2026-12-10",
+    type: "patch",
+    title: "주간 메랜 표지 그림·카드 줄바꿈 수정, 제23호 재발행",
+    pages: ["/weekly"],
+    features: [
+      { category: "주간 메랜", items: ["표지·카드에 넣을 몬스터·NPC를 한글 이름으로 찾도록 고쳤습니다. 이전에는 영문 이름과 비교해 그림 없는 표지가 나왔습니다.", "카드 문구가 단어 중간에서 끊기지 않도록 띄어쓰기 단위로 줄을 바꿉니다.", "제23호를 네오도쿄 보스 표지와 장애 보상 안내 카드로 다시 발행하고 본문을 다듬었습니다."] },
+    ],
+  },
+  {
     version: "4.33.2",
     date: "2026-12-10",
     type: "patch",

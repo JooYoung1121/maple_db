@@ -41,14 +41,29 @@ def select_community(conn, start, end, limit=40):
     return selected, [dict(r) for r in rows]
 
 
-def relevant_sprites(conn, posts):
+HANGUL = re.compile(r'[가-힣]')
+
+
+def relevant_sprites(conn, posts, names_by_kind=None):
+    """기사 원자재(한글)에 이름이 나오는 메이플랜드 몹·NPC·아이템만 스프라이트 후보로 고른다.
+
+    mobs/npcs/items.name 은 영문(GMS)이라 한글 본문과 비교하면 안 된다 — 23호에서 몹이 하나도 안 잡히고
+    이름이 '???'인 NPC만 물음표에 걸렸다. 그래서 메이플랜드 레퍼런스의 한글 이름(name_kr)으로 찾는다.
+    """
+    if names_by_kind is None:
+        from api.routes.mapleland_reference import mapleland_name_kr_map
+        names_by_kind = {kind: mapleland_name_kr_map(table) for kind, table in (('mob','mobs'),('npc','npcs'),('item','items'))}
     text = ' '.join(p.get('title','') + ' ' + (p.get('content_excerpt') or p.get('excerpt') or '') for p in posts)
     result = []
     for kind, table in [('mob','mobs'),('npc','npcs'),('item','items')]:
-        # Keep existing special-mob exclusion; no unrelated random filler.
+        # 특수몹(900만번대) 제외 규칙 유지, 관련 없는 랜덤 채우기 없음.
         extra = 'AND id < 9000000' if kind == 'mob' else ''
-        rows = conn.execute(f"SELECT id,name FROM {table} WHERE icon_url IS NOT NULL AND icon_url!='' {extra} ORDER BY id").fetchall()
-        matches = [dict(r) for r in rows if len(r['name'] or '') >= 2 and r['name'] in text]
+        with_icon = {r[0] for r in conn.execute(f"SELECT id FROM {table} WHERE icon_url IS NOT NULL AND icon_url!='' {extra}")}
+        names = names_by_kind.get(kind) or {}
+        matches = [
+            {'id': i, 'name': n} for i, n in names.items()
+            if i in with_icon and len(n) >= 2 and HANGUL.search(n) and n in text
+        ]
         matches.sort(key=lambda r: (-len(r['name']), r['id']))
         result.extend(dict(type=kind, **r) for r in matches[:20])
     return result
