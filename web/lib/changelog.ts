@@ -15,6 +15,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.33.4",
+    date: "2026-12-11",
+    type: "patch",
+    title: "크리스마스 이벤트 정리 보강 — 재료 이름·돌조각 개수",
+    pages: ["/events"],
+    features: [
+      { category: "이벤트", items: ["겨울 쉼터 퀘스트의 돌조각 개수를 아이스 골렘 40개 · 아이스 다크골렘 50개로 고쳤습니다(커뮤니티 재료 정리 2건 일치).", "영상 자막으로만 적어 두었던 재료 이름을 특제 소다 캔 · 특제 제로 소다 캔 · 소다 문양 큐브 · 소다병 큐브 등으로 바꾸고, 남은 확인 항목을 갱신했습니다."] },
+    ],
+  },
+  {
     version: "4.33.3",
     date: "2026-12-10",
     type: "patch",
