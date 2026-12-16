@@ -15,6 +15,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.34.3",
+    date: "2026-12-16",
+    type: "patch",
+    title: "크리스마스 이벤트 정리 — 레벨별 소다 알약·주말 승리 보상",
+    pages: ["/events"],
+    features: [
+      { category: "이벤트", items: ["매일 받는 소다 알약이 레벨대(30~70 / 71~100 / 101 이상)마다 다르다는 제보와 공격력·마력 수치(+8 / +12 / +15)를 적었습니다.", "주말 이벤트 이긴 팀 보상(견장 1개·견장 혼줌 4장·악마의 문서) 제보가 2건으로 맞는 것을 확인했습니다.", "실버 스노우보드 드롭처 제보에 스타픽시를 추가하고, 슈퍼 스노우보드 업그레이드 횟수가 출처마다 다르다는 점을 적었습니다."] },
+    ],
+  },
+  {
     version: "4.34.2",
     date: "2026-12-16",
     type: "patch",
