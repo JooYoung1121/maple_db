@@ -4,26 +4,16 @@ import Link from "next/link";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { createBossTimerRoom, pollBossTimerRoom, bossTimerAction, pinBossTimerRoom } from "@/lib/api";
-import { playBeep, showSystemNotification, useWakeLock, useWorkerTick } from "@/lib/timerAlert";
+import { useWakeLock, useWorkerTick } from "@/lib/timerAlert";
+import TimerAlerts from "./TimerAlerts";
+import ExpeditionPanel, { RaidClock, type ExpeditionActions } from "./ExpeditionPanel";
+import { PipView, QuickTile, RaidStrip } from "./CombatBoard";
+import {
+  allMembers, defaultExpParties, EMPTY_EXPEDITION, fmt, MAX_MEMBERS, MAX_PARTIES, newId, newMember, normalizeExpedition,
+  orderedMembers, parseDuration, timerState, type Expedition, type RaidTimer, type TimerSection,
+} from "./shared";
 
 /* ── 타입 ── */
-interface RaidTimer {
-  id: string;
-  label: string;
-  duration: number; // 초
-  endAt: number | null; // 실행 중이면 종료 시각(ms), 아니면 null. 공유 방에선 서버 시계 기준
-  removable: boolean;
-  repeat?: boolean; // 만료 시 자동 재시작(주기 패턴용). 구버전 저장분엔 없음(=꺼짐)
-}
-
-interface TimerSection {
-  id: string;
-  title: string;
-  icon: string;
-  desc: string;
-  timers: RaidTimer[];
-}
-
 interface RoomInfo {
   code: string;
   version: number;
@@ -46,11 +36,14 @@ interface BossPreset {
   storageKey: string;
   sections: TimerSection[];
   hotkeys: Record<string, string[]>; // 섹션 id → 키 풀 (키보드 한 줄 = 섹션 하나)
+  board: string[]; // 전투 화면 맨 위에 큰 타일로 보여줄 섹션 (화면 순서). 나머지는 '직접 쓰는 타이머'로 접힌다
+  seduce?: { count: number; label: string; hint: string }; // 입장 순서로 정해지는 유혹 대상
 }
 
 /* ── 혼테일 프리셋 ──
  * 수치 근거: 원작 v62 WZ 원본(MobSkill.img) + 메랜 유저 실측 (2026-07 검증)
- * - 공무·마무: 지속 40초(실측 43초) · 재사용 60초 — 머리별 물/마 모두 보유
+ * - 공무·마무: 지속 40초 · 재사용 60초 — 머리별 물/마 모두 보유
+ *   (WZ 40초 + 메이플 아틀리에 2026-07-20 공지 "공무 타이머 40초로 수정". 이전 기본값 43초는 2026-07 유저 실측 기록)
  * - 버프해제: 중머리·좌팔 HP60%↓ 5분 / HP30%↓ 3분 (독립 쿨)
  * - 단체유혹: 좌팔·우팔 각각 HP30%↓ 60초마다 10인 · 개인유혹: 양팔 3분마다 1인(원정대 1번 고정)
  * - 인레이지 쿨 8분 / 리저 30분 / 사망 복귀 15분 (실측 약 14분 + 여유, 공대 편의상 15분으로 통일)
@@ -86,14 +79,14 @@ const HORNTAIL_SECTIONS: TimerSection[] = [
     id: "cancel",
     title: "공무 · 마무",
     icon: "⚔️",
-    desc: "머리별 물리/마법 무효 — 지속 40초(실측 43초) · 재사용 60초. 시전 순간 시작",
+    desc: "머리별 물리/마법 무효 — 지속 40초 · 재사용 60초. 시전 순간 시작",
     timers: [
-      { id: "wc-left", label: "좌머리 공무", duration: 43, endAt: null, removable: false },
-      { id: "wc-mid", label: "중머리 공무", duration: 43, endAt: null, removable: false },
-      { id: "wc-right", label: "우머리 공무", duration: 43, endAt: null, removable: false },
-      { id: "mc-left", label: "좌머리 마무", duration: 43, endAt: null, removable: false },
-      { id: "mc-mid", label: "중머리 마무", duration: 43, endAt: null, removable: false },
-      { id: "mc-right", label: "우머리 마무", duration: 43, endAt: null, removable: false },
+      { id: "wc-left", label: "좌머리 공무", duration: 40, endAt: null, removable: false },
+      { id: "wc-mid", label: "중머리 공무", duration: 40, endAt: null, removable: false },
+      { id: "wc-right", label: "우머리 공무", duration: 40, endAt: null, removable: false },
+      { id: "mc-left", label: "좌머리 마무", duration: 40, endAt: null, removable: false },
+      { id: "mc-mid", label: "중머리 마무", duration: 40, endAt: null, removable: false },
+      { id: "mc-right", label: "우머리 마무", duration: 40, endAt: null, removable: false },
     ],
   },
   {
@@ -250,6 +243,12 @@ const BOSSES: Record<BossId, BossPreset> = {
       dispel: ["Z", "X", "C", "V", "B"],
       custom: ["U", "I", "O", "P", "J", "K", "L"],
     },
+    board: ["cancel", "dispel", "custom"],
+    seduce: {
+      count: 1,
+      label: "개인유혹 대상",
+      hint: "개인유혹은 원정대 1번에게 고정이고, 1번이 죽으면 다음 순번으로 넘어갑니다. 사망 체크를 하면 다음 대상이 자동으로 표시됩니다.",
+    },
   },
   "chaos-zakum": {
     id: "chaos-zakum",
@@ -268,6 +267,12 @@ const BOSSES: Record<BossId, BossPreset> = {
       "cz-skills": ["Z", "X", "C", "V", "B", "N"],
       "cz-death": ["U", "I", "O", "P"],
     },
+    board: ["cz-seduce", "cz-dispel", "cz-combat"],
+    seduce: {
+      count: 5,
+      label: "단체유혹 대상",
+      hint: "단체유혹은 입장 순서 앞 5명에게 걸립니다. 사망 체크를 하면 다음 순번이 자동으로 올라옵니다.",
+    },
   },
   hunt: {
     id: "hunt",
@@ -284,6 +289,7 @@ const BOSSES: Record<BossId, BossPreset> = {
       "hunt-entry": ["Q", "W", "E", "R", "T", "Y", "U", "I"],
       "hunt-custom": ["A", "S", "D", "F", "G", "H"],
     },
+    board: [],
   },
 };
 
@@ -296,153 +302,12 @@ function bossOfSections(state: TimerSection[]): BossId {
   return state.some((s) => String(s.id).startsWith("cz-")) ? "chaos-zakum" : "horntail";
 }
 
-/* ── 원정대 관리 (혼테일·카쿰 공대 편성 보드) ── */
-interface ExpMember {
-  id: string;
-  name: string;
-  job: string;
-  deathEndAt: number | null; // 사망 복귀 타이머 종료 시각(ms) — 방 모드에선 서버 시계 기준
-  skillEndAt: number | null; // 직업 스킬 쿨 종료 시각(ms)
-}
-interface ExpParty {
-  id: string;
-  members: ExpMember[];
-}
-interface Expedition {
-  startedAt: number | null; // 레이드 입장 시각(ms)
-  parties: ExpParty[];
-}
-
-const EMPTY_EXPEDITION: Expedition = { startedAt: null, parties: [] };
-const DEATH_RETURN_SECONDS = 900; // 사망 후 마을 복귀 15분 (실측 약 14분 + 여유 — 혼테일 프리셋과 동일)
-const MAX_PARTIES = 6;
-const MAX_MEMBERS = 6;
-const EXP_JOBS = [
-  "비숍", "히어로", "팔라딘", "다크나이트", "불독", "썬콜",
-  "보우마스터", "신궁", "나이트로드", "섀도어", "바이퍼", "캡틴", "배틀메이지", "기타",
-];
-/* 멤버별 쿨타임 버튼이 붙는 직업 스킬 — 쿨 근거는 보스 프리셋과 동일 (리저 30분 · 인레이지 8분 · 타임리프 20분 · 연막탄 10분)
- * 아이콘: web/public/skill-icons (sim_skills.icon_path와 동일 에셋, 원본 스킬 ID) */
-const EXP_JOB_SKILLS: Record<string, { label: string; duration: number; icon: string }> = {
-  비숍: { label: "리저렉션", duration: 1800, icon: "/skill-icons/2321006.png" },
-  히어로: { label: "인레이지", duration: 480, icon: "/skill-icons/1121010.png" },
-  바이퍼: { label: "타임리프", duration: 1200, icon: "/skill-icons/5121010.png" },
-  섀도어: { label: "연막탄", duration: 600, icon: "/skill-icons/4221006.png" },
-};
-
-/* 기본 3파티 편성 — 통상 구성: 파티마다 닼나(하이퍼바디) + 비숍 + 격수 4인 (유혹팟·근격 등은 직업만 바꿔 쓰세요) */
-function defaultExpParties(): ExpParty[] {
-  const rid = () => Math.random().toString(36).slice(2, 8);
-  return [1, 2, 3].map(() => ({
-    id: `p${rid()}`,
-    members: [
-      { id: `m${rid()}`, name: "닼나", job: "다크나이트", deathEndAt: null, skillEndAt: null },
-      { id: `m${rid()}`, name: "비숍", job: "비숍", deathEndAt: null, skillEndAt: null },
-      ...[1, 2, 3, 4].map((n) => ({ id: `m${rid()}`, name: `격수 ${n}`, job: "기타", deathEndAt: null, skillEndAt: null })),
-    ],
-  }));
-}
-
-function fmtHMS(sec: number): string {
-  const s = Math.max(0, Math.floor(sec));
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const r = s % 60;
-  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
-}
-
-/* ── 유틸 ── */
-function fmt(sec: number): string {
-  const s = Math.max(0, Math.ceil(sec));
-  const m = Math.floor(s / 60);
-  const r = s % 60;
-  return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
-}
-
-function parseDuration(text: string): number | null {
-  const t = text.trim();
-  if (/^\d+$/.test(t)) return parseInt(t, 10); // 초 단위
-  const m = t.match(/^(\d+):([0-5]?\d)$/);
-  if (m) return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
-  return null;
-}
-
-/* 타이머 표시 상태 — 반복 타이머는 만료 후에도 다음 주기를 계속 카운트다운 */
-function timerState(timer: RaidTimer, now: number) {
-  const running = timer.endAt !== null;
-  const repeatOn = !!timer.repeat;
-  const raw = running ? (timer.endAt! - now) / 1000 : timer.duration;
-  let remaining = raw;
-  let cycle = 0; // 0 = 첫 실행, 1부터 반복 회차
-  if (running && raw <= 0 && repeatOn && timer.duration > 0) {
-    const over = -raw;
-    cycle = Math.floor(over / timer.duration) + 1;
-    remaining = timer.duration - (over % timer.duration);
-  }
-  const expired = running && !repeatOn && raw <= 0;
-  const urgent = running && !expired && remaining <= Math.min(10, timer.duration * 0.2);
-  return { running, repeatOn, remaining: Math.max(0, remaining), cycle, expired, urgent };
-}
-
-/* 만료 알림음 1회 재생 마커 — 같은 실행(endAt)·회차당 한 번만 */
-const beepedKeys = new Set<string>();
-let sharedAudioCtx: { current: AudioContext | null } = { current: null };
-function ExpireBeeper({ beepKey }: { beepKey: string }) {
-  useEffect(() => {
-    if (beepedKeys.has(beepKey)) return;
-    beepedKeys.add(beepKey);
-    playBeep(sharedAudioCtx, 1100, 0.25, 0.5);
-    const t = setTimeout(() => playBeep(sharedAudioCtx, 1400, 0.35, 0.5), 300);
-    return () => clearTimeout(t);
-  }, [beepKey]);
-  return null;
-}
-
-/* TTS 음성 알림 — 종료 10초 전 "«이름» 10초 전" 1회. 라벨의 괄호 설명은 읽지 않는다 */
-const spokenKeys = new Set<string>();
-function ttsText(label: string): string {
-  return `${label.replace(/\s*\([^)]*\)\s*/g, " ").trim()} 10초 전`;
-}
-function TtsOnce({ speakKey, text }: { speakKey: string; text: string }) {
-  useEffect(() => {
-    if (spokenKeys.has(speakKey)) return;
-    spokenKeys.add(speakKey);
-    try {
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = "ko-KR";
-      u.rate = 1.15;
-      window.speechSynthesis.speak(u);
-    } catch {
-      // speech not supported
-    }
-  }, [speakKey, text]);
-  return null;
-}
-
-/* 시스템(브라우저) 알림 1회 — 다른 창에서 게임 중일 때도 OS 알림으로 만료를 알린다 */
-const notifiedKeys = new Set<string>();
-function SysNotifyOnce({ notifyKey, title, body }: { notifyKey: string; title: string; body: string }) {
-  useEffect(() => {
-    if (notifiedKeys.has(notifyKey)) return;
-    notifiedKeys.add(notifyKey);
-    try {
-      showSystemNotification(title, body, notifyKey);
-    } catch {
-      // notification not supported
-    }
-  }, [notifyKey, title, body]);
-  return null;
-}
-
-/* ── 타이머 카드 ── */
+/* ── 편집용 타이머 카드 — 이름·시간 수정, 삭제 (사냥 탭은 항상 이 카드를 쓴다) ── */
 function TimerCard({
-  timer, now, muted, tts, sysNotify, hotkey, onStart, onStop, onToggleRepeat, onEdit, onRemove,
+  timer, now, hotkey, onStart, onStop, onToggleRepeat, onEdit, onRemove,
 }: {
   timer: RaidTimer;
   now: number; // 보정된 현재 시각(ms)
-  muted: boolean;
-  tts: boolean;
-  sysNotify: boolean;
   hotkey?: string;
   onStart: () => void;
   onStop: () => void;
@@ -455,8 +320,6 @@ function TimerCard({
   const [durDraft, setDurDraft] = useState(fmt(timer.duration));
 
   const { running, repeatOn, remaining, cycle, expired, urgent } = timerState(timer, now);
-  /* 반복 경계 직후 2초 안에서만 알림 트리거 — 페이지를 늦게 열었을 때 지난 회차 알림이 몰아치는 걸 방지 */
-  const justCycled = cycle > 0 && timer.duration - remaining < 2;
   const progress = running && !expired ? Math.max(0, Math.min(1, remaining / timer.duration)) : 0;
 
   function saveEdit() {
@@ -557,13 +420,6 @@ function TimerCard({
                 </span>
               )}
             </div>
-            {expired && !muted && <ExpireBeeper beepKey={`${timer.id}-${timer.endAt}`} />}
-            {justCycled && !muted && <ExpireBeeper beepKey={`${timer.id}-${timer.endAt}-c${cycle}`} />}
-            {expired && sysNotify && <SysNotifyOnce notifyKey={`n-${timer.id}-${timer.endAt}`} title="⏰ 타이머 종료" body={timer.label} />}
-            {justCycled && sysNotify && <SysNotifyOnce notifyKey={`n-${timer.id}-${timer.endAt}-c${cycle}`} title="🔁 주기 알림" body={timer.label} />}
-            {tts && running && !expired && timer.duration >= 30 && remaining <= 10 && remaining > 2 && (
-              <TtsOnce speakKey={`${timer.id}-${timer.endAt}-c${cycle}`} text={ttsText(timer.label)} />
-            )}
           </>
         )}
       </div>
@@ -593,59 +449,15 @@ function TimerCard({
         </div>
       ) : (
         <button
-          onClick={expired ? onStop : onStart}
+          onClick={onStart}
           onContextMenu={(e) => { e.preventDefault(); onStop(); }}
           className={`w-16 shrink-0 font-pixel text-[13px] transition-colors border-l-2 border-edge ${
             expired ? "bg-red-500 text-white hover:bg-red-600" : "bg-maple text-white hover:brightness-110"
           }`}
-          title={expired ? "리셋" : "시작"}
+          title={expired ? "다시 시작 (우클릭: 초기 상태로)" : "시작"}
         >
-          {expired ? "완료" : "시작"}
+          {expired ? "다시" : "시작"}
         </button>
-      )}
-    </div>
-  );
-}
-
-/* ── PIP 미니 뷰 — 실행 중 타이머만 임박 순으로 (인라인 스타일: PIP 창엔 앱 CSS가 없음) ── */
-function PipView({ boss, sections, now, roomCode }: {
-  boss: BossPreset;
-  sections: TimerSection[];
-  now: number;
-  roomCode: string | null;
-}) {
-  const rows = sections
-    .flatMap((s) => s.timers)
-    .map((t) => ({ t, st: timerState(t, now) }))
-    .filter((r) => r.st.running)
-    .sort((a, b) => (a.st.expired ? -1 : b.st.expired ? 1 : a.st.remaining - b.st.remaining));
-
-  return (
-    <div style={{ padding: "8px 10px", fontSize: 13 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6, paddingBottom: 6, borderBottom: "1px solid #3a352b" }}>
-        <span style={{ fontWeight: 700 }}>{boss.icon} {boss.name}</span>
-        {roomCode && <span style={{ fontSize: 11, color: "#a89f8c", letterSpacing: 2 }}>{roomCode}</span>}
-      </div>
-      {rows.length === 0 ? (
-        <div style={{ color: "#a89f8c", fontSize: 12, padding: "12px 0" }}>실행 중인 타이머가 없습니다</div>
-      ) : (
-        rows.map(({ t, st }) => (
-          <div key={t.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "4px 0", gap: 8 }}>
-            <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", color: "#e8e0d0" }}>
-              {t.label}{st.repeatOn ? " 🔁" : ""}
-            </span>
-            <span
-              style={{
-                fontVariantNumeric: "tabular-nums",
-                fontWeight: 700,
-                fontSize: 18,
-                color: st.expired ? "#ef4444" : st.urgent ? "#eab308" : "#22c55e",
-              }}
-            >
-              {fmt(st.remaining)}
-            </span>
-          </div>
-        ))
       )}
     </div>
   );
@@ -668,7 +480,10 @@ export default function BossTimerPage() {
 
   // 원정대 관리 (혼테일·카쿰)
   const [expedition, setExpedition] = useState<Expedition>(EMPTY_EXPEDITION);
-  const [expOpen, setExpOpen] = useState(false);
+  const [view, setView] = useState<"timer" | "expedition">("timer");
+  const [editMode, setEditMode] = useState(false);
+  const [extraOpen, setExtraOpen] = useState<boolean | null>(null); // null = 자동(원정대를 등록했으면 접음)
+  const [pipSkills, setPipSkills] = useState(true);
 
   // 공유 방
   const [room, setRoom] = useState<RoomInfo | null>(null);
@@ -681,15 +496,13 @@ export default function BossTimerPage() {
   const serverOffsetRef = useRef(0); // server_now - Date.now()
   const roomRef = useRef<RoomInfo | null>(null);
   roomRef.current = room;
+  const appliedRef = useRef({ code: "", version: 0 }); // 마지막으로 반영한 방 상태
   const nicknameRef = useRef("");
   nicknameRef.current = nickname;
 
   // PIP
   const [pipWin, setPipWin] = useState<Window | null>(null);
   const pipRootRef = useRef<HTMLElement | null>(null);
-
-  const audioCtxRef = useRef<AudioContext | null>(null);
-  sharedAudioCtx = audioCtxRef;
 
   const inRoom = room !== null;
   const boss = BOSSES[bossId];
@@ -703,8 +516,15 @@ export default function BossTimerPage() {
         return BOSSES[id].sections.map((preset) => {
           const s = saved.find((x) => x.id === preset.id);
           // 구 기본값(사망 복귀 840초)을 그대로 쓰던 저장분은 새 기본값 900초로 올린다 (직접 수정한 값은 유지)
+          // 공무·마무 43초 → 40초도 같은 방식
           return s
-            ? { ...preset, timers: s.timers.map((t) => (/death-\d+$/.test(t.id) && t.duration === 840 ? { ...t, duration: 900 } : t)) }
+            ? {
+                ...preset,
+                timers: s.timers.map((t) =>
+                  /death-\d+$/.test(t.id) && t.duration === 840 ? { ...t, duration: 900 }
+                  : /^(wc|mc)-/.test(t.id) && t.duration === 43 ? { ...t, duration: 40 }
+                  : t),
+              }
             : preset;
         });
       }
@@ -717,10 +537,7 @@ export default function BossTimerPage() {
   const loadLocalExpedition = useCallback((id: BossId): Expedition => {
     try {
       const raw = localStorage.getItem(`${BOSSES[id].storageKey}_exp`);
-      if (raw) {
-        const saved = JSON.parse(raw) as Expedition;
-        if (saved && Array.isArray(saved.parties)) return { startedAt: saved.startedAt ?? null, parties: saved.parties };
-      }
+      if (raw) return normalizeExpedition(JSON.parse(raw));
     } catch {
       // ignore
     }
@@ -733,12 +550,16 @@ export default function BossTimerPage() {
     expedition?: Expedition | null;
     server_now: number; members: number; changed: boolean; pinned?: boolean;
   }) => {
+    // 폴링과 조작 응답이 엇갈려 늦게 도착한 옛 상태는 버린다 (방금 누른 타이머가 잠깐 되돌아가는 현상 방지)
+    const cur = appliedRef.current;
+    if (cur.code === code && res.version < cur.version) return;
+    appliedRef.current = { code, version: res.version };
     serverOffsetRef.current = res.server_now - Date.now();
     if (res.changed && res.state) {
       setSections(res.state);
       setBossId(bossOfSections(res.state));
-      const exp = res.expedition;
-      setExpedition(exp && Array.isArray(exp.parties) ? exp : EMPTY_EXPEDITION);
+      setExpedition(normalizeExpedition(res.expedition));
+      setNow(Date.now());
     }
     setRoom((prev) => ({
       code,
@@ -767,9 +588,9 @@ export default function BossTimerPage() {
       const initialBoss: BossId = isBossId(urlBoss) ? urlBoss : isBossId(savedBoss) ? savedBoss : DEFAULT_BOSS;
       setBossId(initialBoss);
       setSections(loadLocalSections(initialBoss));
-      const exp = loadLocalExpedition(initialBoss);
-      setExpedition(exp);
-      if (exp.parties.length > 0) setExpOpen(true);
+      setExpedition(loadLocalExpedition(initialBoss));
+      if (localStorage.getItem("boss_timer_view") === "expedition") setView("expedition");
+      if (localStorage.getItem("boss_timer_pip_skills") === "false") setPipSkills(false);
 
       const m = localStorage.getItem("boss_timer_muted");
       if (m) setMuted(m === "true");
@@ -897,8 +718,19 @@ export default function BossTimerPage() {
     );
   }, []);
 
+  const changeView = useCallback((next: "timer" | "expedition") => {
+    setView(next);
+    try { localStorage.setItem("boss_timer_view", next); } catch { /* ignore */ }
+  }, []);
+
+  const togglePipSkills = useCallback(() => {
+    setPipSkills((v) => {
+      try { localStorage.setItem("boss_timer_pip_skills", String(!v)); } catch { /* ignore */ }
+      return !v;
+    });
+  }, []);
+
   const startTimer = useCallback((sectionId: string, timer: RaidTimer) => {
-    beepedKeys.delete(`${timer.id}-${timer.endAt}`);
     dispatch({ type: "start", section_id: sectionId, timer_id: timer.id }, () => {
       updateTimerLocal(sectionId, timer.id, { endAt: Date.now() + timer.duration * 1000 });
       setNow(Date.now());
@@ -938,7 +770,7 @@ export default function BossTimerPage() {
     function onKeyDown(e: KeyboardEvent) {
       if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
       const el = e.target as HTMLElement | null;
-      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable)) return;
       // Shift+숫자는 e.key가 특수문자로 바뀌므로 물리 키(e.code) 기준으로 매칭
       const m = e.code.match(/^(?:Digit|Numpad)(\d)$|^Key([A-Z])$/);
       if (!m) return;
@@ -949,9 +781,10 @@ export default function BossTimerPage() {
         if (idx < 0 || idx >= s.timers.length) continue;
         e.preventDefault();
         const t = s.timers[idx];
-        // on/off 토글: 실행 중이면 정지, 아니면 시작. Shift+키는 재시작(재동기화)
+        // on/off 토글: 카운트 중이면 정지, 대기·종료 상태면 시작. Shift+키는 재시작(재동기화)
+        const counting = t.endAt !== null && (!!t.repeat || t.endAt > Date.now() + (roomRef.current ? serverOffsetRef.current : 0));
         if (e.shiftKey) startTimer(s.id, t);
-        else if (t.endAt !== null) stopTimer(s.id, t.id);
+        else if (counting) stopTimer(s.id, t.id);
         else startTimer(s.id, t);
         return;
       }
@@ -1001,7 +834,7 @@ export default function BossTimerPage() {
 
   /* ── 원정대 관리 디스패치: 로컬이면 즉시, 방이면 서버 액션 (타이머 디스패치와 동일 패턴) ── */
   const expDispatch = useCallback((
-    action: { type: string; party_id?: string; member_id?: string; label?: string; job?: string; kind?: string; op?: string; duration?: number },
+    action: { type: string; party_id?: string; member_id?: string; label?: string; job?: string; kind?: string; op?: string; index?: number; duration?: number; state?: unknown },
     localApply: (prev: Expedition) => Expedition,
   ) => {
     const r = roomRef.current;
@@ -1018,25 +851,25 @@ export default function BossTimerPage() {
   const expPreset = useCallback(() => {
     const hasMembers = expedition.parties.some((p) => p.members.length > 0);
     if (hasMembers && !confirm("현재 편성을 지우고 기본 3파티(닼나+비숍+격수 4)로 바꿀까요?")) return;
-    expDispatch({ type: "exp_preset" }, (prev) => ({ ...prev, parties: defaultExpParties() }));
+    expDispatch({ type: "exp_preset" }, (prev) => ({ ...prev, parties: defaultExpParties(), order: [] }));
   }, [expDispatch, expedition.parties]);
 
   const expPartyAdd = useCallback(() => {
     expDispatch({ type: "exp_party_add" }, (prev) =>
       prev.parties.length >= MAX_PARTIES
         ? prev
-        : { ...prev, parties: [...prev.parties, { id: `p${Math.random().toString(36).slice(2, 8)}`, members: [] }] });
+        : { ...prev, parties: [...prev.parties, { id: newId("p"), members: [] }] });
   }, [expDispatch]);
 
   const expPartyRemove = useCallback((partyId: string) => {
-    expDispatch({ type: "exp_party_remove", party_id: partyId }, (prev) => ({
+    expDispatch({ type: "exp_party_remove", party_id: partyId }, (prev) => normalizeExpedition({
       ...prev,
       parties: prev.parties.filter((p) => p.id !== partyId),
     }));
   }, [expDispatch]);
 
   const expMemberAdd = useCallback((partyId: string) => {
-    expDispatch({ type: "exp_member_add", party_id: partyId }, (prev) => ({
+    expDispatch({ type: "exp_member_add", party_id: partyId, job: "기타" }, (prev) => ({
       ...prev,
       parties: prev.parties.map((p) =>
         p.id !== partyId || p.members.length >= MAX_MEMBERS
@@ -1045,7 +878,7 @@ export default function BossTimerPage() {
               ...p,
               members: [
                 ...p.members,
-                { id: `m${Math.random().toString(36).slice(2, 8)}`, name: `파티원 ${p.members.length + 1}`, job: "비숍", deathEndAt: null, skillEndAt: null },
+                newMember(`파티원 ${p.members.length + 1}`, "기타"),
               ],
             }),
     }));
@@ -1073,10 +906,47 @@ export default function BossTimerPage() {
   }, [expDispatch]);
 
   const expMemberRemove = useCallback((partyId: string, memberId: string) => {
-    expDispatch({ type: "exp_member_remove", party_id: partyId, member_id: memberId }, (prev) => ({
+    expDispatch({ type: "exp_member_remove", party_id: partyId, member_id: memberId }, (prev) => normalizeExpedition({
       ...prev,
       parties: prev.parties.map((p) => (p.id !== partyId ? p : { ...p, members: p.members.filter((m) => m.id !== memberId) })),
     }));
+  }, [expDispatch]);
+
+  const expMemberMove = useCallback((toPartyId: string, memberId: string) => {
+    expDispatch({ type: "exp_member_move", party_id: toPartyId, member_id: memberId }, (prev) => {
+      const ref = allMembers(prev).find((r) => r.member.id === memberId);
+      const target = prev.parties.find((p) => p.id === toPartyId);
+      if (!ref || !target || ref.party.id === toPartyId || target.members.length >= MAX_MEMBERS) return prev;
+      return {
+        ...prev,
+        parties: prev.parties.map((p) =>
+          p.id === toPartyId ? { ...p, members: [...p.members, ref.member] }
+          : p.id === ref.party.id ? { ...p, members: p.members.filter((m) => m.id !== memberId) }
+          : p),
+      };
+    });
+  }, [expDispatch]);
+
+  const expRoster = useCallback<ExpeditionActions["roster"]>((parties, order) => {
+    expDispatch({ type: "exp_roster", state: { parties, order } }, (prev) => ({ ...prev, parties, order }));
+  }, [expDispatch]);
+
+  /* 입장 순서(유혹 순번) — 백엔드 exp_order와 같은 규칙 */
+  const expOrder = useCallback<ExpeditionActions["order"]>((op, memberId, index) => {
+    expDispatch({ type: "exp_order", op, member_id: memberId, index }, (prev) => {
+      if (op === "clear") return { ...prev, order: [] };
+      if (op === "fill") return { ...prev, order: [...prev.order, ...allMembers(prev).map((r) => r.member.id).filter((id) => !prev.order.includes(id))] };
+      if (!memberId) return prev;
+      const rest = prev.order.filter((id) => id !== memberId);
+      if (op === "add") return prev.order.includes(memberId) ? prev : { ...prev, order: [...rest, memberId] };
+      if (op === "remove") return { ...prev, order: rest };
+      if (op === "move") return { ...prev, order: [...rest.slice(0, index ?? 0), memberId, ...rest.slice(index ?? 0)] };
+      return {
+        ...prev,
+        order: [...rest, memberId],
+        parties: prev.parties.map((p) => ({ ...p, members: p.members.map((m) => (m.id === memberId ? { ...m, deathEndAt: null } : m)) })),
+      };
+    });
   }, [expDispatch]);
 
   const expMemberTimer = useCallback((partyId: string, memberId: string, kind: "death" | "skill", op: "start" | "stop", duration: number) => {
@@ -1098,13 +968,15 @@ export default function BossTimerPage() {
 
   const resetAll = useCallback(() => {
     if (roomRef.current) {
-      alert("공유 방에서는 전체 리셋 대신 각 타이머를 개별 리셋(우클릭)해 주세요.");
+      alert("공유 방에서는 전체 리셋 대신 각 타이머를 하나씩 정지해 주세요.");
       return;
     }
-    if (!confirm("모든 타이머를 정지하고 초기 상태로 되돌릴까요? (이름·시간 설정은 유지)")) return;
-    beepedKeys.clear();
-    spokenKeys.clear();
+    if (!confirm("모든 타이머를 정지하고 초기 상태로 되돌릴까요? (이름·시간 설정과 원정대 편성은 유지)")) return;
     setSections((prev) => prev.map((s) => ({ ...s, timers: s.timers.map((t) => ({ ...t, endAt: null })) })));
+    setExpedition((prev) => ({
+      ...prev,
+      parties: prev.parties.map((p) => ({ ...p, members: p.members.map((m) => ({ ...m, deathEndAt: null, skillEndAt: null })) })),
+    }));
   }, []);
 
   /* ── 보스 전환 — 방 참여 중이면 방 전체의 보스를 바꾼다 (원정대 편성·방 코드 유지) ── */
@@ -1143,11 +1015,11 @@ export default function BossTimerPage() {
       return;
     }
     try {
-      const w = await dpp.requestWindow({ width: 340, height: 420 });
+      const w = await dpp.requestWindow({ width: 340, height: 520 });
       const doc = w.document;
       doc.title = "보스 타이머 PIP";
       doc.body.style.cssText =
-        "margin:0;background:#15130f;color:#e8e0d0;font-family:ui-monospace,Menlo,Consolas,monospace;";
+        "margin:0;background:#17120e;color:#e8e0d0;font-family:ui-monospace,Menlo,Consolas,monospace;";
       const root = doc.createElement("div");
       doc.body.appendChild(root);
       pipRootRef.current = root;
@@ -1225,7 +1097,8 @@ export default function BossTimerPage() {
     localStorage.removeItem("boss_timer_room");
     // 현재 보스의 로컬 설정 복원
     setSections(loadLocalSections(bossId));
-  }, [bossId, loadLocalSections]);
+    setExpedition(loadLocalExpedition(bossId)); // 방의 편성이 내 로컬 저장분을 덮어쓰지 않도록 함께 복원
+  }, [bossId, loadLocalSections, loadLocalExpedition]);
 
   const copyShareLink = useCallback(() => {
     if (!roomRef.current) return;
@@ -1236,8 +1109,66 @@ export default function BossTimerPage() {
     });
   }, []);
 
+  const hasExpedition = bossId !== "hunt";
+  const memberCount = allMembers(expedition).length;
+  const actions: ExpeditionActions = {
+    raid: expRaid, preset: expPreset, roster: expRoster, partyAdd: expPartyAdd, partyRemove: expPartyRemove,
+    memberAdd: expMemberAdd, memberEdit: expMemberEdit, memberMove: expMemberMove, memberRemove: expMemberRemove, order: expOrder,
+    memberTimer: (ref, kind, op, duration) => expMemberTimer(ref.party.id, ref.member.id, kind, op, duration),
+  };
+  // 방은 만들 당시의 섹션 설명을 저장하므로 제목·설명은 항상 최신 프리셋 것을 쓴다
+  const shown = sections.map((s) => {
+    const meta = boss.sections.find((x) => x.id === s.id);
+    return meta ? { ...s, title: meta.title, icon: meta.icon, desc: meta.desc } : s;
+  });
+  const boardSections = boss.board.map((id) => shown.find((s) => s.id === id)).filter((s): s is TimerSection => !!s);
+  const extraSections = shown.filter((s) => !boss.board.includes(s.id));
+  const extraRunning = extraSections.reduce((n, s) => n + s.timers.filter((t) => t.endAt !== null).length, 0);
+  const showExtra = !hasExpedition || (extraOpen ?? memberCount === 0);
+  const targets = boss.seduce ? orderedMembers(expedition).filter((r) => r.member.deathEndAt === null).slice(0, boss.seduce.count) : [];
+  const tileGrid = (n: number) => (n % 3 === 0 ? "grid-cols-3" : n <= 2 ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-4");
+
+  const renderSection = (section: TimerSection) => (
+    <section key={section.id}>
+      <h2 className="font-pixel font-bold text-base">{section.icon} {section.title}</h2>
+      <p className="text-xs text-dim mt-0.5 mb-2">{section.desc}</p>
+      {hasExpedition && !editMode ? (
+        <div className={`grid gap-2 ${tileGrid(section.timers.length)}`}>
+          {section.timers.map((timer) => (
+            <QuickTile
+              key={timer.id} timer={timer} now={correctedNow} hotkey={hotkeyOf.get(timer.id)}
+              onStart={() => startTimer(section.id, timer)}
+              onStop={() => stopTimer(section.id, timer.id)}
+              onToggleRepeat={() => toggleRepeat(section.id, timer)}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {section.timers.map((timer) => (
+            <TimerCard
+              key={timer.id} timer={timer} now={correctedNow} hotkey={hotkeyOf.get(timer.id)}
+              onStart={() => startTimer(section.id, timer)}
+              onStop={() => stopTimer(section.id, timer.id)}
+              onToggleRepeat={() => toggleRepeat(section.id, timer)}
+              onEdit={(label, duration) => editTimer(section.id, timer.id, label, duration)}
+              onRemove={timer.removable ? () => removeTimer(section.id, timer.id) : undefined}
+            />
+          ))}
+          <button
+            onClick={() => addTimer(section.id)}
+            className="min-h-[72px] border-2 border-dashed border-edge text-sm text-dim hover:border-maple hover:text-maple transition-colors"
+          >
+            + 타이머 추가
+          </button>
+        </div>
+      )}
+    </section>
+  );
+
   return (
     <div className="max-w-5xl mx-auto">
+      <TimerAlerts sections={sections} expedition={hasExpedition ? expedition : null} now={anyRunning ? correctedNow : 0} muted={muted} tts={tts} sysNotify={sysNotify} />
       {/* 보스 탭 */}
       <div className="flex items-center gap-1.5 mb-3">
         {(Object.values(BOSSES) as BossPreset[]).map((b) => (
@@ -1258,7 +1189,7 @@ export default function BossTimerPage() {
 
       <div className="flex flex-wrap items-center justify-between gap-3 mb-1">
         <h1 className="text-2xl font-bold font-pixel">{boss.icon} {boss.name} 타이머</h1>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Link
             href={boss.guideHref}
             className="px-3 py-1.5 text-xs font-pixel border-2 border-edge text-dim hover:text-maple transition-colors"
@@ -1310,7 +1241,7 @@ export default function BossTimerPage() {
       </div>
       <p className="text-sm text-dim mb-4">
         {boss.tagline}{" "}
-        모든 카드는 <span className="text-maple">수정</span> 버튼으로 이름과 시간을, <span className="text-maple">🔁</span>로 반복 여부를 바꿀 수 있습니다.
+        {hasExpedition ? "타일을 누르면 바로 시작합니다." : "카드의 수정 버튼으로 이름과 시간을, 🔁로 반복 여부를 바꿀 수 있습니다."}
       </p>
 
       {/* ── 공대 공유 패널 ── */}
@@ -1395,60 +1326,53 @@ export default function BossTimerPage() {
         {shareError && <p className="text-xs text-red-500 mt-2">{shareError}</p>}
       </div>
 
-      {/* ── 원정대 관리 — 보스 프리셋에서만 (사냥 탭엔 파티원 입장 섹션이 따로 있음) ── */}
-      {bossId !== "hunt" && (
-        <ExpeditionPanel
-          exp={expedition}
-          now={correctedNow}
-          open={expOpen}
-          muted={muted}
-          sysNotify={sysNotify}
-          onToggleOpen={() => setExpOpen((v) => !v)}
-          onRaid={expRaid}
-          onPreset={expPreset}
-          onPartyAdd={expPartyAdd}
-          onPartyRemove={expPartyRemove}
-          onMemberAdd={expMemberAdd}
-          onMemberEdit={expMemberEdit}
-          onMemberRemove={expMemberRemove}
-          onMemberTimer={expMemberTimer}
-        />
+      {/* ── 타이머 / 원정대 전환 ── */}
+      {hasExpedition && (
+        <div className="flex flex-wrap items-center gap-2 mb-4">
+          {([["timer", "⏱️ 전투 타이머"], ["expedition", `⚔️ 원정대 · 입장 순서${memberCount > 0 ? ` (${memberCount}명)` : ""}`]] as const).map(([id, label]) => (
+            <button
+              key={id} type="button" aria-pressed={view === id} onClick={() => changeView(id)}
+              className={`min-h-10 px-3 text-sm font-pixel border-2 transition-colors ${view === id ? "border-maple text-maple bg-surface2" : "border-edge text-dim hover:text-maple hover:border-maple"}`}
+            >
+              {label}
+            </button>
+          ))}
+          <div className="sm:ml-auto"><RaidClock startedAt={expedition.startedAt} now={correctedNow} onRaid={expRaid} /></div>
+        </div>
       )}
 
-      <div className="space-y-8">
-        {sections.map((section) => (
-          <section key={section.id}>
-            <div className="flex items-baseline gap-2 mb-1">
-              <h2 className="font-pixel font-bold text-lg">{section.icon} {section.title}</h2>
-            </div>
-            <p className="text-xs text-dim mb-3">{section.desc}</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {section.timers.map((timer) => (
-                <TimerCard
-                  key={timer.id}
-                  timer={timer}
-                  now={correctedNow}
-                  muted={muted}
-                  tts={tts}
-                  sysNotify={sysNotify}
-                  hotkey={hotkeyOf.get(timer.id)}
-                  onStart={() => startTimer(section.id, timer)}
-                  onStop={() => stopTimer(section.id, timer.id)}
-                  onToggleRepeat={() => toggleRepeat(section.id, timer)}
-                  onEdit={(label, duration) => editTimer(section.id, timer.id, label, duration)}
-                  onRemove={timer.removable ? () => removeTimer(section.id, timer.id) : undefined}
-                />
-              ))}
+      {hasExpedition && view === "expedition" ? (
+        <ExpeditionPanel exp={expedition} now={correctedNow} orderHint={boss.seduce?.hint ?? ""} actions={actions} />
+      ) : (
+        <>
+          {boardSections.length > 0 && (
+            <>
+              <div className="space-y-5 mb-6">{boardSections.map(renderSection)}</div>
+              <RaidStrip
+                exp={expedition} now={correctedNow} targetCount={boss.seduce?.count ?? 1} targetLabel={boss.seduce?.label ?? "유혹 대상"}
+                onMemberTimer={actions.memberTimer} onReenter={(id) => expOrder("reenter", id)} onOpenExpedition={() => changeView("expedition")}
+              />
+            </>
+          )}
+          {hasExpedition && (
+            <div className="flex flex-wrap items-center gap-2 mb-3">
               <button
-                onClick={() => addTimer(section.id)}
-                className="min-h-[72px] border-2 border-dashed border-edge text-sm text-dim hover:border-maple hover:text-maple transition-colors"
+                type="button" aria-expanded={showExtra} onClick={() => setExtraOpen(!showExtra)}
+                className="min-h-10 px-3 text-xs border-2 border-edge text-dim hover:text-maple hover:border-maple"
               >
-                + 타이머 추가
+                {showExtra ? "▼" : "▶"} 직접 쓰는 타이머 ({extraSections.map((s) => s.title).join(" · ")}){extraRunning > 0 && <b className="text-maple"> 진행 중 {extraRunning}</b>}
+              </button>
+              <button
+                type="button" aria-pressed={editMode} onClick={() => setEditMode((v) => !v)}
+                className={`min-h-10 px-3 text-xs border-2 ${editMode ? "border-maple text-maple" : "border-edge text-dim hover:text-maple hover:border-maple"}`}
+              >
+                {editMode ? "✔ 편집 끝내기" : "✏️ 이름·시간 편집"}
               </button>
             </div>
-          </section>
-        ))}
-      </div>
+          )}
+          {showExtra && <div className="space-y-6">{extraSections.map(renderSection)}</div>}
+        </>
+      )}
 
       {/* 사용법 */}
       <div className="pixel-panel p-5 mt-8">
@@ -1456,7 +1380,7 @@ export default function BossTimerPage() {
         <ul className="space-y-1.5">
           <li className="text-sm text-dim flex gap-2">
             <span className="text-maple flex-shrink-0">-</span>
-            게임 내에서 해당 패턴/스킬(단체유혹, 공무 시전 등)이 발동하는 순간 <strong>시작</strong>을 누르세요. 남은 시간이 카운트다운됩니다.
+            <span>게임 내에서 해당 패턴/스킬(단체유혹, 공무 시전 등)이 발동하는 순간 <strong>시작</strong>을 누르세요. 남은 시간이 카운트다운됩니다.</span>
           </li>
           <li className="text-sm text-dim flex gap-2">
             <span className="text-maple flex-shrink-0">-</span>
@@ -1464,7 +1388,7 @@ export default function BossTimerPage() {
           </li>
           <li className="text-sm text-dim flex gap-2">
             <span className="text-maple flex-shrink-0">-</span>
-            <span><strong>원정대 관리</strong> (혼테일·카쿰): 파티별로 공대원을 등록하면 멤버마다 <strong>사망</strong>(복귀 15분)과 직업 스킬 쿨(비숍 리저렉션 · 히어로 인레이지 · 바이퍼 타임리프 · 섀도어 연막탄) 버튼이 생깁니다. 입장 버튼으로 레이드 경과 시간을 재고, 방 공유 중이면 편성·사망 현황이 전원에게 동기화됩니다.</span>
+            <span><strong>원정대 · 입장 순서</strong> (혼테일·카쿰): 명단을 붙여넣거나 기본 3파티로 시작하세요. 입장 순서를 정해 두면 유혹 대상이 전투 화면에 표시되고, <strong>사망 체크</strong>를 하면 다음 순번으로 넘어갑니다. 리저렉션으로 살아나면 <strong>부활</strong>(순번 유지), 마을에서 다시 들어오면 <strong>재입장</strong>(맨 뒤 순번)을 누르세요.</span>
           </li>
           <li className="text-sm text-dim flex gap-2">
             <span className="text-maple flex-shrink-0">-</span>
@@ -1480,11 +1404,11 @@ export default function BossTimerPage() {
           </li>
           <li className="text-sm text-dim flex gap-2">
             <span className="text-maple flex-shrink-0">-</span>
-            <span><strong>음성 알림(TTS)</strong>: 종료 10초 전에 &ldquo;OO 10초 전&rdquo;을 읽어줍니다 (30초 이상 타이머만, 브라우저 음성 지원 시).</span>
+            <span><strong>음성 알림(TTS)</strong>: 종료 10초 전에 &ldquo;OO 10초 전&rdquo;을 읽어줍니다 (30초 이상 타이머만). 원정대 탭을 보고 있거나 접어 둔 타이머도, 공대원 스킬 쿨과 사망 복귀도 알려 줍니다.</span>
           </li>
           <li className="text-sm text-dim flex gap-2">
             <span className="text-maple flex-shrink-0">-</span>
-            <span><strong>PIP(📌)</strong>: 실행 중인 타이머를 게임 화면 위에 항상 떠 있는 작은 창으로 봅니다 — 데스크톱 크롬/엣지 지원.</span>
+            <span><strong>PIP(📌)</strong>: 진행 중인 타이머와 공대 스킬 쿨을 게임 위에 뜨는 작은 창으로 봅니다. 공무·버프해제·유혹은 그 창에서 바로 시작할 수 있습니다 — 데스크톱 크롬/엣지 지원.</span>
           </li>
           <li className="text-sm text-dim flex gap-2">
             <span className="text-maple flex-shrink-0">-</span>
@@ -1492,11 +1416,11 @@ export default function BossTimerPage() {
           </li>
           <li className="text-sm text-dim flex gap-2">
             <span className="text-maple flex-shrink-0">-</span>
-            <span><strong>키보드 단축키</strong>: 각 카드 이름 옆의 키를 누르면 <strong>시작↔정지 토글</strong>(한 번 누르면 시작, 다시 누르면 정지), <strong>Shift+키</strong>는 재시작(재동기화)입니다. 키보드 줄별로 첫 섹션 <span className="font-mono">1~0</span> · 둘째 <span className="font-mono">Q W E…</span> · 셋째 <span className="font-mono">A S D…</span> · 넷째 <span className="font-mono">Z X C…</span> · 다섯째 <span className="font-mono">U I O…</span> 순서로 배정됩니다. (입력창에 커서가 있을 땐 동작하지 않습니다)</span>
+            <span><strong>키보드 단축키</strong>: 각 타일에 표시된 키를 누르면 <strong>시작↔정지</strong>, <strong>Shift+키</strong>는 다시 시작(재동기화)입니다. 끝난 타이머는 한 번만 눌러도 다시 시작합니다. 숫자 줄은 리저렉션(혼테일)·단체유혹(카쿰)처럼 줄마다 한 종류씩 배정됩니다. (입력창에 커서가 있을 땐 동작하지 않습니다)</span>
           </li>
           <li className="text-sm text-dim flex gap-2">
             <span className="text-maple flex-shrink-0">-</span>
-            실행 중에는 <strong>재시작</strong>(재동기화)과 <strong>정지</strong> 버튼이 함께 표시됩니다. 버튼 우클릭으로도 리셋할 수 있습니다.
+            <span>이름과 시간은 <strong>이름·시간 편집</strong>을 켜면 바꿀 수 있고, 타이머 추가·삭제도 여기서 합니다.</span>
           </li>
           <li className="text-sm text-dim flex gap-2">
             <span className="text-maple flex-shrink-0">-</span>
@@ -1504,7 +1428,7 @@ export default function BossTimerPage() {
           </li>
           <li className="text-sm text-dim flex gap-2">
             <span className="text-maple flex-shrink-0">-</span>
-            기본값(리저 30분 · 사망 복귀 15분 · 인레이지 8분 · 공무 43초 · 카쿰 벞해 2분 등)은 통용되는 공략 기준이며, 실측과 다르면 각 카드에서 수정해 쓰세요. 방은 마지막 조작 후 48시간이 지나면 자동 삭제됩니다.
+            기본값(리저 30분 · 사망 복귀 15분 · 인레이지 8분 · 공무 40초 · 카쿰 벞해 2분 등)은 통용되는 공략 기준이며, 실측과 다르면 각 카드에서 수정해 쓰세요. 방은 마지막 조작 후 48시간이 지나면 자동 삭제됩니다.
           </li>
         </ul>
       </div>
@@ -1512,255 +1436,14 @@ export default function BossTimerPage() {
       {/* PIP 포털 — PIP 창의 DOM으로 렌더 */}
       {pipWin && pipRootRef.current
         ? createPortal(
-            <PipView boss={boss} sections={sections} now={correctedNow} roomCode={room?.code ?? null} />,
+            <PipView
+              title={`${boss.icon} ${boss.name}`} sections={sections} primary={boss.board} expedition={hasExpedition ? expedition : null}
+              target={targets.length > 0 ? `${boss.seduce?.label}: ${targets.map((r) => r.member.name).join(", ")}` : null}
+              now={correctedNow} roomCode={room?.code ?? null} showSkills={pipSkills} onToggleSkills={togglePipSkills} onStart={startTimer}
+            />,
             pipRootRef.current
           )
         : null}
-    </div>
-  );
-}
-
-/* ── 원정대 관리 보드 ── */
-function MemberNameInput({ value, onCommit }: { value: string; onCommit: (name: string) => void }) {
-  const [draft, setDraft] = useState(value);
-  useEffect(() => setDraft(value), [value]);
-  const commit = () => {
-    const name = draft.trim().slice(0, 12);
-    if (!name || name === value) { setDraft(value); return; }
-    onCommit(name);
-  };
-  return (
-    <input
-      type="text"
-      value={draft}
-      onChange={(e) => setDraft(e.target.value)}
-      onBlur={commit}
-      onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) (e.target as HTMLInputElement).blur(); }}
-      className="pixel-input px-2 py-1 text-xs font-bold flex-1 min-w-0"
-      maxLength={12}
-      title="클릭해서 닉네임으로 변경"
-    />
-  );
-}
-
-/* 멤버의 사망/스킬 쿨 버튼 — 대기 → 카운트다운 → 만료(준비됨) 3단계 */
-function MemberTimerButton({
-  endAt, now, icon, idleLabel, runningLabel, readyLabel, muted, sysNotify, notifyBody, keyBase, onStart, onStop,
-}: {
-  endAt: number | null;
-  now: number;
-  icon?: string; // 스킬 아이콘 이미지 경로 (없으면 라벨의 이모지 사용)
-  idleLabel: string;
-  runningLabel: string;
-  readyLabel: string;
-  muted: boolean;
-  sysNotify: boolean;
-  notifyBody: string;
-  keyBase: string;
-  onStart: () => void;
-  onStop: () => void;
-}) {
-  const running = endAt !== null && now < endAt;
-  const ready = endAt !== null && now >= endAt;
-  return (
-    <>
-      <button
-        type="button"
-        onClick={ready || running ? onStop : onStart}
-        onContextMenu={(e) => { e.preventDefault(); onStop(); }}
-        className={`flex items-center gap-1.5 px-2.5 py-1.5 border-2 transition-colors ${
-          ready
-            ? "border-green-600 text-green-500 animate-pulse"
-            : running
-            ? "border-red-400 text-red-500"
-            : "border-edge text-dim hover:text-maple hover:border-maple"
-        }`}
-        title={running ? "클릭하면 리셋합니다" : ready ? "클릭하면 초기 상태로 돌아갑니다" : "클릭하면 카운트다운을 시작합니다"}
-      >
-        {icon && (
-          <img src={icon} alt="" className="w-5 h-5 object-contain [image-rendering:pixelated] shrink-0"
-            onError={(e) => { e.currentTarget.style.display = "none"; }} />
-        )}
-        <span className="text-xs font-pixel leading-none">
-          {ready ? readyLabel : running ? runningLabel : idleLabel}
-        </span>
-        {running && (
-          <span className="font-mono font-bold tabular-nums text-sm leading-none">{fmt((endAt! - now) / 1000)}</span>
-        )}
-      </button>
-      {ready && !muted && <ExpireBeeper beepKey={`exp-${keyBase}-${endAt}`} />}
-      {ready && sysNotify && <SysNotifyOnce notifyKey={`exp-n-${keyBase}-${endAt}`} title="⏰ 원정대 알림" body={notifyBody} />}
-    </>
-  );
-}
-
-function ExpeditionPanel({
-  exp, now, open, muted, sysNotify, onToggleOpen, onRaid, onPreset, onPartyAdd, onPartyRemove, onMemberAdd, onMemberEdit, onMemberRemove, onMemberTimer,
-}: {
-  exp: Expedition;
-  now: number;
-  open: boolean;
-  muted: boolean;
-  sysNotify: boolean;
-  onToggleOpen: () => void;
-  onRaid: (op: "start" | "stop") => void;
-  onPreset: () => void;
-  onPartyAdd: () => void;
-  onPartyRemove: (partyId: string) => void;
-  onMemberAdd: (partyId: string) => void;
-  onMemberEdit: (partyId: string, memberId: string, patch: { name?: string; job?: string }) => void;
-  onMemberRemove: (partyId: string, memberId: string) => void;
-  onMemberTimer: (partyId: string, memberId: string, kind: "death" | "skill", op: "start" | "stop", duration: number) => void;
-}) {
-  const total = exp.parties.reduce((sum, p) => sum + p.members.length, 0);
-  const raidRunning = exp.startedAt !== null;
-
-  return (
-    <div className="pixel-panel p-4 mb-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={onToggleOpen} className="font-pixel text-sm text-ink hover:text-maple transition-colors">
-          {open ? "▼" : "▶"} ⚔️ 원정대 관리 {total > 0 && <span className="text-dim">총 {total}명</span>}
-        </button>
-        <div className="flex items-center gap-2 ml-auto">
-          {raidRunning ? (
-            <>
-              <span className="text-[11px] text-dim">
-                입장{" "}
-                {new Date(exp.startedAt!).toLocaleTimeString("ko-KR", { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" })}
-              </span>
-              <span className="font-mono font-bold tabular-nums text-xl text-green-500">{fmtHMS((now - exp.startedAt!) / 1000)}</span>
-              <button
-                type="button"
-                onClick={() => { if (confirm("레이드 경과 시간을 초기화할까요?")) onRaid("stop"); }}
-                className="px-2.5 py-1 text-[11px] font-pixel border-2 border-edge text-dim hover:text-red-500 hover:border-red-400 transition-colors"
-              >
-                초기화
-              </button>
-            </>
-          ) : (
-            <button type="button" onClick={() => onRaid("start")} className="pixel-btn px-3 py-1.5 text-xs">
-              ▶ 입장 (경과 기록)
-            </button>
-          )}
-        </div>
-      </div>
-
-      {open && (
-        <div className="mt-3 pt-3 border-t border-edge/60">
-          <div className="flex flex-wrap items-center gap-2 mb-3">
-            <p className="text-[11px] text-dim flex-1 min-w-48">
-              파티별로 공대원을 등록하고 직업을 고르면 멤버마다 <b className="text-ink">사망</b>(복귀 {Math.round(DEATH_RETURN_SECONDS / 60)}분)과
-              직업 스킬 쿨(리저렉션 30분 · 인레이지 8분 · 타임리프 20분 · 연막탄 10분) 버튼이 생깁니다. 방 공유 중이면 전원에게 동기화됩니다.
-            </p>
-            <button
-              type="button"
-              onClick={onPreset}
-              className="pixel-btn px-3 py-1.5 text-xs shrink-0"
-              title="통상 구성(파티마다 닼나+비숍+격수 4인) 3파티를 한 번에 만듭니다 — 이름·직업은 만들고 나서 바꿔 쓰세요"
-            >
-              ⚡ 기본 3파티 편성
-            </button>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {exp.parties.map((party, pi) => (
-              <div key={party.id} className="pixel-card p-2.5">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="font-pixel text-xs text-ink">{pi + 1}파티 <span className="text-dim">{party.members.length}/{MAX_MEMBERS}</span></span>
-                  <button
-                    type="button"
-                    onClick={() => { if (party.members.length === 0 || confirm(`${pi + 1}파티를 삭제할까요?`)) onPartyRemove(party.id); }}
-                    className="text-dim hover:text-red-500 transition-colors"
-                    title="파티 삭제"
-                  >
-                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                  </button>
-                </div>
-                <div className="space-y-2">
-                  {party.members.map((member) => {
-                    const skill = EXP_JOB_SKILLS[member.job];
-                    return (
-                      <div key={member.id} className="border border-edge/70 p-1.5 space-y-1.5 bg-surface2/50">
-                        <div className="flex items-center gap-1.5">
-                          <select
-                            value={member.job}
-                            onChange={(e) => onMemberEdit(party.id, member.id, { job: e.target.value })}
-                            className="pixel-input px-1 py-1 text-[11px] w-[88px] shrink-0"
-                            title="직업"
-                          >
-                            {EXP_JOBS.map((j) => <option key={j} value={j}>{j}</option>)}
-                          </select>
-                          <MemberNameInput value={member.name} onCommit={(name) => onMemberEdit(party.id, member.id, { name })} />
-                          <button
-                            type="button"
-                            onClick={() => onMemberRemove(party.id, member.id)}
-                            className="text-dim hover:text-red-500 transition-colors shrink-0"
-                            title="파티원 제외"
-                          >
-                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                          </button>
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          <MemberTimerButton
-                            endAt={member.deathEndAt}
-                            now={now}
-                            idleLabel="🪦 사망"
-                            runningLabel="⚰️ 복귀"
-                            readyLabel="✅ 복귀 가능"
-                            muted={muted}
-                            sysNotify={sysNotify}
-                            notifyBody={`${member.name} 복귀 가능 (사망 ${Math.round(DEATH_RETURN_SECONDS / 60)}분 경과)`}
-                            keyBase={`${member.id}-death`}
-                            onStart={() => onMemberTimer(party.id, member.id, "death", "start", DEATH_RETURN_SECONDS)}
-                            onStop={() => onMemberTimer(party.id, member.id, "death", "stop", 0)}
-                          />
-                          {skill && (
-                            <MemberTimerButton
-                              endAt={member.skillEndAt}
-                              now={now}
-                              icon={skill.icon}
-                              idleLabel={skill.label}
-                              runningLabel={skill.label}
-                              readyLabel={`${skill.label} 준비됨`}
-                              muted={muted}
-                              sysNotify={sysNotify}
-                              notifyBody={`${member.name} ${skill.label} 쿨타임 완료`}
-                              keyBase={`${member.id}-skill`}
-                              onStart={() => onMemberTimer(party.id, member.id, "skill", "start", skill.duration)}
-                              onStop={() => onMemberTimer(party.id, member.id, "skill", "stop", 0)}
-                            />
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                  {party.members.length < MAX_MEMBERS && (
-                    <button
-                      type="button"
-                      onClick={() => onMemberAdd(party.id)}
-                      className="w-full py-1.5 border border-dashed border-edge text-[11px] text-dim hover:border-maple hover:text-maple transition-colors"
-                    >
-                      + 파티원
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))}
-            {exp.parties.length < MAX_PARTIES && (
-              <button
-                type="button"
-                onClick={onPartyAdd}
-                className="min-h-[88px] border-2 border-dashed border-edge text-sm text-dim hover:border-maple hover:text-maple transition-colors"
-              >
-                + 파티 추가
-              </button>
-            )}
-          </div>
-        </div>
-      )}
     </div>
   );
 }
