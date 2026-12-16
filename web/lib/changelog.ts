@@ -15,6 +15,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.34.2",
+    date: "2026-12-16",
+    type: "patch",
+    title: "크리스마스 이벤트 정리 — 주말 이벤트 요일·승패 보상",
+    pages: ["/events"],
+    features: [
+      { category: "이벤트", items: ["주말 21시 이벤트는 일요일이 눈덩이굴리기인 것을 확인했고, 토요일은 크리스마스 시즌으로 추정해 적었습니다.", "진 팀은 이벤트 트로피 1개만 받는다는 참여 글과 이긴 팀 보상 제보를 추가했습니다."] },
+    ],
+  },
+  {
     version: "4.34.1",
     date: "2026-12-16",
     type: "patch",
