@@ -109,7 +109,23 @@ def _load_room(conn, code: str):
 
 
 def _default_expedition() -> dict:
-    return {"startedAt": None, "parties": []}
+    # order = 입장 순서(유혹 순번) — 파티원 id 목록, 앞이 1번
+    return {"startedAt": None, "parties": [], "order": []}
+
+
+def _member_ids(exp: dict) -> list[str]:
+    return [m.get("id") for p in exp.get("parties", []) for m in p.get("members", [])]
+
+
+def _clean_order(exp: dict) -> None:
+    """입장 순서에서 없어진 파티원·중복을 걷어낸다 (구 방에는 order 키가 없다)."""
+    raw = exp.get("order")
+    ids = set(_member_ids(exp))
+    seen: list[str] = []
+    for mid in raw if isinstance(raw, list) else []:
+        if mid in ids and mid not in seen:
+            seen.append(mid)
+    exp["order"] = seen
 
 
 def _normalize_expedition(raw: Any) -> dict:
@@ -135,6 +151,8 @@ def _normalize_expedition(raw: Any) -> dict:
                 "skillEndAt": None,
             })
         exp["parties"].append({"id": str(party.get("id") or f"p{secrets.token_hex(3)}"), "members": members})
+    exp["order"] = raw.get("order")
+    _clean_order(exp)
     return exp
 
 
@@ -164,7 +182,8 @@ class ActionPayload(BaseModel):
     member_id: Optional[str] = None
     job: Optional[str] = None
     kind: Optional[str] = None  # death | skill
-    op: Optional[str] = None  # start | stop
+    op: Optional[str] = None  # start | stop · exp_order: add | remove | move | fill | clear | reenter
+    index: Optional[int] = None  # exp_order move 목적지 (0부터)
     # set_boss 액션용 — 새 보스 프리셋 섹션 (원정대 편성은 유지)
     state: Any = None
     boss_name: Optional[str] = None
@@ -378,6 +397,7 @@ def _apply_expedition_action(expedition: Any, payload: ActionPayload, nick: str)
     exp = expedition if isinstance(expedition, dict) else _default_expedition()
     exp.setdefault("startedAt", None)
     parties = exp.setdefault("parties", [])
+    _clean_order(exp)
 
     def find_party():
         party = next((p for p in parties if p.get("id") == payload.party_id), None)
@@ -405,18 +425,75 @@ def _apply_expedition_action(expedition: Any, payload: ActionPayload, nick: str)
                 "id": f"p{secrets.token_hex(3)}",
                 "members": (
                     [
-                        {"id": f"m{secrets.token_hex(3)}", "name": "닼나", "job": "다크나이트", "deathEndAt": None, "skillEndAt": None},
-                        {"id": f"m{secrets.token_hex(3)}", "name": "비숍", "job": "비숍", "deathEndAt": None, "skillEndAt": None},
+                        {"id": f"m{secrets.token_hex(3)}", "name": f"닼나 {p}", "job": "다크나이트", "deathEndAt": None, "skillEndAt": None},
+                        {"id": f"m{secrets.token_hex(3)}", "name": f"비숍 {p}", "job": "비숍", "deathEndAt": None, "skillEndAt": None},
                     ]
                     + [
-                        {"id": f"m{secrets.token_hex(3)}", "name": f"격수 {n}", "job": "기타", "deathEndAt": None, "skillEndAt": None}
+                        {"id": f"m{secrets.token_hex(3)}", "name": f"격수 {p}-{n}", "job": "기타", "deathEndAt": None, "skillEndAt": None}
                         for n in range(1, 5)
                     ]
                 ),
             }
-            for _ in range(3)
+            for p in range(1, 4)
         ]
+        exp["order"] = []
         return exp, f"{nick}: 기본 3파티 편성 생성"
+
+    if payload.type == "exp_roster":
+        # 명단 일괄 등록 — state: {"parties": [...], "order": [...]} 로 편성 전체를 교체 (레이드 경과는 유지)
+        roster = _normalize_expedition(payload.state)
+        count = len(_member_ids(roster))
+        if count == 0:
+            raise HTTPException(status_code=400, detail="명단이 비어 있습니다")
+        if len(set(_member_ids(roster))) != count:
+            raise HTTPException(status_code=400, detail="명단이 올바르지 않습니다")
+        exp["parties"] = roster["parties"]
+        exp["order"] = roster["order"]
+        return exp, f"{nick}: 명단 일괄 등록 ({count}명)"
+
+    if payload.type == "exp_order":
+        order = exp["order"]
+        if payload.op == "clear":
+            exp["order"] = []
+            return exp, f"{nick}: 입장 순서 초기화"
+        if payload.op == "fill":
+            exp["order"] = order + [mid for mid in _member_ids(exp) if mid not in order]
+            return exp, f"{nick}: 입장 순서를 파티 순서대로 채움"
+        member = next((m for p in parties for m in p.get("members", []) if m.get("id") == payload.member_id), None)
+        if member is None:
+            raise HTTPException(status_code=400, detail="알 수 없는 파티원")
+        mid, name = member["id"], member.get("name", "파티원")
+        rest = [x for x in order if x != mid]
+        if payload.op == "add":
+            if mid not in order:
+                order.append(mid)
+            return exp, f"{nick}: {name} 입장 {order.index(mid) + 1}번"
+        if payload.op == "remove":
+            exp["order"] = rest
+            return exp, f"{nick}: {name} 입장 순서에서 제외"
+        if payload.op == "move":
+            to = max(0, min(len(rest), int(payload.index or 0)))
+            exp["order"] = rest[:to] + [mid] + rest[to:]
+            return exp, f"{nick}: {name} 입장 {to + 1}번으로 이동"
+        if payload.op == "reenter":
+            # 사망 후 재입장 — 순번이 맨 뒤로 밀리고 사망 타이머를 끈다
+            exp["order"] = rest + [mid]
+            member["deathEndAt"] = None
+            return exp, f"{nick}: {name} 재입장 (입장 {len(rest) + 1}번)"
+        raise HTTPException(status_code=400, detail="알 수 없는 동작")
+
+    if payload.type == "exp_member_move":
+        target = find_party()
+        source = next((p for p in parties if any(m.get("id") == payload.member_id for m in p.get("members", []))), None)
+        if source is None:
+            raise HTTPException(status_code=400, detail="알 수 없는 파티원")
+        member = next(m for m in source["members"] if m.get("id") == payload.member_id)
+        if source is not target:
+            if len(target.setdefault("members", [])) >= EXP_MAX_MEMBERS:
+                raise HTTPException(status_code=400, detail=f"파티원은 최대 {EXP_MAX_MEMBERS}명입니다")
+            source["members"] = [m for m in source["members"] if m.get("id") != payload.member_id]
+            target["members"].append(member)
+        return exp, f"{nick}: {member.get('name', '파티원')} → {parties.index(target) + 1}파티"
 
     if payload.type == "exp_party_add":
         if len(parties) >= EXP_MAX_PARTIES:
@@ -429,6 +506,7 @@ def _apply_expedition_action(expedition: Any, payload: ActionPayload, nick: str)
         exp["parties"] = [p for p in parties if p.get("id") != payload.party_id]
         if len(exp["parties"]) == before:
             raise HTTPException(status_code=400, detail="알 수 없는 파티")
+        _clean_order(exp)
         return exp, f"{nick}: 파티 삭제"
 
     if payload.type == "exp_member_add":
@@ -459,6 +537,7 @@ def _apply_expedition_action(expedition: Any, payload: ActionPayload, nick: str)
         party = find_party()
         member = find_member(party)
         party["members"] = [m for m in party.get("members", []) if m.get("id") != payload.member_id]
+        _clean_order(exp)
         return exp, f"{nick}: {member.get('name', '파티원')} 제외"
 
     if payload.type == "exp_member_timer":
