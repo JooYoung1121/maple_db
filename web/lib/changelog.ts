@@ -15,6 +15,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.34.4",
+    date: "2026-12-17",
+    type: "patch",
+    title: "크리스마스 이벤트 정리 — 아쿠아 스노우보드 제보 정정",
+    pages: ["/events"],
+    features: [
+      { category: "이벤트", items: ["아쿠아 스노우보드 드롭처 제보에 아시가루(Lv.30)를 추가했습니다. 원문의 '이시가루'를 오타로 보고 고친 것이며, 게임 화면으로 확인한 값은 아닙니다."] },
+    ],
+  },
+  {
     version: "4.34.3",
     date: "2026-12-16",
     type: "patch",
