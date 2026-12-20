@@ -71,6 +71,10 @@ class PostBody(BaseModel):
     body: str
 
 
+class LayoutBody(BaseModel):
+    layout: dict[str, Any]
+
+
 class SettingsBody(BaseModel):
     settings: dict[str, Any]
 
@@ -146,6 +150,16 @@ def add_post(body: PostBody, request: Request):
 def delete_post(post_id: int, request: Request):
     _run(tc.delete_post, current_user_id(request), post_id)
     return {"ok": True}
+
+
+@router.get("/tree-contest/layout")
+def get_layout(request: Request):
+    return _run(tc.get_layout, current_user_id(request))
+
+
+@router.put("/tree-contest/layout")
+def save_layout(body: LayoutBody, request: Request):
+    return _run(tc.save_layout, current_user_id(request), body.layout)
 
 
 # ── 관리자 ──────────────────────────────────────────────

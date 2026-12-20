@@ -15,6 +15,21 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.36.0",
+    date: "2026-12-21",
+    type: "minor",
+    title: "트리 콘테스트 참가 방법 안내 · 트리 배치 미리보기",
+    pages: ["/guild/tree-contest/guide", "/guild/tree-contest/preview"],
+    features: [
+      { category: "길드", items: [
+        "트리 콘테스트 참가 방법 페이지를 열었습니다. 실제 화면 캡처로 디스코드 로그인부터 팀 만들기 · 초대 코드 · 이미지 제출 · 투표까지 어디를 누르면 되는지 보여 주고, 디스코드 · 카톡에 보낼 안내 글을 복사할 수 있습니다.",
+        "트리 배치 미리보기를 열었습니다. 아이템을 검색해 트리 위에 놓고 끌어서 자리를 잡아 볼 수 있고, PNG로 저장하거나 팀원끼리 배치를 저장 · 불러오기 할 수 있습니다(다른 팀은 볼 수 없음).",
+        "투표 화면의 출품작 이미지가 잘리지 않고 전체가 보이도록 바꿨습니다.",
+        "팀장의 이미지 고르기를 '트리 스크린샷 고르기' 버튼으로 바꿨습니다.",
+      ] },
+    ],
+  },
+  {
     version: "4.35.0",
     date: "2026-12-21",
     type: "minor",

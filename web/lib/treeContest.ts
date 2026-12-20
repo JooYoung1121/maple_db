@@ -104,6 +104,26 @@ export interface AdminView {
   results: ContestResult[] | null;
 }
 
+export interface LayoutItem {
+  id: number;      // 아이템 ID (아이콘: /api/icon/item/{id})
+  name: string;
+  x: number;       // 무대 너비 기준 % (아이콘 중심)
+  y: number;       // 무대 높이 기준 %
+  s: number;       // 크기 배율 0.5~4 (1 = 무대 너비의 8%)
+}
+
+export interface TreeLayout {
+  bg: "tree" | "plain";
+  items: LayoutItem[];
+}
+
+export interface TeamLayout {
+  team: string;
+  layout: TreeLayout | null;
+  updated_at: string | null;
+  updated_by: string | null;
+}
+
 export class ContestApiError extends Error {
   status: number;
   constructor(status: number, message: string) {
@@ -142,6 +162,13 @@ export const contestApi = {
   deletePost: (id: number) => call<{ ok: boolean }>(`/posts/${id}`, { method: "DELETE" }),
   uploadImage: (blob: Blob) =>
     call<ContestMe>("/teams/image", { method: "POST", headers: { "Content-Type": blob.type || "image/jpeg" }, body: blob }),
+  layout: () => call<TeamLayout>("/layout"),
+  saveLayout: (layout: TreeLayout) =>
+    call<TeamLayout>("/layout", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ layout }),
+    }),
   imageUrl: (teamId: number, stamp?: string | null) =>
     `${API_BASE}/api/tree-contest/teams/${teamId}/image${stamp ? `?v=${encodeURIComponent(stamp)}` : ""}`,
   admin: {
@@ -195,3 +222,5 @@ export async function shrinkImage(file: File, maxSide = 1920, quality = 0.9): Pr
     URL.revokeObjectURL(url);
   }
 }
+
+export const itemIconUrl = (id: number) => `${API_BASE}/api/icon/item/${id}`;

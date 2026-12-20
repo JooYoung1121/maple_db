@@ -83,6 +83,11 @@ def ensure_tables(conn: sqlite3.Connection) -> None:
             created_at TEXT DEFAULT (datetime('now')),
             PRIMARY KEY (contest, voter_user_id)
         );
+        CREATE TABLE IF NOT EXISTS tree_contest_layouts (
+            contest TEXT NOT NULL, team_id INTEGER NOT NULL, layout TEXT NOT NULL,
+            updated_by INTEGER, updated_at TEXT,
+            PRIMARY KEY (contest, team_id)
+        );
         CREATE TABLE IF NOT EXISTS tree_contest_posts (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             contest TEXT NOT NULL, user_id INTEGER NOT NULL, body TEXT NOT NULL,
@@ -422,6 +427,7 @@ def _remove_member(conn, team, user_id: int) -> None:
     rest = _members(conn, team["id"])
     if not rest:
         conn.execute("DELETE FROM tree_contest_teams WHERE id=?", (team["id"],))
+        conn.execute("DELETE FROM tree_contest_layouts WHERE contest=? AND team_id=?", (CONTEST, team["id"]))
     elif team["leader_user_id"] == user_id:
         conn.execute("UPDATE tree_contest_teams SET leader_user_id=? WHERE id=?", (rest[0]["user_id"], team["id"]))
 
@@ -555,6 +561,75 @@ def delete_post(conn, uid: Optional[int], post_id: int) -> None:
     conn.commit()
 
 
+# ── 트리 배치 미리보기(팀 공유) ─────────────────────────────
+LAYOUT_MAX_ITEMS = 80
+LAYOUT_BACKGROUNDS = {"tree", "plain"}
+
+
+def _clean_layout(layout) -> dict:
+    """{"bg": "tree", "items": [{"id": 아이템ID, "name": 이름, "x": 0~100, "y": 0~100, "s": 0.5~4}]}만 받는다."""
+    if not isinstance(layout, dict) or not isinstance(layout.get("items"), list):
+        raise ContestError(400, "배치 형식이 잘못됐습니다.")
+    items = layout["items"]
+    if len(items) > LAYOUT_MAX_ITEMS:
+        raise ContestError(400, f"장식은 {LAYOUT_MAX_ITEMS}개까지 놓을 수 있습니다.")
+    out = []
+    for it in items:
+        try:
+            iid = int(it["id"])
+            x, y, s = float(it["x"]), float(it["y"]), float(it.get("s", 1))
+        except (KeyError, TypeError, ValueError):
+            raise ContestError(400, "배치 형식이 잘못됐습니다.")
+        if not (0 < iid < 100_000_000) or any(v != v for v in (x, y, s)):
+            raise ContestError(400, "배치 형식이 잘못됐습니다.")
+        out.append({
+            "id": iid,
+            "name": str(it.get("name") or "")[:30],
+            "x": round(min(100.0, max(0.0, x)), 2),
+            "y": round(min(100.0, max(0.0, y)), 2),
+            "s": round(min(4.0, max(0.5, s)), 2),
+        })
+    bg = layout.get("bg") if layout.get("bg") in LAYOUT_BACKGROUNDS else "tree"
+    return {"bg": bg, "items": out}
+
+
+def _require_team(conn, uid: Optional[int]):
+    require_guild_member(conn, uid)
+    team = _team_of(conn, uid)
+    if not team:
+        raise ContestError(403, "참가 팀에 속한 길드원만 팀 배치를 쓸 수 있습니다.")
+    return team
+
+
+def get_layout(conn, uid: Optional[int]) -> dict:
+    """우리 팀이 저장한 배치. 팀원만 본다(다른 팀 배치는 볼 수 없음)."""
+    team = _require_team(conn, uid)
+    row = conn.execute(
+        """SELECT l.layout, l.updated_at, COALESCE(p.nickname, '?') AS nickname
+           FROM tree_contest_layouts l
+           LEFT JOIN tree_contest_people p ON p.contest = l.contest AND p.user_id = l.updated_by
+           WHERE l.contest=? AND l.team_id=?""",
+        (CONTEST, team["id"]),
+    ).fetchone()
+    if not row:
+        return {"team": team["name"], "layout": None, "updated_at": None, "updated_by": None}
+    return {"team": team["name"], "layout": json.loads(row["layout"]),
+            "updated_at": row["updated_at"], "updated_by": row["nickname"]}
+
+
+def save_layout(conn, uid: Optional[int], layout) -> dict:
+    team = _require_team(conn, uid)
+    clean = _clean_layout(layout)
+    conn.execute(
+        "INSERT INTO tree_contest_layouts (contest, team_id, layout, updated_by, updated_at) VALUES (?, ?, ?, ?, ?) "
+        "ON CONFLICT(contest, team_id) DO UPDATE SET layout=excluded.layout, "
+        "updated_by=excluded.updated_by, updated_at=excluded.updated_at",
+        (CONTEST, team["id"], json.dumps(clean, ensure_ascii=False), uid, now_kst().strftime("%Y-%m-%d %H:%M:%S")),
+    )
+    conn.commit()
+    return get_layout(conn, uid)
+
+
 # ── 관리자 ──────────────────────────────────────────────
 def admin_view(conn, now: Optional[datetime] = None) -> dict:
     """관리 화면 — 득표수는 마감 뒤에만(운영진에게도 비공개 원칙)."""
@@ -596,6 +671,7 @@ def admin_team_action(conn, team_id: int, action: str, value=None) -> None:
         conn.execute("DELETE FROM tree_contest_votes WHERE contest=? AND team_id=?", (CONTEST, team_id))
     elif action == "delete":
         conn.execute("DELETE FROM tree_contest_votes WHERE contest=? AND team_id=?", (CONTEST, team_id))
+        conn.execute("DELETE FROM tree_contest_layouts WHERE contest=? AND team_id=?", (CONTEST, team_id))
         conn.execute("DELETE FROM tree_contest_members WHERE contest=? AND team_id=?", (CONTEST, team_id))
         conn.execute("DELETE FROM tree_contest_teams WHERE id=?", (team_id,))
     else:
