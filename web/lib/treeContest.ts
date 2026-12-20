@@ -1,0 +1,197 @@
+// 추억길드 크리스마스 트리 꾸미기 콘테스트 — API 타입·호출 (백엔드: api/routes/tree_contest.py)
+
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "";
+
+export interface ContestPhase {
+  submit_open: boolean;
+  vote_open: boolean;
+  vote_ended: boolean;
+  now: string;
+}
+
+export interface ContestSettings {
+  submit_deadline: string;
+  vote_open: string;
+  vote_close: string;
+  team_min: number;
+  first_prize: string;
+  entry_fee?: number;
+  organizers?: string[];
+}
+
+export interface ContestTeam {
+  id: number;
+  name: string;
+  members: string[];
+  leader: string | null;
+  size: number;
+  enough_members: boolean;
+  has_image: boolean;
+  image_at: string | null;
+  fee_paid?: boolean;
+  invite_code?: string;
+}
+
+export interface MyTeam extends ContestTeam {
+  invite_code: string;
+  is_leader: boolean;
+  locked: boolean;
+}
+
+export interface ContestMe {
+  logged_in: boolean;
+  guild_member?: boolean;
+  suggested_nickname?: string | null;
+  nickname?: string | null;
+  organizer?: boolean;
+  team?: MyTeam | null;
+  voted_team_id?: number | null;
+}
+
+export interface ContestResult {
+  rank: number;
+  team_id: number;
+  name: string;
+  votes: number;
+  members: string[];
+}
+
+export interface PrizeSummary {
+  first_prize: string;
+  entry_fee: number;
+  teams_registered: number;
+  teams_paid: number;
+  pool: number;
+  second_exact: number;
+  third_exact: number;
+  second: number;
+  third: number;
+}
+
+export interface ContestOverview {
+  settings: ContestSettings;
+  phase: ContestPhase;
+  teams: ContestTeam[];
+  total_votes: number;
+  results: ContestResult[] | null;
+  me: ContestMe;
+}
+
+export interface ContestPost {
+  id: number;
+  body: string;
+  created_at: string;
+  nickname: string;
+  mine: boolean;
+}
+
+export interface ParticipantSpace {
+  settings: ContestSettings;
+  phase: ContestPhase;
+  prize: PrizeSummary;
+  teams: ContestTeam[];
+  posts: ContestPost[];
+  me: ContestMe;
+}
+
+export interface AdminView {
+  settings: ContestSettings & { entry_fee: number; organizers: string[] };
+  phase: ContestPhase;
+  prize: PrizeSummary;
+  teams: ContestTeam[];
+  people: { nickname: string; user_id: number; username: string | null; global_name: string | null; team_id: number | null }[];
+  total_votes: number;
+  results: ContestResult[] | null;
+}
+
+export class ContestApiError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function call<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${API_BASE}/api/tree-contest${path}`, { credentials: "same-origin", ...init });
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    throw new ContestApiError(res.status, (body && body.detail) || `요청 실패 (${res.status})`);
+  }
+  return res.json() as Promise<T>;
+}
+
+function post<T>(path: string, body?: unknown, headers?: Record<string, string>): Promise<T> {
+  return call<T>(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...headers },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+}
+
+export const contestApi = {
+  overview: () => call<ContestOverview>(""),
+  space: () => call<ParticipantSpace>("/space"),
+  registerNickname: (nickname: string) => post<ContestMe>("/nickname", { nickname }),
+  createTeam: (name: string) => post<ContestMe>("/teams", { name }),
+  joinTeam: (code: string) => post<ContestMe>("/teams/join", { code }),
+  leaveTeam: () => post<ContestMe>("/teams/leave"),
+  kick: (nickname: string) => post<ContestMe>("/teams/kick", { nickname }),
+  vote: (teamId: number) => post<ContestMe>("/vote", { team_id: teamId }),
+  addPost: (body: string) => post<{ ok: boolean }>("/posts", { body }),
+  deletePost: (id: number) => call<{ ok: boolean }>(`/posts/${id}`, { method: "DELETE" }),
+  uploadImage: (blob: Blob) =>
+    call<ContestMe>("/teams/image", { method: "POST", headers: { "Content-Type": blob.type || "image/jpeg" }, body: blob }),
+  imageUrl: (teamId: number, stamp?: string | null) =>
+    `${API_BASE}/api/tree-contest/teams/${teamId}/image${stamp ? `?v=${encodeURIComponent(stamp)}` : ""}`,
+  admin: {
+    view: (pw: string) => call<AdminView>("/admin", { headers: { "X-Admin-Password": pw } }),
+    settings: (pw: string, settings: Partial<AdminView["settings"]>) =>
+      call<{ settings: AdminView["settings"] }>("/admin/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", "X-Admin-Password": pw },
+        body: JSON.stringify({ settings }),
+      }),
+    team: (pw: string, teamId: number, action: "fee_paid" | "reset_image" | "delete", value?: boolean) =>
+      post<{ ok: boolean }>(`/admin/teams/${teamId}`, { action, value }, { "X-Admin-Password": pw }),
+    removePerson: (pw: string, userId: number) =>
+      call<{ ok: boolean }>(`/admin/people/${userId}`, { method: "DELETE", headers: { "X-Admin-Password": pw } }),
+  },
+};
+
+export const LOGIN_URL = (next: string) => `/api/auth/discord/login?next=${encodeURIComponent(next)}`;
+
+/** "2026-12-24T23:00:00" → "12/24(목) 23:00" */
+export function fmtKst(iso: string): string {
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?/);
+  if (!m) return iso;
+  const [, y, mo, d, h, mi, s] = m;
+  const dow = "일월화수목금토"[new Date(Number(y), Number(mo) - 1, Number(d)).getDay()];
+  const time = s && s !== "00" ? `${h}:${mi}:${s}` : `${h}:${mi}`;
+  return `${Number(mo)}/${Number(d)}(${dow}) ${time}`;
+}
+
+/** 큰 스크린샷을 긴 변 1920px JPEG로 줄인다(업로드 4MB 제한 · 저장 공간 절약). */
+export async function shrinkImage(file: File, maxSide = 1920, quality = 0.9): Promise<Blob> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("이미지를 읽지 못했습니다."));
+      el.src = url;
+    });
+    const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(img.naturalWidth * scale);
+    canvas.height = Math.round(img.naturalHeight * scale);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("이미지를 처리하지 못했습니다.");
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
+    if (!blob) throw new Error("이미지를 변환하지 못했습니다.");
+    return blob;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}

@@ -1,6 +1,7 @@
 // 새 기능 NEW 배지 — 기능 출시일 기준 14일간 네비/홈에 표시.
 // 새 페이지를 출시하면 여기에 한 줄 추가하면 된다 (릴리즈 절차: version.ts + changelog.ts + 필요시 이 파일).
 export const NEW_FEATURES: Record<string, string> = {
+  "/guild/tree-contest": "2026-12-21",
   "/route": "2026-12-04",
   "/route-quiz": "2026-12-04",
   "/mob-cards": "2026-12-04",

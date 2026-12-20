@@ -1,0 +1,169 @@
+"""크리스마스 트리 콘테스트 규칙 테스트 — FastAPI 없이 api.tree_contest 로직만 검증."""
+import sqlite3
+from datetime import datetime
+
+import pytest
+
+from api import tree_contest as tc
+
+KST = tc.KST
+DURING = datetime(2026, 12, 22, 12, 0, tzinfo=KST)
+AFTER_SUBMIT = datetime(2026, 12, 24, 23, 30, tzinfo=KST)
+LAST_SECOND = datetime(2026, 12, 24, 23, 59, 59, tzinfo=KST)
+AFTER_VOTE = datetime(2026, 12, 25, 0, 0, tzinfo=KST)
+JPEG = b"\xff\xd8\xff\xe0" + b"0" * 100
+
+
+@pytest.fixture
+def conn():
+    c = sqlite3.connect(":memory:")
+    c.row_factory = sqlite3.Row
+    c.execute("CREATE TABLE users (id INTEGER PRIMARY KEY, discord_id TEXT, username TEXT, global_name TEXT, guild_member INTEGER, guild_nick TEXT)")
+    for i in range(1, 11):
+        c.execute("INSERT INTO users VALUES (?, ?, ?, NULL, 1, ?)", (i, str(i), f"u{i}", f"길드{i}"))
+    c.execute("INSERT INTO users VALUES (99, '99', 'outsider', NULL, 0, NULL)")
+    tc.ensure_tables(c)
+    yield c
+    c.close()
+
+
+def team_with(conn, leader, others, name="루돌프"):
+    tc.register_nickname(conn, leader, f"닉{leader}")
+    code = tc.create_team(conn, leader, name, DURING)["team"]["invite_code"]
+    for o in others:
+        tc.register_nickname(conn, o, f"닉{o}")
+        tc.join_team(conn, o, code, DURING)
+    return code
+
+
+def err(fn, *a, **k):
+    with pytest.raises(tc.ContestError) as e:
+        fn(*a, **k)
+    return e.value.status
+
+
+def test_only_logged_in_guild_members(conn):
+    assert err(tc.register_nickname, conn, None, "아무개") == 401
+    assert err(tc.register_nickname, conn, 99, "외부인") == 403
+    assert tc.overview(conn, None, DURING)["me"] == {"logged_in": False}
+    assert err(tc.team_image, conn, 99, 1) == 403
+
+
+def test_nickname_bound_one_to_one(conn):
+    tc.register_nickname(conn, 1, "눈사람")
+    assert err(tc.register_nickname, conn, 2, "눈사람") == 409
+    assert err(tc.register_nickname, conn, 2, "눈사람".upper()) == 409
+    tc.register_nickname(conn, 1, "눈사람2")  # 팀 전에는 변경 가능
+    team_with(conn, 3, [], "팀A")
+    assert err(tc.register_nickname, conn, 3, "바꿀래") == 409  # 팀 후 잠금
+
+
+def test_organizers_cannot_participate(conn):
+    tc.set_settings(conn, {"organizers": ["안산1"]})
+    assert err(tc.register_nickname, conn, 1, "안산1") == 403
+
+
+def test_team_rules_and_image_lock(conn):
+    code = team_with(conn, 1, [2])
+    assert err(tc.submit_image, conn, 1, JPEG, DURING) == 409  # 3명 미만
+    tc.register_nickname(conn, 3, "닉3")
+    tc.join_team(conn, 3, code, DURING)
+    assert err(tc.submit_image, conn, 2, JPEG, DURING) == 403  # 팀장만
+    assert err(tc.submit_image, conn, 1, b"not image", DURING) == 400
+    tc.submit_image(conn, 1, JPEG, DURING)
+    assert err(tc.submit_image, conn, 1, JPEG, DURING) == 409  # 1장만
+    tc.register_nickname(conn, 4, "닉4")
+    assert err(tc.join_team, conn, 4, code, DURING) == 409  # 제출 후 구성 잠금
+    assert err(tc.leave_team, conn, 2, DURING) == 409
+    assert tc.team_image(conn, 5, 1) == (JPEG, "image/jpeg")
+
+
+def test_submit_deadline(conn):
+    tc.register_nickname(conn, 1, "닉1")
+    assert err(tc.create_team, conn, 1, "늦은팀", AFTER_SUBMIT) == 409
+
+
+def test_leader_leaving_transfers_or_deletes(conn):
+    team_with(conn, 1, [2])
+    st = tc.leave_team(conn, 1, DURING)
+    assert st["team"] is None
+    assert tc.my_status(conn, 2)["team"]["is_leader"] is True
+    tc.leave_team(conn, 2, DURING)
+    assert tc.admin_view(conn, DURING)["teams"] == []
+
+
+def test_vote_rules_and_secrecy(conn):
+    team_with(conn, 1, [2, 3], "A")
+    tc.submit_image(conn, 1, JPEG, DURING)
+    team_with(conn, 4, [5, 6], "B")
+    tc.submit_image(conn, 4, JPEG, DURING)
+    team_with(conn, 7, [8], "C")  # 이미지 없음 → 투표 대상 아님
+    assert [t["name"] for t in tc.overview(conn, 9, DURING)["teams"]] == ["A", "B"]
+    assert err(tc.cast_vote, conn, 2, 1, DURING) == 403  # 자기 팀
+    assert err(tc.cast_vote, conn, 9, 3, DURING) == 404
+    assert err(tc.cast_vote, conn, 99, 1, DURING) == 403
+    tc.cast_vote(conn, 2, 2, DURING)
+    tc.cast_vote(conn, 9, 2, DURING)
+    tc.cast_vote(conn, 10, 1, LAST_SECOND)  # 23:59:59까지 허용
+    assert err(tc.cast_vote, conn, 9, 1, DURING) == 409  # 1인 1회
+    assert err(tc.cast_vote, conn, 5, 1, AFTER_VOTE) == 409
+    ov = tc.overview(conn, 9, DURING)
+    assert ov["results"] is None and ov["total_votes"] == 3
+    assert ov["me"]["voted_team_id"] == 2
+    assert tc.admin_view(conn, DURING)["results"] is None  # 운영진에게도 마감 전 비공개
+    text = repr(tc.overview(conn, 9, AFTER_VOTE)) + repr(tc.admin_view(conn, AFTER_VOTE))
+    assert "voter" not in text
+    res = tc.overview(conn, 9, AFTER_VOTE)["results"]
+    assert [(r["rank"], r["name"], r["votes"]) for r in res] == [(1, "B", 2), (2, "A", 1)]
+
+
+def test_vote_window_not_open_yet(conn):
+    team_with(conn, 1, [2, 3])
+    tc.submit_image(conn, 1, JPEG, DURING)
+    assert err(tc.cast_vote, conn, 9, 1, datetime(2026, 12, 20, 23, 0, tzinfo=KST)) == 409
+
+
+def test_ties_share_rank(conn):
+    team_with(conn, 1, [2, 3], "A"); tc.submit_image(conn, 1, JPEG, DURING)
+    team_with(conn, 4, [5, 6], "B"); tc.submit_image(conn, 4, JPEG, DURING)
+    tc.cast_vote(conn, 9, 1, DURING); tc.cast_vote(conn, 10, 2, DURING)
+    assert [r["rank"] for r in tc.results(conn)] == [1, 1]
+
+
+def test_participant_space_gate_and_prize(conn):
+    team_with(conn, 1, [2, 3], "A")
+    team_with(conn, 4, [5, 6], "B")
+    team_with(conn, 7, [8, 9], "C")
+    assert err(tc.participant_space, conn, 10, DURING) == 403  # 팀 없는 길드원
+    assert err(tc.participant_space, conn, None, DURING) == 401
+    for tid in (1, 2, 3):
+        tc.admin_team_action(conn, tid, "fee_paid", True)
+    prize = tc.participant_space(conn, 1, DURING)["prize"]
+    assert (prize["pool"], prize["second"], prize["third"]) == (3, 2, 1)
+    assert prize["second_exact"] == 1.8 and prize["third_exact"] == 1.2
+    assert prize["first_prize"] == "시조 20개"
+
+
+def test_posts_only_participants(conn):
+    team_with(conn, 1, [2, 3])
+    assert err(tc.add_post, conn, 10, "안녕") == 403
+    tc.add_post(conn, 1, "트리 다 꾸몄어요")
+    posts = tc.participant_space(conn, 2, DURING)["posts"]
+    assert posts[0]["nickname"] == "닉1" and posts[0]["mine"] is False
+    assert err(tc.delete_post, conn, 2, posts[0]["id"]) == 404
+    tc.delete_post(conn, 1, posts[0]["id"])
+
+
+def test_admin_reset_image_clears_votes(conn):
+    team_with(conn, 1, [2, 3]); tc.submit_image(conn, 1, JPEG, DURING)
+    tc.cast_vote(conn, 9, 1, DURING)
+    tc.admin_team_action(conn, 1, "reset_image")
+    assert tc.my_status(conn, 9)["voted_team_id"] is None
+    tc.submit_image(conn, 1, JPEG, DURING)
+
+
+def test_settings_validation(conn):
+    assert err(tc.set_settings, conn, {"vote_close": "내일"}) == 400
+    assert err(tc.set_settings, conn, {"unknown": 1}) == 400
+    s = tc.set_settings(conn, {"team_min": "4", "organizers": [" 안산1 ", ""]})
+    assert s["team_min"] == 4 and s["organizers"] == ["안산1"]
