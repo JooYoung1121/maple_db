@@ -1,0 +1,444 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { getItems } from "@/lib/api";
+import type { Item } from "@/lib/types";
+import {
+  contestApi,
+  itemIconUrl,
+  type ContestMe,
+  type LayoutItem,
+  type TeamLayout,
+  type TreeLayout,
+} from "@/lib/treeContest";
+import { ContestHeader, ErrorText, GuideHint } from "../Shared";
+
+// 트리 배치 미리보기 — 게임에서 아이템을 드롭해 꾸미기 전에 위치를 맞춰 보는 도구.
+// 배치는 이 기기(localStorage)에 자동 저장되고, 팀원이면 팀 공유 배치로 저장·불러오기를 할 수 있다.
+
+const STORAGE_KEY = "tree-contest-preview-v1";
+const ICON_PCT = 8; // 크기 1 = 무대 너비의 8% (400px 무대에서 원래 아이콘 크기 32px)
+const EXPORT_W = 900;
+const EXPORT_H = 1200;
+const SUGGEST = ["트리", "선물", "루돌프", "눈사람", "눈송이", "사탕", "케이크", "하트", "별", "방울", "전구"];
+
+const TREE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" shape-rendering="crispEdges">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a33"/><stop offset="1" stop-color="#26406b"/></linearGradient></defs>
+<rect width="300" height="400" fill="url(#sky)"/>
+<g fill="#ffffff" opacity="0.8"><rect x="22" y="30" width="2" height="2"/><rect x="70" y="18" width="2" height="2"/><rect x="250" y="40" width="2" height="2"/><rect x="275" y="95" width="2" height="2"/><rect x="35" y="120" width="2" height="2"/><rect x="210" y="14" width="2" height="2"/><rect x="110" y="60" width="2" height="2"/><rect x="262" y="180" width="2" height="2"/><rect x="14" y="210" width="2" height="2"/></g>
+<rect x="0" y="335" width="300" height="65" fill="#dfeaf5"/>
+<rect x="0" y="335" width="300" height="5" fill="#ffffff"/>
+<rect x="136" y="305" width="28" height="40" fill="#6b4226"/>
+<polygon points="150,182 28,318 272,318" fill="#17602d"/><polygon points="150,190 40,312 260,312" fill="#1f7a3a"/>
+<polygon points="150,112 44,244 256,244" fill="#17602d"/><polygon points="150,120 56,238 244,238" fill="#1f7a3a"/>
+<polygon points="150,52 62,172 238,172" fill="#17602d"/><polygon points="150,60 74,166 226,166" fill="#1f7a3a"/>
+<polygon points="150,22 157,40 176,40 161,51 167,70 150,59 133,70 139,51 124,40 143,40" fill="#ffd23f"/>
+</svg>`;
+const TREE_URL = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(TREE_SVG)}`;
+
+const EMPTY: TreeLayout = { bg: "tree", items: [] };
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error(src));
+    img.src = src;
+  });
+}
+
+export default function TreePreviewPage() {
+  const [layout, setLayout] = useState<TreeLayout>(EMPTY);
+  const [loaded, setLoaded] = useState(false);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [customBg, setCustomBg] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<Item[] | null>(null);
+  const [searching, setSearching] = useState(false);
+  const [me, setMe] = useState<ContestMe | null>(null);
+  const [team, setTeam] = useState<TeamLayout | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ idx: number; dx: number; dy: number } | null>(null);
+
+  // 이 기기에 저장된 배치 불러오기
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as TreeLayout;
+        if (parsed && Array.isArray(parsed.items)) setLayout({ bg: parsed.bg === "plain" ? "plain" : "tree", items: parsed.items });
+      }
+    } catch { /* 저장 불가 환경 */ }
+    setLoaded(true);
+  }, []);
+  useEffect(() => {
+    if (!loaded) return;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(layout)); } catch { /* 저장 불가 환경 */ }
+  }, [layout, loaded]);
+
+  // 팀원이면 팀 공유 배치 정보
+  const loadTeam = useCallback(async () => {
+    try {
+      const ov = await contestApi.overview();
+      setMe(ov.me);
+      setTeam(ov.me.team ? await contestApi.layout() : null);
+    } catch { /* 로그인 전 · 오프라인이어도 도구는 쓸 수 있다 */ }
+  }, []);
+  useEffect(() => { loadTeam(); }, [loadTeam]);
+
+  useEffect(() => () => { if (customBg) URL.revokeObjectURL(customBg); }, [customBg]);
+
+  const updateItem = (idx: number, patch: Partial<LayoutItem>) =>
+    setLayout((l) => ({ ...l, items: l.items.map((it, i) => (i === idx ? { ...it, ...patch } : it)) }));
+
+  const addItem = (item: Item) => {
+    if (layout.items.length >= 80) {
+      setError("장식은 80개까지 놓을 수 있어요.");
+      return;
+    }
+    const jitter = () => Math.round((Math.random() - 0.5) * 20);
+    const name = item.name_kr || item.name;
+    setSelected(layout.items.length);
+    setLayout((l) => ({ ...l, items: [...l.items, { id: item.id, name, x: 50 + jitter(), y: 45 + jitter(), s: 1 }] }));
+    setMsg(`'${name}'을(를) 트리에 놓았어요. 끌어서 자리를 잡아 주세요.`);
+    // 모바일은 검색 결과가 트리 아래에 있어서, 놓은 장식이 보이도록 트리로 올려 준다
+    if (window.matchMedia("(max-width: 767px)").matches) {
+      stageRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  };
+
+  const removeSelected = () => {
+    if (selected === null) return;
+    setLayout((l) => ({ ...l, items: l.items.filter((_, i) => i !== selected) }));
+    setSelected(null);
+  };
+
+  const duplicateSelected = () => {
+    if (selected === null) return;
+    setLayout((l) => {
+      const src = l.items[selected];
+      if (!src || l.items.length >= 80) return l;
+      setSelected(l.items.length);
+      return { ...l, items: [...l.items, { ...src, x: clamp(src.x + 4, 0, 100), y: clamp(src.y + 4, 0, 100) }] };
+    });
+  };
+
+  const bringToFront = () => {
+    if (selected === null) return;
+    setLayout((l) => {
+      const src = l.items[selected];
+      if (!src) return l;
+      setSelected(l.items.length - 1);
+      return { ...l, items: [...l.items.filter((_, i) => i !== selected), src] };
+    });
+  };
+
+  const search = async (q: string) => {
+    const text = q.trim();
+    setQuery(q);
+    if (!text) return;
+    setSearching(true);
+    setError(null);
+    try {
+      const res = await getItems({ q: text, per_page: 30 });
+      setResults(res.items);
+    } catch {
+      setError("아이템 검색에 실패했어요. 잠시 뒤 다시 해 주세요.");
+    } finally {
+      setSearching(false);
+    }
+  };
+
+  // 끌어서 옮기기 (마우스 · 터치 공통)
+  const pointFromEvent = (e: React.PointerEvent) => {
+    const r = stageRef.current!.getBoundingClientRect();
+    return { x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 };
+  };
+  const onItemDown = (e: React.PointerEvent<HTMLButtonElement>, idx: number) => {
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const p = pointFromEvent(e);
+    const it = layout.items[idx];
+    drag.current = { idx, dx: p.x - it.x, dy: p.y - it.y };
+    setSelected(idx);
+  };
+  const onItemMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const d = drag.current;
+    if (!d) return;
+    const p = pointFromEvent(e);
+    updateItem(d.idx, { x: Math.round(clamp(p.x - d.dx, 0, 100) * 100) / 100, y: Math.round(clamp(p.y - d.dy, 0, 100) * 100) / 100 });
+  };
+  const onItemUp = () => { drag.current = null; };
+  const onItemKey = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
+    const it = layout.items[idx];
+    const step = e.shiftKey ? 5 : 1;
+    const moves: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+    if (moves[e.key]) {
+      e.preventDefault();
+      updateItem(idx, { x: clamp(it.x + moves[e.key][0], 0, 100), y: clamp(it.y + moves[e.key][1], 0, 100) });
+    } else if (e.key === "Delete" || e.key === "Backspace") {
+      e.preventDefault();
+      removeSelected();
+    }
+  };
+
+  const pickBg = (file: File | undefined) => {
+    if (!file) return;
+    setCustomBg(URL.createObjectURL(file));
+  };
+
+  const saveTeam = async () => {
+    if (!window.confirm("팀원 모두가 보는 팀 배치를 지금 화면으로 바꿀까요?")) return;
+    setError(null);
+    try {
+      setTeam(await contestApi.saveLayout(layout));
+      setMsg("팀 배치에 저장했어요. 팀원이 이 페이지에서 불러올 수 있어요.");
+    } catch (e) {
+      setError(String((e as Error).message));
+    }
+  };
+
+  const loadTeamLayout = async () => {
+    setError(null);
+    try {
+      const t = await contestApi.layout();
+      setTeam(t);
+      if (!t.layout) {
+        setMsg("아직 팀에 저장된 배치가 없어요.");
+        return;
+      }
+      if (layout.items.length && !window.confirm("지금 화면의 배치를 팀 배치로 바꿀까요?")) return;
+      setLayout(t.layout);
+      setSelected(null);
+      setMsg(`${t.updated_by ?? "팀원"}님이 저장한 팀 배치를 불러왔어요.`);
+    } catch (e) {
+      setError(String((e as Error).message));
+    }
+  };
+
+  const exportPng = async () => {
+    setError(null);
+    const canvas = document.createElement("canvas");
+    canvas.width = EXPORT_W;
+    canvas.height = EXPORT_H;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.imageSmoothingEnabled = false;
+    try {
+      if (customBg) {
+        const bg = await loadImage(customBg);
+        const scale = Math.max(EXPORT_W / bg.naturalWidth, EXPORT_H / bg.naturalHeight);
+        const w = bg.naturalWidth * scale;
+        const h = bg.naturalHeight * scale;
+        ctx.drawImage(bg, (EXPORT_W - w) / 2, (EXPORT_H - h) / 2, w, h);
+      } else if (layout.bg === "tree") {
+        ctx.drawImage(await loadImage(TREE_URL), 0, 0, EXPORT_W, EXPORT_H);
+      } else {
+        ctx.fillStyle = "#1d1814";
+        ctx.fillRect(0, 0, EXPORT_W, EXPORT_H);
+      }
+    } catch {
+      setError("배경을 불러오지 못했어요.");
+      return;
+    }
+    let missing = 0;
+    for (const it of layout.items) {
+      try {
+        const img = await loadImage(itemIconUrl(it.id));
+        const w = (EXPORT_W * ICON_PCT * it.s) / 100;
+        const h = (w * img.naturalHeight) / img.naturalWidth;
+        ctx.drawImage(img, (it.x / 100) * EXPORT_W - w / 2, (it.y / 100) * EXPORT_H - h / 2, w, h);
+      } catch {
+        missing += 1;
+      }
+    }
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        setError("이미지로 저장하지 못했어요. 화면을 캡처해 주세요.");
+        return;
+      }
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "tree-preview.png";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      setMsg(missing ? `PNG로 저장했어요. 아이콘 ${missing}개는 불러오지 못해 빠졌어요.` : "PNG로 저장했어요.");
+    }, "image/png");
+  };
+
+  const sel = selected !== null ? layout.items[selected] : null;
+  const bgSrc = customBg ?? (layout.bg === "tree" ? TREE_URL : null);
+
+  return (
+    <div className="max-w-5xl mx-auto">
+      <ContestHeader active="preview" />
+      <GuideHint />
+
+      <div className="pixel-panel p-4 mb-4 text-sm text-dim leading-relaxed">
+        🎨 게임에서는 루디가 파는 장식이나 내 아이템을 트리 앞에 <span className="text-ink font-semibold">드롭해서</span> 꾸며요.
+        드롭하기 전에 어떤 아이템을 어디에 놓을지 여기서 먼저 맞춰 보세요.
+        <span className="block mt-1 text-xs">
+          이 화면은 계획용이에요. 콘테스트 제출 이미지는 게임에서 꾸민 트리 스크린샷으로 올립니다.
+        </span>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_340px]">
+        {/* 무대 */}
+        <div>
+          <div className="max-w-md mx-auto w-full">
+            <div
+              ref={stageRef}
+              className="relative w-full aspect-[3/4] overflow-hidden rounded border border-edge bg-surface select-none"
+              onPointerDown={(e) => { if (e.target === e.currentTarget || (e.target as HTMLElement).dataset.bg) setSelected(null); }}
+            >
+              {bgSrc && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={bgSrc} alt="" data-bg="1" draggable={false} className="absolute inset-0 w-full h-full object-cover" />
+              )}
+              {layout.items.map((it, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onPointerDown={(e) => onItemDown(e, i)}
+                  onPointerMove={onItemMove}
+                  onPointerUp={onItemUp}
+                  onPointerCancel={onItemUp}
+                  onKeyDown={(e) => onItemKey(e, i)}
+                  onFocus={() => setSelected(i)}
+                  aria-label={`${it.name || "장식"} (끌어서 옮기기)`}
+                  title={it.name}
+                  className={`absolute touch-none cursor-grab active:cursor-grabbing ${selected === i ? "ring-2 ring-maple rounded-sm" : ""}`}
+                  style={{ left: `${it.x}%`, top: `${it.y}%`, width: `${ICON_PCT * it.s}%`, transform: "translate(-50%, -50%)" }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={itemIconUrl(it.id)} alt="" draggable={false} className="w-full h-auto pointer-events-none [image-rendering:pixelated]" />
+                </button>
+              ))}
+              {layout.items.length === 0 && (
+                <p className="absolute inset-x-0 bottom-3 text-center text-xs text-white/80 pointer-events-none">
+                  오른쪽(모바일은 아래)에서 아이템을 검색해 눌러 보세요
+                </p>
+              )}
+            </div>
+
+            {/* 선택한 장식 도구 */}
+            <div className="pixel-panel p-3 mt-3 text-sm">
+              {sel ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-ink font-semibold mr-auto truncate max-w-[10rem]">{sel.name || "장식"}</span>
+                  <button onClick={() => updateItem(selected!, { s: clamp(Math.round((sel.s - 0.25) * 100) / 100, 0.5, 4) })} className="pixel-btn px-3 py-1.5 text-sm" aria-label="작게">－</button>
+                  <span className="text-xs text-dim w-10 text-center">×{sel.s}</span>
+                  <button onClick={() => updateItem(selected!, { s: clamp(Math.round((sel.s + 0.25) * 100) / 100, 0.5, 4) })} className="pixel-btn px-3 py-1.5 text-sm" aria-label="크게">＋</button>
+                  <button onClick={duplicateSelected} className="pixel-btn px-3 py-1.5 text-sm">복제</button>
+                  <button onClick={bringToFront} className="pixel-btn px-3 py-1.5 text-sm">맨 앞</button>
+                  <button onClick={removeSelected} className="pixel-btn px-3 py-1.5 text-sm">삭제</button>
+                </div>
+              ) : (
+                <p className="text-xs text-dim">장식을 누르면 크기 조절 · 복제 · 삭제를 할 수 있어요. 끌어서 옮기고, 키보드 방향키로도 움직여요.</p>
+              )}
+            </div>
+            <div aria-live="polite">
+              {msg && <p className="text-xs text-maple mt-2">{msg}</p>}
+              <ErrorText text={error} />
+            </div>
+          </div>
+        </div>
+
+        {/* 도구 */}
+        <div className="space-y-4">
+          <div className="pixel-panel p-4">
+            <h2 className="font-pixel font-bold mb-2">🔍 장식 아이템 고르기</h2>
+            <div className="flex gap-2">
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && search(query)}
+                placeholder="아이템 이름 (예: 선물)"
+                className="pixel-input px-3 py-2 text-sm flex-1 min-w-0"
+              />
+              <button onClick={() => search(query)} className="pixel-btn px-3 py-2 text-sm shrink-0">검색</button>
+            </div>
+            <div className="flex flex-wrap gap-1.5 mt-2">
+              {SUGGEST.map((w) => (
+                <button key={w} onClick={() => search(w)} className="pixel-card px-2 py-0.5 text-xs hover:text-maple">{w}</button>
+              ))}
+            </div>
+            <div className="mt-3">
+              {searching ? (
+                <p className="text-xs text-dim">찾는 중…</p>
+              ) : results === null ? (
+                <p className="text-xs text-dim">루디가 파는 장식 이름이나, 드롭할 내 아이템 이름을 검색하세요.</p>
+              ) : results.length === 0 ? (
+                <p className="text-xs text-dim">찾은 아이템이 없어요.</p>
+              ) : (
+                <div className="grid grid-cols-5 sm:grid-cols-6 md:grid-cols-5 gap-1.5 max-h-72 overflow-y-auto">
+                  {results.map((it) => (
+                    <button
+                      key={it.id}
+                      onClick={() => addItem(it)}
+                      title={`${it.name_kr || it.name} 놓기`}
+                      className="pixel-card aspect-square flex items-center justify-center p-1 hover:ring-2 hover:ring-maple"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={itemIconUrl(it.id)} alt={it.name_kr || it.name} loading="lazy" className="max-w-full max-h-full [image-rendering:pixelated]" />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="pixel-panel p-4 text-sm space-y-3">
+            <h2 className="font-pixel font-bold">🖼️ 배경</h2>
+            <div className="flex flex-wrap gap-2">
+              <button onClick={() => { setCustomBg(null); setLayout((l) => ({ ...l, bg: "tree" })); }} className={`pixel-btn px-3 py-1.5 text-sm ${!customBg && layout.bg === "tree" ? "" : "opacity-60"}`}>기본 트리</button>
+              <button onClick={() => { setCustomBg(null); setLayout((l) => ({ ...l, bg: "plain" })); }} className={`pixel-btn px-3 py-1.5 text-sm ${!customBg && layout.bg === "plain" ? "" : "opacity-60"}`}>빈 배경</button>
+              <label className={`pixel-btn px-3 py-1.5 text-sm cursor-pointer ${customBg ? "" : "opacity-60"}`}>
+                내 스크린샷
+                <input type="file" accept="image/*" className="hidden" onChange={(e) => pickBg(e.target.files?.[0])} />
+              </label>
+            </div>
+            <p className="text-xs text-dim">게임에서 찍은 빈 트리 스크린샷을 배경으로 깔 수 있어요. 이 기기에서만 보이고 서버에 올라가지 않아요.</p>
+          </div>
+
+          <div className="pixel-panel p-4 text-sm space-y-3">
+            <h2 className="font-pixel font-bold">💾 저장 · 공유</h2>
+            <p className="text-xs text-dim">배치는 이 기기에 자동 저장돼요.</p>
+            <div className="flex flex-wrap gap-2">
+              <button onClick={exportPng} className="pixel-btn px-3 py-1.5 text-sm">PNG로 저장</button>
+              <button
+                onClick={() => { if (window.confirm("놓은 장식을 모두 지울까요?")) { setLayout((l) => ({ ...l, items: [] })); setSelected(null); } }}
+                className="pixel-btn px-3 py-1.5 text-sm"
+              >
+                전체 지우기
+              </button>
+            </div>
+            {me?.team ? (
+              <div className="border-t border-edge/60 pt-3 space-y-2">
+                <p className="text-xs text-dim">
+                  👥 <span className="text-ink font-semibold">{me.team.name}</span> 팀원끼리 배치를 공유해요. 다른 팀은 볼 수 없어요.
+                  {team?.updated_at && <> 마지막 저장: {team.updated_by} · {team.updated_at.slice(5, 16)}</>}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <button onClick={saveTeam} className="pixel-btn px-3 py-1.5 text-sm">팀에 저장</button>
+                  <button onClick={loadTeamLayout} className="pixel-btn px-3 py-1.5 text-sm">팀 배치 불러오기</button>
+                </div>
+                {customBg && <p className="text-xs text-dim">내 스크린샷 배경은 팀에 공유되지 않고, 장식 위치만 공유돼요.</p>}
+              </div>
+            ) : (
+              <p className="text-xs text-dim border-t border-edge/60 pt-3">
+                팀에 들어가면 팀원끼리 배치를 저장하고 불러올 수 있어요.{" "}
+                <Link href="/guild/tree-contest/team" className="text-maple underline">참가자 공간</Link>
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { contestApi, fmtKst, type ContestOverview, type ContestTeam } from "@/lib/treeContest";
-import { AuthGate, ContestHeader, ErrorText, RulesBox, ScheduleBox } from "./Shared";
+import { AuthGate, ContestHeader, ErrorText, GuideHint, RulesBox, ScheduleBox } from "./Shared";
 
 export default function TreeContestVotePage() {
   const [data, setData] = useState<ContestOverview | null>(null);
@@ -50,6 +50,7 @@ export default function TreeContestVotePage() {
   return (
     <div className="max-w-5xl mx-auto">
       <ContestHeader active="vote" />
+      <GuideHint />
       <ScheduleBox settings={settings} />
       <RulesBox settings={settings} />
       <AuthGate me={me} next="/guild/tree-contest" />
@@ -109,7 +110,7 @@ export default function TreeContestVotePage() {
                 {canSee ? (
                   <button type="button" onClick={() => setZoom(t)} className="block bg-surface aspect-[4/3] overflow-hidden">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={contestApi.imageUrl(t.id, t.image_at)} alt={`${t.name} 팀 트리`} className="w-full h-full object-cover" loading="lazy" />
+                    <img src={contestApi.imageUrl(t.id, t.image_at)} alt={`${t.name} 팀 트리`} className="w-full h-full object-contain" loading="lazy" />
                   </button>
                 ) : (
                   <div className="bg-surface aspect-[4/3] flex items-center justify-center text-xs text-dim p-4 text-center">

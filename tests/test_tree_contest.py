@@ -167,3 +167,30 @@ def test_settings_validation(conn):
     assert err(tc.set_settings, conn, {"unknown": 1}) == 400
     s = tc.set_settings(conn, {"team_min": "4", "organizers": [" 안산1 ", ""]})
     assert s["team_min"] == 4 and s["organizers"] == ["안산1"]
+
+
+def test_team_layout_shared_within_team_only(conn):
+    team_with(conn, 1, [2, 3])
+    team_with(conn, 4, [5, 6], name="눈사람")
+    assert tc.get_layout(conn, 2)["layout"] is None
+    saved = tc.save_layout(conn, 2, {"bg": "weird", "items": [
+        {"id": 4001141, "name": "나뭇가지", "x": 150, "y": -5, "s": 9},
+    ]})
+    assert saved["updated_by"] == "닉2"
+    assert saved["layout"] == {"bg": "tree", "items": [{"id": 4001141, "name": "나뭇가지", "x": 100.0, "y": 0.0, "s": 4.0}]}
+    assert tc.get_layout(conn, 1)["layout"]["items"][0]["id"] == 4001141  # 같은 팀은 보임
+    assert tc.get_layout(conn, 4)["layout"] is None                       # 다른 팀은 안 보임
+    tc.register_nickname(conn, 7, "닉7")
+    assert err(tc.get_layout, conn, 7) == 403                             # 팀 없는 사람
+    assert err(tc.save_layout, conn, 99, {"items": []}) == 403            # 길드원 아님
+    assert err(tc.save_layout, conn, 1, {"items": "x"}) == 400
+    assert err(tc.save_layout, conn, 1, {"items": [{"id": 1, "x": 1, "y": 1}] * 81}) == 400
+    assert err(tc.save_layout, conn, 1, {"items": [{"id": "a", "x": 1, "y": 1}]}) == 400
+
+
+def test_layout_removed_with_team(conn):
+    team_with(conn, 1, [2, 3])
+    tc.save_layout(conn, 1, {"items": [{"id": 4001141, "x": 10, "y": 10}]})
+    team_id = tc.my_status(conn, 1)["team"]["id"]
+    tc.admin_team_action(conn, team_id, "delete")
+    assert conn.execute("SELECT COUNT(*) FROM tree_contest_layouts").fetchone()[0] == 0

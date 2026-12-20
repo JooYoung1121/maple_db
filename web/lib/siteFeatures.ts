@@ -156,6 +156,7 @@ export const SITE_SECTIONS: SiteSection[] = [
     items: [
       { href: "/guild", label: "공지 · 이벤트", icon: "📢", description: "길드 공지사항" },
       { href: "/guild/tree-contest", label: "트리 꾸미기 콘테스트", icon: "🎄", description: "크리스마스 팀전 — 참가 신청 · 길드원 투표", keywords: ["크리스마스", "트리", "투표", "시조"] },
+      { href: "/guild/tree-contest/preview", label: "트리 배치 미리보기", icon: "🎨", description: "장식 아이콘을 트리 위에 놓아 보기 · 팀원끼리 공유", keywords: ["크리스마스", "트리", "장식", "미리보기"] },
       { href: "/guild/events", label: "이벤트 모집", icon: "🎪", description: "유저 주최 이벤트 — 지원 · 룰렛 추첨" },
       { href: "/guild/members", label: "길드원 명단", icon: "👥", description: "길드원 정보" },
       { href: "/guild/attendance", label: "출석부", icon: "📋", description: "출석 체크 · 월간 랭킹" },

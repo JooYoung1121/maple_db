@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import {
   contestApi,
@@ -9,7 +10,7 @@ import {
   type ContestSettings,
   type ParticipantSpace,
 } from "@/lib/treeContest";
-import { AuthGate, ContestHeader, ErrorText, RulesBox, ScheduleBox } from "../Shared";
+import { AuthGate, ContestHeader, ErrorText, GuideHint, RulesBox, ScheduleBox } from "../Shared";
 
 export default function TreeContestTeamPage() {
   const [me, setMe] = useState<ContestMe | null>(null);
@@ -53,6 +54,7 @@ export default function TreeContestTeamPage() {
   return (
     <div className="max-w-5xl mx-auto">
       <ContestHeader active="team" />
+      {!me?.team && <GuideHint />}
       {settings && <ScheduleBox settings={settings} />}
       {settings && !me?.team && <RulesBox settings={settings} />}
       <AuthGate me={me} next="/guild/tree-contest/team" />
@@ -246,12 +248,16 @@ function Space({ space, me, act }: { space: ParticipantSpace; me: ContestMe; act
             <p className="text-sm text-dim">제출 기간이 끝났고, 이미지를 내지 않아 투표 대상에서 빠졌습니다.</p>
           ) : team.is_leader ? (
             <div className="space-y-2">
-              <input
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                onChange={(e) => pick(e.target.files?.[0])}
-                className="text-sm"
-              />
+              <label className="pixel-btn inline-flex px-4 py-2 text-sm cursor-pointer">
+                📷 {preview ? "다른 스크린샷 고르기" : "트리 스크린샷 고르기"}
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={(e) => pick(e.target.files?.[0])}
+                  className="sr-only"
+                />
+              </label>
+              {!preview && <p className="text-xs text-dim">고르면 먼저 미리보기가 나와요. 제출 버튼을 눌러야 올라갑니다.</p>}
               {preview && (
                 <div>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -280,6 +286,15 @@ function Space({ space, me, act }: { space: ParticipantSpace; me: ContestMe; act
           </button>
         )}
       </div>
+
+      {/* 트리 배치 미리보기 */}
+      <Link href="/guild/tree-contest/preview" className="pixel-panel p-4 flex items-center justify-between gap-3 hover:text-maple">
+        <span>
+          <span className="font-pixel font-bold block">🎨 트리 배치 미리보기</span>
+          <span className="text-xs text-dim">드롭하기 전에 장식 위치를 맞춰 보고, 팀원끼리 배치를 저장 · 불러오기 해요.</span>
+        </span>
+        <span aria-hidden="true">→</span>
+      </Link>
 
       {/* 참가비 · 상금 */}
       <div className="pixel-panel p-4">

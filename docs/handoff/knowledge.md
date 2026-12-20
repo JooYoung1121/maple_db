@@ -604,6 +604,11 @@ v4.10.0·v4.10.1 모두 머지·태그·릴리즈·배포 검증 완료 (2026-10
 - 이미지는 브라우저에서 긴 변 1920px JPEG로 줄여 올리고, 볼륨 DB에 BLOB으로 저장합니다(4MB 제한, 시그니처 검사). 열람은 길드원 로그인이 필요합니다.
 - 관리자가 이미지를 초기화하면 그 팀이 받은 표도 지워지고, 그 투표자들은 다시 투표할 수 있습니다.
 
-**데이터**: `tree_contest_settings / people / teams / members / votes / posts`. 모두 유저 데이터라 SEED_TABLES에 넣지 않고, 삭제·덮어쓰기도 하지 않습니다. 대회 키는 `xmas-tree-2026`(`api/tree_contest.py`의 `CONTEST`)입니다. 내년에 재사용하려면 키와 기본 일정을 바꿉니다.
+**v4.36.0 추가 (2026-12-21)**
+- `/guild/tree-contest/guide`: 참가 방법. 캡처는 `web/public/guide/tree-contest/*.webp`이고, 목업 API(임시 DB)와 `next dev`로 모바일 375px에서 찍었습니다. 화면이 바뀌면 다시 찍어야 합니다. 일정 문구는 API 설정값을 씁니다.
+- `/guild/tree-contest/preview`: 트리 배치 미리보기. 장식 목록을 지어내지 않으려고 사이트 아이템 검색(`/api/items?q=`)으로 아이콘을 고릅니다. 아이콘은 같은 도메인 프록시 `/api/icon/item/{id}`를 써서 PNG 내보내기(canvas)가 됩니다. 배치는 localStorage에 자동 저장되고, 팀원이면 `tree_contest_layouts`(팀당 1행, 마지막 저장이 이김)로 팀 공유합니다. 다른 팀 배치는 API로 내보내지 않습니다. 내 스크린샷 배경은 서버에 올리지 않습니다.
+- 추천 검색어는 실제 결과가 있는 단어만 넣었습니다(양말·산타·썰매는 0건).
+
+**데이터**: `tree_contest_settings / people / teams / members / votes / posts / layouts`. 모두 유저 데이터라 SEED_TABLES에 넣지 않고, 삭제·덮어쓰기도 하지 않습니다. 대회 키는 `xmas-tree-2026`(`api/tree_contest.py`의 `CONTEST`)입니다. 내년에 재사용하려면 키와 기본 일정을 바꿉니다.
 
 **How to apply:** 규칙을 바꿀 때는 `api/tree_contest.py`를 고치고 `tests/test_tree_contest.py`에 케이스를 추가합니다(FastAPI 없이 돌아감). 일정·운영진 명단은 코드가 아니라 `/guild/tree-contest/admin`에서 바꿉니다. 관련: `project_discord_auth`, `project_admin_auth`, `feedback_never_touch_user_data`

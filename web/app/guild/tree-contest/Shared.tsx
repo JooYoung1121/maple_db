@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { fmtKst, LOGIN_URL, type ContestMe, type ContestSettings } from "@/lib/treeContest";
 
-export function ContestHeader({ active }: { active: "vote" | "team" | "admin" }) {
+export function ContestHeader({ active }: { active: "vote" | "team" | "preview" | "guide" | "admin" }) {
   const tabs = [
+    { key: "guide", href: "/guild/tree-contest/guide", label: "📖 참가 방법" },
     { key: "vote", href: "/guild/tree-contest", label: "🗳️ 투표 · 결과" },
     { key: "team", href: "/guild/tree-contest/team", label: "🎄 참가자 공간" },
+    { key: "preview", href: "/guild/tree-contest/preview", label: "🎨 트리 미리보기" },
   ] as const;
   return (
     <div className="mb-5">
@@ -98,6 +100,19 @@ export function AuthGate({ me, next }: { me: ContestMe | null; next: string }) {
     );
   }
   return null;
+}
+
+/** 처음 온 사람에게 참가 방법 안내로 가는 한 줄 */
+export function GuideHint() {
+  return (
+    <Link
+      href="/guild/tree-contest/guide"
+      className="pixel-panel p-3 mb-4 flex items-center justify-between gap-3 text-sm hover:text-maple"
+    >
+      <span>📖 처음이세요? 어디를 눌러야 하는지 <span className="font-semibold text-maple">화면으로 보는 참가 방법</span></span>
+      <span aria-hidden="true">→</span>
+    </Link>
+  );
 }
 
 export function ErrorText({ text }: { text: string | null }) {
