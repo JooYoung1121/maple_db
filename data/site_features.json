@@ -454,14 +454,16 @@
   "href": "/boss-timer",
   "label": "보스 타이머",
   "homeLabel": null,
-  "description": "혼테일 · 카쿰 · 사냥 — 원정대 관리 · 리저 · 유혹 · 벞해 쿨타임 공유",
+  "description": "혼테일 · 카쿰 · 사냥 — 입장 순서(유혹 순번) · 리저 · 벞해 쿨타임 공유",
   "keywords": [
    "카쿰 타이머",
    "혼테일 타이머",
    "리저 타이머",
    "쿨타임",
    "원정대 관리",
-   "공대 편성"
+   "공대 편성",
+   "유혹 순번",
+   "입장 순서"
   ]
  },
  {
@@ -709,6 +711,18 @@
   "homeLabel": null,
   "description": "길드 공지사항",
   "keywords": []
+ },
+ {
+  "href": "/guild/tree-contest",
+  "label": "트리 꾸미기 콘테스트",
+  "homeLabel": null,
+  "description": "크리스마스 팀전 — 참가 신청 · 길드원 투표",
+  "keywords": [
+   "크리스마스",
+   "트리",
+   "투표",
+   "시조"
+  ]
  },
  {
   "href": "/guild/events",
