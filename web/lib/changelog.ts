@@ -15,6 +15,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.36.1",
+    date: "2026-12-21",
+    type: "patch",
+    title: "트리 배치 미리보기 배경을 실제 게임 트리로",
+    pages: ["/guild/tree-contest/preview"],
+    features: [
+      { category: "길드", items: [
+        "트리 배치 미리보기의 배경을 임시 그림에서 게임 「크리스마스의 언덕」 맵의 실제 트리로 바꿨습니다. 리본 트리(작년 콘테스트 트리와 같은 모양)와 전구 트리 중에서 고를 수 있습니다.",
+        "참가 방법 페이지의 화면 캡처도 새 배경으로 다시 찍었습니다.",
+      ] },
+    ],
+  },
+  {
     version: "4.36.0",
     date: "2026-12-21",
     type: "minor",
