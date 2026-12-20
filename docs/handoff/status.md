@@ -1,5 +1,27 @@
 # 진행 현황 (2026-11-20 Claude Code → Codex 인수인계)
 
+## 2026-12-20 Claude 채팅 세션 → Claude Code 인수인계
+이 절은 Claude 앱 채팅(클라우드 작업 공간)에서 한 작업을 Claude Code 세션이 이어받기 위한 기록입니다. 이어서 작업할 때는 이 절과 knowledge.md의 [project_tree_contest](knowledge.md#project-tree-contest)를 먼저 읽습니다.
+
+**열린 PR: #276 `feat/christmas-tree-contest` (v4.35.0, 머지 전)**
+- 추억길드 크리스마스 트리 꾸미기 콘테스트입니다. 페이지는 `/guild/tree-contest`(투표·결과), `/team`(참가자 공간), `/admin`(관리)입니다.
+- 규칙 로직은 `api/tree_contest.py`, 라우트는 `api/routes/tree_contest.py`, 테스트는 `tests/test_tree_contest.py`(13개 통과)입니다.
+- **머지 전에 할 일**: 채팅 환경에는 fastapi와 `web/node_modules`가 없어서 아래를 못 돌렸습니다. 로컬에서 확인합니다.
+  - `cd web && npx tsc --noEmit -p .`, `npm run build`
+  - `.venv/bin/python -m pytest tests/test_tree_contest.py tests/test_site_features_export.py`
+  - `next dev`로 세 페이지를 열어 보기. 디스코드 로그인이 필요한 화면은 라이브 데이터를 만들지 않도록 주의합니다(AGENTS.md §5).
+- **남은 기능 후보**: 트리 배치 미리보기. 사이트의 아이템 아이콘을 트리 위에 배치해 보는 도구로, 사용자가 길드 운영진에게 "미리보기로 만들 수도 있다"고 말했습니다. 아직 만들지 않았고, 하면 #276에 이어서 추가합니다.
+- 이벤트 일정이 12/21(월)부터라 머지·배포는 그 전이 좋습니다. 머지는 사용자 지시가 있을 때만 합니다.
+
+**같은 날 확인한 것**
+- 12/18 무중단 패치(토르는 어디에? 가루 절반, 폐광 귀환 주문서 차단, 블루 오라·메소 가드 표시 수정 등)는 #275(v4.34.4)에 이미 반영됐습니다. 스킬 표시 수정은 사이트 설명과 충돌하지 않습니다(`web/app/job/page.tsx:316`, `:407`).
+
+**돌고 있는 예약 작업 (Claude 앱 쪽)**
+- 크리스마스 이벤트 정리 보강: 매일 실행되며 `scripts/event_20261210_christmas.py`를 새 실측으로 고쳐 `fix/christmas-2026-update-YYYYMMDD` PR을 엽니다. 2027-01-07 이후에는 종료 안내만 합니다.
+  - 12/16 실행에서는 maple.land(robots 차단)·유튜브·일부 디시 페이지를 열지 못했습니다. 클라우드 실행의 한계라, 놓친 실측은 로컬에서 보강하는 편이 확실합니다.
+- PR #276 안전망 점검(채팅 세션으로 돌아옴): CI·충돌·리뷰를 확인합니다. 이 저장소는 PR CI가 없어 대부분 확인할 것이 없습니다.
+
+
 ## 2026-12-04 주간 메랜 파이프라인 개편
 - 기준 main v4.30.1, 작업 버전 v4.31.0. 분야별 선정·패치 키워드 검색·원문/첨부 취재·세션 작성 가져오기·표지/비교/요약 렌더·해시/육안 검수 흐름을 추가했습니다.
 - 새 절차는 README와 AGENTS 및 `.claude/commands/weekly-news.md`에 있습니다. `all --yes` 이후 작성 에이전트가 원본/390px 확인→review-images→audit→publish→DB 반영을 이어서 완료합니다. 별도 사용자 승인 단계가 아닙니다.
