@@ -113,7 +113,7 @@ export interface LayoutItem {
 }
 
 export interface TreeLayout {
-  bg: "tree" | "plain";
+  bg: "tree" | "bulb" | "plain";
   items: LayoutItem[];
 }
 

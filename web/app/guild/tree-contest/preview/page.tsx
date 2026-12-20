@@ -23,19 +23,14 @@ const EXPORT_W = 900;
 const EXPORT_H = 1200;
 const SUGGEST = ["트리", "선물", "루돌프", "눈사람", "눈송이", "사탕", "케이크", "하트", "별", "방울", "전구"];
 
-const TREE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" shape-rendering="crispEdges">
-<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a33"/><stop offset="1" stop-color="#26406b"/></linearGradient></defs>
-<rect width="300" height="400" fill="url(#sky)"/>
-<g fill="#ffffff" opacity="0.8"><rect x="22" y="30" width="2" height="2"/><rect x="70" y="18" width="2" height="2"/><rect x="250" y="40" width="2" height="2"/><rect x="275" y="95" width="2" height="2"/><rect x="35" y="120" width="2" height="2"/><rect x="210" y="14" width="2" height="2"/><rect x="110" y="60" width="2" height="2"/><rect x="262" y="180" width="2" height="2"/><rect x="14" y="210" width="2" height="2"/></g>
-<rect x="0" y="335" width="300" height="65" fill="#dfeaf5"/>
-<rect x="0" y="335" width="300" height="5" fill="#ffffff"/>
-<rect x="136" y="305" width="28" height="40" fill="#6b4226"/>
-<polygon points="150,182 28,318 272,318" fill="#17602d"/><polygon points="150,190 40,312 260,312" fill="#1f7a3a"/>
-<polygon points="150,112 44,244 256,244" fill="#17602d"/><polygon points="150,120 56,238 244,238" fill="#1f7a3a"/>
-<polygon points="150,52 62,172 238,172" fill="#17602d"/><polygon points="150,60 74,166 226,166" fill="#1f7a3a"/>
-<polygon points="150,22 157,40 176,40 161,51 167,70 150,59 133,70 139,51 124,40 143,40" fill="#ffd23f"/>
-</svg>`;
-const TREE_URL = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(TREE_SVG)}`;
+// 배경: 실제 게임 맵 「크리스마스의 언덕」 트리 (maplestory.io GMS v92 맵 렌더 209000002 · 209000001에서 잘라
+// 밤하늘과 합성 — web/public/tree-contest/). 리본 트리가 메이플랜드 작년 콘테스트 트리와 같은 모양.
+const BACKGROUNDS: { key: TreeLayout["bg"]; label: string; src: string | null }[] = [
+  { key: "tree", label: "리본 트리", src: "/tree-contest/bg-ribbon.webp" },
+  { key: "bulb", label: "전구 트리", src: "/tree-contest/bg-bulb.webp" },
+  { key: "plain", label: "빈 배경", src: null },
+];
+const bgSrcOf = (bg: TreeLayout["bg"]) => BACKGROUNDS.find((b) => b.key === bg)?.src ?? null;
 
 const EMPTY: TreeLayout = { bg: "tree", items: [] };
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -71,7 +66,7 @@ export default function TreePreviewPage() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as TreeLayout;
-        if (parsed && Array.isArray(parsed.items)) setLayout({ bg: parsed.bg === "plain" ? "plain" : "tree", items: parsed.items });
+        if (parsed && Array.isArray(parsed.items)) setLayout({ bg: BACKGROUNDS.some((b) => b.key === parsed.bg) ? parsed.bg : "tree", items: parsed.items });
       }
     } catch { /* 저장 불가 환경 */ }
     setLoaded(true);
@@ -236,8 +231,8 @@ export default function TreePreviewPage() {
         const w = bg.naturalWidth * scale;
         const h = bg.naturalHeight * scale;
         ctx.drawImage(bg, (EXPORT_W - w) / 2, (EXPORT_H - h) / 2, w, h);
-      } else if (layout.bg === "tree") {
-        ctx.drawImage(await loadImage(TREE_URL), 0, 0, EXPORT_W, EXPORT_H);
+      } else if (bgSrcOf(layout.bg)) {
+        ctx.drawImage(await loadImage(bgSrcOf(layout.bg)!), 0, 0, EXPORT_W, EXPORT_H);
       } else {
         ctx.fillStyle = "#1d1814";
         ctx.fillRect(0, 0, EXPORT_W, EXPORT_H);
@@ -272,7 +267,7 @@ export default function TreePreviewPage() {
   };
 
   const sel = selected !== null ? layout.items[selected] : null;
-  const bgSrc = customBg ?? (layout.bg === "tree" ? TREE_URL : null);
+  const bgSrc = customBg ?? bgSrcOf(layout.bg);
 
   return (
     <div className="max-w-5xl mx-auto">
@@ -396,14 +391,21 @@ export default function TreePreviewPage() {
           <div className="pixel-panel p-4 text-sm space-y-3">
             <h2 className="font-pixel font-bold">🖼️ 배경</h2>
             <div className="flex flex-wrap gap-2">
-              <button onClick={() => { setCustomBg(null); setLayout((l) => ({ ...l, bg: "tree" })); }} className={`pixel-btn px-3 py-1.5 text-sm ${!customBg && layout.bg === "tree" ? "" : "opacity-60"}`}>기본 트리</button>
-              <button onClick={() => { setCustomBg(null); setLayout((l) => ({ ...l, bg: "plain" })); }} className={`pixel-btn px-3 py-1.5 text-sm ${!customBg && layout.bg === "plain" ? "" : "opacity-60"}`}>빈 배경</button>
+              {BACKGROUNDS.map((b) => (
+                <button
+                  key={b.key}
+                  onClick={() => { setCustomBg(null); setLayout((l) => ({ ...l, bg: b.key })); }}
+                  className={`pixel-btn px-3 py-1.5 text-sm ${!customBg && layout.bg === b.key ? "" : "opacity-60"}`}
+                >
+                  {b.label}
+                </button>
+              ))}
               <label className={`pixel-btn px-3 py-1.5 text-sm cursor-pointer ${customBg ? "" : "opacity-60"}`}>
                 내 스크린샷
                 <input type="file" accept="image/*" className="hidden" onChange={(e) => pickBg(e.target.files?.[0])} />
               </label>
             </div>
-            <p className="text-xs text-dim">게임에서 찍은 빈 트리 스크린샷을 배경으로 깔 수 있어요. 이 기기에서만 보이고 서버에 올라가지 않아요.</p>
+            <p className="text-xs text-dim">리본 · 전구 트리는 게임 「크리스마스의 언덕」 맵의 실제 트리예요. 우리가 꾸밀 트리를 직접 찍은 스크린샷을 깔 수도 있어요(이 기기에서만 보이고 서버에 올라가지 않아요).</p>
           </div>
 
           <div className="pixel-panel p-4 text-sm space-y-3">

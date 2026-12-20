@@ -563,7 +563,7 @@ def delete_post(conn, uid: Optional[int], post_id: int) -> None:
 
 # ── 트리 배치 미리보기(팀 공유) ─────────────────────────────
 LAYOUT_MAX_ITEMS = 80
-LAYOUT_BACKGROUNDS = {"tree", "plain"}
+LAYOUT_BACKGROUNDS = {"tree", "bulb", "plain"}  # tree = 리본 트리
 
 
 def _clean_layout(layout) -> dict:
