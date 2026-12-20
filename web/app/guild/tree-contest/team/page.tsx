@@ -303,7 +303,7 @@ function Space({ space, me, act }: { space: ParticipantSpace; me: ContestMe; act
             <thead>
               <tr className="text-xs text-dim text-left">
                 <th className="py-1 pr-3">팀</th>
-                <th className="py-1 pr-3">구성원</th>
+                <th className="py-1 pr-3 hidden sm:table-cell">구성원</th>
                 <th className="py-1 pr-3">이미지</th>
                 <th className="py-1">참가비</th>
               </tr>
@@ -311,8 +311,12 @@ function Space({ space, me, act }: { space: ParticipantSpace; me: ContestMe; act
             <tbody>
               {space.teams.map((t) => (
                 <tr key={t.id} className="border-t border-edge/40">
-                  <td className="py-1.5 pr-3 text-ink font-semibold whitespace-nowrap">{t.name}</td>
-                  <td className="py-1.5 pr-3 text-dim">{t.members.join(", ")} <span className="text-xs">({t.size}명)</span></td>
+                  <td className="py-1.5 pr-3">
+                    <div className="text-ink font-semibold break-keep">{t.name}</div>
+                    {/* 모바일: 구성원 칸 대신 팀 이름 아래에 */}
+                    <div className="text-xs text-dim sm:hidden">{t.members.join(", ")} ({t.size}명)</div>
+                  </td>
+                  <td className="py-1.5 pr-3 text-dim hidden sm:table-cell">{t.members.join(", ")} <span className="text-xs">({t.size}명)</span></td>
                   <td className="py-1.5 pr-3 whitespace-nowrap">{t.has_image ? "✅ 제출" : "—"}</td>
                   <td className="py-1.5 whitespace-nowrap">{t.fee_paid ? "✅" : "미확인"}</td>
                 </tr>
