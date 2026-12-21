@@ -15,6 +15,21 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.37.0",
+    date: "2026-12-21",
+    type: "minor",
+    title: "트리 콘테스트 공지 반영 · 관리자가 안내 문구 직접 수정",
+    pages: ["/guild/tree-contest", "/guild/tree-contest/guide", "/guild/tree-contest/admin"],
+    features: [
+      { category: "길드", items: [
+        "12/21 길드 공지에 맞춰 팀 신청 마감(12/22 23:59)을 추가했습니다. 마감 뒤에는 팀을 만들거나 들어갈 수 없고, 트리 이미지 제출은 12/24 23:00까지입니다.",
+        "1등 상품을 시조 21개로, 투표 마감을 12/25(금) 23:59로 바꿨습니다.",
+        "참가비는 팀장이 슈쇼슈에게 게임 택배로 보내는 방법을 규칙 · 참가 방법 · 팀장 화면에 안내합니다.",
+        "관리자 화면에서 팀 신청 마감, 운영진 이름, 참가비 내는 방법, 공지 본문을 배포 없이 바로 고칠 수 있습니다. 공지 본문은 투표 · 참가 방법 페이지 맨 위에 보이고 '안내 글 복사'도 이 글을 씁니다.",
+      ] },
+    ],
+  },
+  {
     version: "4.36.1",
     date: "2026-12-21",
     type: "patch",

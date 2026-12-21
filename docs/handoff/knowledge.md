@@ -608,6 +608,7 @@ v4.10.0·v4.10.1 모두 머지·태그·릴리즈·배포 검증 완료 (2026-10
 - `/guild/tree-contest/guide`: 참가 방법. 캡처는 `web/public/guide/tree-contest/*.webp`이고, 목업 API(임시 DB)와 `next dev`로 모바일 375px에서 찍었습니다. 화면이 바뀌면 다시 찍어야 합니다. 일정 문구는 API 설정값을 씁니다.
 - `/guild/tree-contest/preview`: 트리 배치 미리보기. 장식 목록을 지어내지 않으려고 사이트 아이템 검색(`/api/items?q=`)으로 아이콘을 고릅니다. 아이콘은 같은 도메인 프록시 `/api/icon/item/{id}`를 써서 PNG 내보내기(canvas)가 됩니다. 배치는 localStorage에 자동 저장되고, 팀원이면 `tree_contest_layouts`(팀당 1행, 마지막 저장이 이김)로 팀 공유합니다. 다른 팀 배치는 API로 내보내지 않습니다. 내 스크린샷 배경은 서버에 올리지 않습니다.
 - 추천 검색어는 실제 결과가 있는 단어만 넣었습니다(양말·산타·썰매는 0건).
+- v4.37.0 (12/21 길드 공지 반영): 팀 신청 마감 `team_deadline`(12/22 23:59, 팀 만들기·들어가기만 막음), 1등 시조 21개, 투표 마감 12/25 23:59, 참가비는 팀장이 슈쇼슈에게 게임 택배. 안내 문구 `host_label`·`fee_note`·`notice`(공지 본문)는 관리자 화면(`/guild/tree-contest/admin`)에서 배포 없이 수정 — 설정은 `tree_contest_settings`에 저장되고 DEFAULT_SETTINGS보다 우선한다.
 - v4.36.1: 미리보기 배경을 실제 게임 트리로 교체. maplestory.io GMS v92 맵 렌더(`/api/gms/92/map/{id}/render`)의 크리스마스의 언덕 `209000002`(왼쪽 리본 트리, 사용자가 보낸 작년 메이플랜드 콘테스트 사진과 같은 트리)와 `209000001`(전구 트리)을 잘라 밤하늘과 합성해 `web/public/tree-contest/bg-*.webp`로 둠. 배경 키는 `tree`(리본) · `bulb` · `plain`. 언덕 맵 001~015는 방마다 트리 배치가 다름.
 
 **데이터**: `tree_contest_settings / people / teams / members / votes / posts / layouts`. 모두 유저 데이터라 SEED_TABLES에 넣지 않고, 삭제·덮어쓰기도 하지 않습니다. 대회 키는 `xmas-tree-2026`(`api/tree_contest.py`의 `CONTEST`)입니다. 내년에 재사용하려면 키와 기본 일정을 바꿉니다.

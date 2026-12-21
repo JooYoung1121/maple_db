@@ -10,7 +10,7 @@ export default function TreeContestAdminPage() {
   const [pw, setPw] = useState("");
   const [data, setData] = useState<AdminView | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [form, setForm] = useState({ submit_deadline: "", vote_open: "", vote_close: "", team_min: "3", first_prize: "", organizers: "" });
+  const [form, setForm] = useState({ team_deadline: "", submit_deadline: "", vote_open: "", vote_close: "", team_min: "3", first_prize: "", organizers: "", host_label: "", fee_note: "", notice: "" });
 
   const load = useCallback(async (password: string) => {
     setError(null);
@@ -18,12 +18,16 @@ export default function TreeContestAdminPage() {
       const d = await contestApi.admin.view(password);
       setData(d);
       setForm({
+        team_deadline: d.settings.team_deadline,
         submit_deadline: d.settings.submit_deadline,
         vote_open: d.settings.vote_open,
         vote_close: d.settings.vote_close,
         team_min: String(d.settings.team_min),
         first_prize: d.settings.first_prize,
-        organizers: d.settings.organizers.join(", "),
+        organizers: (d.settings.organizers ?? []).join(", "),
+        host_label: d.settings.host_label ?? "",
+        fee_note: d.settings.fee_note ?? "",
+        notice: d.settings.notice ?? "",
       });
       try { sessionStorage.setItem(PW_KEY, password); } catch { /* 저장 불가 환경 */ }
     } catch (e) {
@@ -51,12 +55,16 @@ export default function TreeContestAdminPage() {
   const saveSettings = () =>
     run(() =>
       contestApi.admin.settings(pw, {
+        team_deadline: form.team_deadline.trim(),
         submit_deadline: form.submit_deadline.trim(),
         vote_open: form.vote_open.trim(),
         vote_close: form.vote_close.trim(),
         team_min: Number(form.team_min),
         first_prize: form.first_prize.trim(),
         organizers: form.organizers.split(/[,\n]/).map((s) => s.trim()).filter(Boolean),
+        host_label: form.host_label.trim(),
+        fee_note: form.fee_note.trim(),
+        notice: form.notice.trim(),
       }),
     );
 
@@ -91,11 +99,13 @@ export default function TreeContestAdminPage() {
             <h2 className="font-pixel font-bold mb-3">⚙️ 설정</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
               {([
+                ["team_deadline", "팀 신청 마감 (팀 만들기·들어가기)"],
                 ["submit_deadline", "이미지 제출·팀 구성 마감"],
                 ["vote_open", "투표 시작"],
                 ["vote_close", "투표 마감 (이 시각 포함)"],
                 ["first_prize", "1등 상품"],
                 ["team_min", "팀 최소 인원"],
+                ["host_label", "운영진 이름 (규칙 · 상금 문구)"],
               ] as const).map(([key, label]) => (
                 <label key={key} className="flex flex-col gap-1">
                   <span className="text-xs text-dim">{label}</span>
@@ -116,7 +126,31 @@ export default function TreeContestAdminPage() {
                 />
               </label>
             </div>
-            <p className="text-xs text-dim mt-2">시각은 KST, 형식은 2026-12-24T23:00:00 입니다.</p>
+            <div className="grid gap-3 mt-3 text-sm">
+              <label className="flex flex-col gap-1 sm:col-span-2">
+                <span className="text-xs text-dim">참가비 내는 방법 (규칙 · 참가 방법 · 팀장 화면에 표시, 300자)</span>
+                <textarea
+                  value={form.fee_note}
+                  onChange={(e) => setForm({ ...form, fee_note: e.target.value })}
+                  rows={2}
+                  maxLength={300}
+                  className="pixel-input px-3 py-2 text-sm"
+                />
+              </label>
+              <label className="flex flex-col gap-1 sm:col-span-2">
+                <span className="text-xs text-dim">
+                  공지 본문 (투표 · 참가 방법 페이지 맨 위에 그대로 보이고, &lsquo;안내 글 복사&rsquo;도 이 글을 복사해요. 비우면 숨김, 3000자)
+                </span>
+                <textarea
+                  value={form.notice}
+                  onChange={(e) => setForm({ ...form, notice: e.target.value })}
+                  rows={10}
+                  maxLength={3000}
+                  className="pixel-input px-3 py-2 text-sm"
+                />
+              </label>
+            </div>
+            <p className="text-xs text-dim mt-2">시각은 KST, 형식은 2026-12-24T23:00:00 입니다. 저장하면 배포 없이 바로 반영돼요.</p>
             <button onClick={saveSettings} className="pixel-btn px-4 py-2 text-sm mt-3">설정 저장</button>
           </div>
 
