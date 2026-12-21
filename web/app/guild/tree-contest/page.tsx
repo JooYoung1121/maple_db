@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { contestApi, fmtKst, type ContestOverview, type ContestTeam } from "@/lib/treeContest";
-import { AuthGate, ContestHeader, ErrorText, GuideHint, RulesBox, ScheduleBox } from "./Shared";
+import { AuthGate, ContestHeader, ErrorText, GuideHint, NoticeBox, RulesBox, ScheduleBox } from "./Shared";
 
 export default function TreeContestVotePage() {
   const [data, setData] = useState<ContestOverview | null>(null);
@@ -51,6 +51,7 @@ export default function TreeContestVotePage() {
     <div className="max-w-5xl mx-auto">
       <ContestHeader active="vote" />
       <GuideHint />
+      <NoticeBox settings={settings} />
       <ScheduleBox settings={settings} />
       <RulesBox settings={settings} />
       <AuthGate me={me} next="/guild/tree-contest" />

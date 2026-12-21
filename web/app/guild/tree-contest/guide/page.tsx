@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { contestApi, fmtKst, type ContestSettings } from "@/lib/treeContest";
-import { ContestHeader } from "../Shared";
+import { ContestHeader, NoticeBox } from "../Shared";
 
 // 참가 방법 — 실제 화면 캡처(목업 데이터, 모바일 375px)로 어디를 누르면 되는지 보여 준다.
 // 캡처: web/public/guide/tree-contest/*.webp
@@ -11,12 +11,17 @@ import { ContestHeader } from "../Shared";
 const IMG = "/guide/tree-contest";
 const SITE = "https://memorymapledb.up.railway.app";
 
-const DEFAULT_SETTINGS: Pick<ContestSettings, "submit_deadline" | "vote_open" | "vote_close" | "team_min" | "first_prize"> = {
+// API가 안 될 때만 쓰는 기본값. 실제 값은 관리자 화면 설정(api/tree_contest.py DEFAULT_SETTINGS)을 따른다.
+const DEFAULT_SETTINGS: ContestSettings = {
+  team_deadline: "2026-12-22T23:59:59",
   submit_deadline: "2026-12-24T23:00:00",
   vote_open: "2026-12-21T00:00:00",
-  vote_close: "2026-12-24T23:59:59",
+  vote_close: "2026-12-25T23:59:59",
   team_min: 3,
-  first_prize: "시조 20개",
+  first_prize: "시조 21개",
+  host_label: "안산 삼총사",
+  fee_note: "팀 구성을 마치면 팀장이 슈쇼슈(보마)에게 게임 택배로 참가비 시조 1개와 팀 이름 · 팀 구성을 보내 주세요. 받으면 신청 완료입니다.",
+  notice: "",
 };
 
 type Who = "all" | "leader" | "member" | "voter";
@@ -55,7 +60,7 @@ function Step({ n, title, who, children }: { n: number; title: string; who: Who[
 }
 
 export default function TreeContestGuidePage() {
-  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  const [settings, setSettings] = useState<ContestSettings>(DEFAULT_SETTINGS);
   const [status, setStatus] = useState("");
   const [fallback, setFallback] = useState("");
   const fallbackRef = useRef<HTMLTextAreaElement>(null);
@@ -68,14 +73,17 @@ export default function TreeContestGuidePage() {
   }, [fallback]);
 
   const url = `${SITE}/guild/tree-contest/guide`;
-  const shareText = `🎄 추억길드 크리스마스 트리 꾸미기 콘테스트 (FEAT 안산사람들)
+  const host = settings.host_label || "운영진";
+  // 관리자가 공지 본문을 적어 두면 그 글을 그대로 복사하고, 비어 있으면 설정값으로 만든 요약을 쓴다.
+  const generated = `🎄 추억길드 크리스마스 트리 꾸미기 콘테스트 (with ${host})
 
 🙋 참가 (팀전 · ${settings.team_min}명 이상 · 팀 참가비 시조 1개)
 1. 참가자 공간 → 디스코드 로그인 → 게임 닉네임 연결
 2. 팀장: 팀 만들기 → 초대 코드 6자리를 팀원에게 전달
-   팀원: 초대 코드로 들어가기
-3. 트리 미리보기로 장식 배치를 맞추고 '팀에 저장'
-4. 행복한 마을 트리를 꾸미고, 팀장이 ${fmtKst(settings.submit_deadline)}까지 스크린샷 1장 제출
+   팀원: 초대 코드로 들어가기 (팀 신청 ${fmtKst(settings.team_deadline)}까지)
+3. ${settings.fee_note}
+4. 트리 미리보기로 장식 배치를 맞추고 '팀에 저장'
+5. 행복한 마을 트리를 꾸미고, 팀장이 ${fmtKst(settings.submit_deadline)}까지 스크린샷 1장 제출
    (제출하면 이미지 · 팀 구성 변경 불가)
 
 🗳️ 투표 (길드원 누구나 1인 1표)
@@ -83,7 +91,8 @@ export default function TreeContestGuidePage() {
 - 자기 팀에는 투표 불가, 누가 누구를 뽑았는지는 비공개
 - 득표수는 마감 뒤 공개
 
-🏆 1등 ${settings.first_prize} / 2등 · 3등은 모인 참가비를 60:40으로
+🏆 1등 ${settings.first_prize} / 2등 · 3등은 모인 참가비를 60:40으로`;
+  const shareText = `${settings.notice?.trim() || generated}
 
 어디를 누르면 되는지 화면으로 보기 👇
 ${url}`;
@@ -102,6 +111,7 @@ ${url}`;
   return (
     <div className="max-w-3xl mx-auto">
       <ContestHeader active="guide" />
+      <NoticeBox settings={settings} />
 
       <div className="pixel-panel p-4 sm:p-5 mb-4">
         <p className="text-xs text-maple font-semibold">참가 방법 · 화면으로 보기</p>
@@ -116,7 +126,7 @@ ${url}`;
           <a href="#step-8" className="pixel-card p-3 hover:text-maple"><span className="font-semibold">🗳️ 투표만</span><span className="block text-xs text-dim">STEP 1 → 8</span></a>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3 text-xs text-dim">
-          <div>✏️ 팀 구성 · 제출: <span className="text-ink">~ {fmtKst(settings.submit_deadline)}</span></div>
+          <div>✏️ 팀 신청: <span className="text-ink">~ {fmtKst(settings.team_deadline)}</span> · 제출: <span className="text-ink">~ {fmtKst(settings.submit_deadline)}</span></div>
           <div>🗳️ 투표: <span className="text-ink">{fmtKst(settings.vote_open)} ~ {fmtKst(settings.vote_close)}</span></div>
           <div>🏆 1등: <span className="text-maple">{settings.first_prize}</span></div>
         </div>
@@ -141,8 +151,9 @@ ${url}`;
         <Step n={3} title="초대 코드를 팀원에게 보내기" who={["leader"]}>
           <p>
             팀을 만들면 <b>초대 코드</b>가 나와요. <b>복사</b>를 눌러 디스코드나 카톡으로 팀원에게만 보내 주세요.
-            팀원은 <b>{settings.team_min}명 이상</b>이어야 이미지를 낼 수 있어요.
+            팀원은 <b>{settings.team_min}명 이상</b>이어야 이미지를 낼 수 있어요. 팀 신청은 <b>{fmtKst(settings.team_deadline)}</b>까지예요.
           </p>
+          <p className="pixel-card p-2">💰 {settings.fee_note}</p>
           <p className="text-dim">팀장은 구성원 이름 옆 ✕로 잘못 들어온 사람을 뺄 수 있어요(이미지 제출 전까지).</p>
           <Shot src="3-team.webp" w={692} h={883} alt="팀장 화면의 초대 코드, 복사 버튼, 구성원 목록" />
         </Step>
@@ -187,7 +198,7 @@ ${url}`;
             팀에 들어가면 참가자 공간에서 <b>참가비 · 상금 계산</b>, <b>참가 팀 현황</b>, <b>참가자 게시판</b>을 볼 수 있어요.
             팀에 없는 사람에게는 보이지 않아요.
           </p>
-          <p className="text-dim">참가비(팀당 시조 1개)는 운영진에게 전달하면, 운영진이 확인한 팀만 상금 계산에 들어가요.</p>
+          <p className="text-dim">참가비(팀당 시조 1개)는 {host}가 받았다고 확인한 팀만 상금 계산에 들어가요.</p>
           <Shot src="7-team-space.webp" w={692} h={365} alt="참가 팀 현황 표" />
         </Step>
 

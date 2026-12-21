@@ -9,8 +9,8 @@ from api import tree_contest as tc
 KST = tc.KST
 DURING = datetime(2026, 12, 22, 12, 0, tzinfo=KST)
 AFTER_SUBMIT = datetime(2026, 12, 24, 23, 30, tzinfo=KST)
-LAST_SECOND = datetime(2026, 12, 24, 23, 59, 59, tzinfo=KST)
-AFTER_VOTE = datetime(2026, 12, 25, 0, 0, tzinfo=KST)
+LAST_SECOND = datetime(2026, 12, 25, 23, 59, 59, tzinfo=KST)
+AFTER_VOTE = datetime(2026, 12, 26, 0, 0, tzinfo=KST)
 JPEG = b"\xff\xd8\xff\xe0" + b"0" * 100
 
 
@@ -141,7 +141,7 @@ def test_participant_space_gate_and_prize(conn):
     prize = tc.participant_space(conn, 1, DURING)["prize"]
     assert (prize["pool"], prize["second"], prize["third"]) == (3, 2, 1)
     assert prize["second_exact"] == 1.8 and prize["third_exact"] == 1.2
-    assert prize["first_prize"] == "시조 20개"
+    assert prize["first_prize"] == "시조 21개"
 
 
 def test_posts_only_participants(conn):
@@ -201,3 +201,32 @@ def test_layout_backgrounds(conn):
     assert tc.save_layout(conn, 1, {"bg": "bulb", "items": []})["layout"]["bg"] == "bulb"
     assert tc.save_layout(conn, 1, {"bg": "plain", "items": []})["layout"]["bg"] == "plain"
     assert tc.save_layout(conn, 1, {"bg": "svg", "items": []})["layout"]["bg"] == "tree"
+
+
+def test_team_signup_closes_after_dec_22(conn):
+    """12/21 공지: 팀 신청은 12/22 23:59까지. 그 뒤엔 팀 만들기·들어가기 불가, 이미지 제출은 12/24 23:00까지."""
+    code = team_with(conn, 1, [2])
+    tc.register_nickname(conn, 3, "닉3")
+    tc.register_nickname(conn, 4, "닉4")
+    after = datetime(2026, 12, 23, 0, 0, tzinfo=KST)
+    assert err(tc.join_team, conn, 3, code, after) == 409
+    assert err(tc.create_team, conn, 4, "늦은팀", after) == 409
+    tc.join_team(conn, 3, code, datetime(2026, 12, 22, 23, 59, 59, tzinfo=KST))  # 마지막 초까지 허용
+    ph = tc.phase(tc.get_settings(conn), after)
+    assert ph["team_open"] is False and ph["submit_open"] is True
+    s = tc.overview(conn, None, DURING)["settings"]
+    assert s["team_deadline"] == "2026-12-22T23:59:59" and s["vote_close"] == "2026-12-25T23:59:59"
+
+
+def test_admin_editable_texts(conn):
+    """공지 본문 · 참가비 안내 · 운영진 이름은 관리자 설정으로 바꾸고 공개 설정에 바로 반영된다."""
+    s = tc.overview(conn, None, DURING)["settings"]
+    assert s["host_label"] == "안산 삼총사" and "슈쇼슈" in s["fee_note"] and s["notice"] == ""
+    tc.set_settings(conn, {"notice": "메리크리스마스 추억길드~\n팀 신청은 22일까지", "host_label": "운영진",
+                           "fee_note": "팀장이 택배로 보내 주세요."})
+    s = tc.overview(conn, None, DURING)["settings"]
+    assert s["notice"].startswith("메리크리스마스") and s["host_label"] == "운영진"
+    with pytest.raises(tc.ContestError):
+        tc.set_settings(conn, {"notice": "가" * 3001})
+    with pytest.raises(tc.ContestError):
+        tc.set_settings(conn, {"team_deadline": "12월 22일"})

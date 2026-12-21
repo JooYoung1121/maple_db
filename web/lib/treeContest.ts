@@ -6,10 +6,12 @@ export interface ContestPhase {
   submit_open: boolean;
   vote_open: boolean;
   vote_ended: boolean;
+  team_open?: boolean;
   now: string;
 }
 
 export interface ContestSettings {
+  team_deadline: string;
   submit_deadline: string;
   vote_open: string;
   vote_close: string;
@@ -17,6 +19,10 @@ export interface ContestSettings {
   first_prize: string;
   entry_fee?: number;
   organizers?: string[];
+  /** 관리자 화면에서 고치는 안내 문구 */
+  host_label?: string;
+  fee_note?: string;
+  notice?: string;
 }
 
 export interface ContestTeam {
@@ -192,9 +198,9 @@ export const LOGIN_URL = (next: string) => `/api/auth/discord/login?next=${encod
 export function fmtKst(iso: string): string {
   const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?/);
   if (!m) return iso;
-  const [, y, mo, d, h, mi, s] = m;
+  const [, y, mo, d, h, mi] = m;
   const dow = "일월화수목금토"[new Date(Number(y), Number(mo) - 1, Number(d)).getDay()];
-  const time = s && s !== "00" ? `${h}:${mi}:${s}` : `${h}:${mi}`;
+  const time = `${h}:${mi}`; // 23:59:59 마감도 공지처럼 23:59로 보인다(그 분 끝까지 허용)
   return `${Number(mo)}/${Number(d)}(${dow}) ${time}`;
 }
 

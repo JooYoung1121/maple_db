@@ -33,10 +33,14 @@ export function ContestHeader({ active }: { active: "vote" | "team" | "preview" 
 
 export function ScheduleBox({ settings }: { settings: ContestSettings }) {
   return (
-    <div className="pixel-panel p-4 mb-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+    <div className="pixel-panel p-4 mb-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
       <div>
-        <div className="text-xs text-dim">트리 꾸미기 · 이미지 제출</div>
-        <div className="text-ink font-semibold">12/21(월) ~ {fmtKst(settings.submit_deadline)}</div>
+        <div className="text-xs text-dim">팀 신청</div>
+        <div className="text-ink font-semibold">~ {fmtKst(settings.team_deadline)}</div>
+      </div>
+      <div>
+        <div className="text-xs text-dim">트리 이미지 제출</div>
+        <div className="text-ink font-semibold">~ {fmtKst(settings.submit_deadline)}</div>
       </div>
       <div>
         <div className="text-xs text-dim">투표</div>
@@ -50,15 +54,29 @@ export function ScheduleBox({ settings }: { settings: ContestSettings }) {
   );
 }
 
+const host = (s: ContestSettings) => s.host_label || "운영진";
+
+/** 관리자가 적은 공지 본문. 비어 있으면 숨김. */
+export function NoticeBox({ settings }: { settings: ContestSettings }) {
+  if (!settings.notice?.trim()) return null;
+  return (
+    <div className="pixel-panel p-4 mb-4 text-sm">
+      <div className="text-xs text-maple font-semibold mb-2">📣 공지</div>
+      <p className="whitespace-pre-wrap leading-relaxed text-ink">{settings.notice}</p>
+    </div>
+  );
+}
+
 export function RulesBox({ settings }: { settings: ContestSettings }) {
   return (
     <details className="pixel-panel p-4 mb-4 text-sm">
       <summary className="cursor-pointer font-pixel font-bold">📜 이벤트 규칙</summary>
       <ol className="list-decimal pl-5 mt-3 space-y-1 text-ink">
-        <li>1등 상품 {settings.first_prize}는 안산사람들이 준비합니다.</li>
+        <li>1등 상품 {settings.first_prize}는 {host(settings)}가 준비합니다.</li>
         <li>팀전으로만 진행합니다. 팀은 {settings.team_min}명 이상이고, 참가비는 팀당 시조 1개입니다. 모인 참가비는 2등 60%, 3등 40%로 나눕니다.</li>
+        <li>팀 신청은 {fmtKst(settings.team_deadline)}까지입니다. {settings.fee_note}</li>
         <li>행복한 마을 트리를 꾸미고 {fmtKst(settings.submit_deadline)}까지 팀이 꾸민 트리 이미지 1장을 올립니다. 추가로 올리거나 바꿀 수 없습니다.</li>
-        <li>안산사람들은 이벤트에 참가하지 않습니다.</li>
+        <li>{host(settings)}는 이벤트에 참가하지 않습니다.</li>
         <li>투표는 길드원 모두 1인 1회입니다. 자기 팀에는 투표할 수 없습니다.</li>
         <li>투표는 이 페이지에서 받습니다. 디스코드 로그인한 길드원만 투표할 수 있습니다.</li>
         <li>팀 이름과 구성원은 공개합니다.</li>

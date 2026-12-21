@@ -16,6 +16,7 @@ export default function TreeContestTeamPage() {
   const [me, setMe] = useState<ContestMe | null>(null);
   const [settings, setSettings] = useState<ContestSettings | null>(null);
   const [submitOpen, setSubmitOpen] = useState(true);
+  const [teamOpen, setTeamOpen] = useState(true);
   const [space, setSpace] = useState<ParticipantSpace | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -25,6 +26,7 @@ export default function TreeContestTeamPage() {
       setMe(ov.me);
       setSettings(ov.settings);
       setSubmitOpen(ov.phase.submit_open);
+      setTeamOpen(ov.phase.team_open ?? ov.phase.submit_open);
       if (ov.me.team) {
         setSpace(await contestApi.space());
       } else {
@@ -68,7 +70,7 @@ export default function TreeContestTeamPage() {
       )}
 
       {ready && me && !me.organizer && !me.team && (
-        <JoinPanel me={me} submitOpen={submitOpen} act={act} />
+        <JoinPanel me={me} submitOpen={submitOpen} teamOpen={teamOpen} act={act} />
       )}
 
       {ready && me?.team && space && <Space space={space} me={me} act={act} />}
@@ -78,7 +80,7 @@ export default function TreeContestTeamPage() {
 
 type Act = (fn: () => Promise<unknown>) => Promise<void>;
 
-function JoinPanel({ me, submitOpen, act }: { me: ContestMe; submitOpen: boolean; act: Act }) {
+function JoinPanel({ me, submitOpen, teamOpen, act }: { me: ContestMe; submitOpen: boolean; teamOpen: boolean; act: Act }) {
   const [nickname, setNickname] = useState(me.nickname || me.suggested_nickname || "");
   const [editing, setEditing] = useState(!me.nickname);
   const [teamName, setTeamName] = useState("");
@@ -113,7 +115,7 @@ function JoinPanel({ me, submitOpen, act }: { me: ContestMe; submitOpen: boolean
       </div>
 
       {me.nickname && (
-        submitOpen ? (
+        submitOpen && teamOpen ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="pixel-panel p-4">
               <h2 className="font-pixel font-bold mb-1">2-A. 팀 만들기</h2>
@@ -145,7 +147,9 @@ function JoinPanel({ me, submitOpen, act }: { me: ContestMe; submitOpen: boolean
             </div>
           </div>
         ) : (
-          <div className="pixel-panel p-4 text-sm text-dim">팀 구성·제출 기간이 끝났습니다.</div>
+          <div className="pixel-panel p-4 text-sm text-dim">
+            {submitOpen ? "팀 신청 기간이 끝나 새 팀을 만들거나 들어갈 수 없습니다. 투표는 할 수 있어요." : "팀 구성·제출 기간이 끝났습니다."}
+          </div>
         )
       )}
     </div>
@@ -233,6 +237,9 @@ function Space({ space, me, act }: { space: ParticipantSpace; me: ContestMe; act
               </li>
             ))}
           </ul>
+          {team.is_leader && settings.fee_note && (
+            <p className="text-xs text-dim mt-2 leading-relaxed">💰 {settings.fee_note}</p>
+          )}
         </div>
 
         {/* 이미지 */}
@@ -306,7 +313,7 @@ function Space({ space, me, act }: { space: ParticipantSpace; me: ContestMe; act
           <Stat label="🥉 3등 (40%)" value={`시조 ${prize.third}개`} sub={`정확히 ${prize.third_exact}개`} />
         </div>
         <p className="text-xs text-dim mt-3">
-          🥇 1등은 {prize.first_prize}(안산사람들 준비)입니다. 참가비는 운영진이 받았다고 확인한 팀만 셉니다. 시조는 나눌 수 없어서 2등 몫을 반올림하고 남는 개수를 3등에게 줍니다.
+          🥇 1등은 {prize.first_prize}({settings?.host_label || "운영진"} 준비)입니다. 참가비는 운영진이 받았다고 확인한 팀만 셉니다. 시조는 나눌 수 없어서 2등 몫을 반올림하고 남는 개수를 3등에게 줍니다.
         </p>
       </div>
 

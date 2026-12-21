@@ -1,9 +1,10 @@
 """추억길드 크리스마스 트리 꾸미기 콘테스트 — 규칙·저장 로직 (FastAPI 비의존, 테스트 용이).
 
 운영진 제안(2026-12-20) 규칙
-1. 1등상: 운영진(안산사람들)이 시조 20개 구매
+1. 1등상: 운영진(안산 삼총사)이 시조 21개 준비 (12/21 길드 공지로 20→21개)
 2. 팀전만 · 3인 이상 · 팀 참가비 시조 1개 → 모인 참가비를 2등 60% · 3등 40%
-3. 트리 꾸미기 12/21(월) ~ 12/24(목) 23시, 팀당 트리 이미지 1장(추가·교체 없음)
+3. 팀 신청 12/21(월) ~ 12/22(화) 23:59 — 팀장이 슈쇼슈에게 게임 택배로 참가비·팀명·구성 전달
+   트리 꾸미기 ~ 12/24(목) 23시, 팀당 트리 이미지 1장(추가·교체 없음), 투표 ~ 12/25(금) 23:59
 4. 운영진(안산사람들)은 참가하지 않음
 5. 투표는 길드원 1인 1회, 자기 팀에는 투표 불가
 6~8. 사이트에서 투표, 팀 이름·구성원 공개, 투표 내용은 비공개
@@ -32,17 +33,26 @@ IMAGE_SIGNATURES = {
     b"\x89PNG\r\n\x1a\n": "image/png",
 }
 DEFAULT_SETTINGS = {
+    "team_deadline": "2026-12-22T23:59:59",    # 팀 만들기 · 팀 들어가기 마감(참가 신청 기간)
     "submit_deadline": "2026-12-24T23:00:00",  # 이미지 제출 · 팀 구성 마감
     "vote_open": "2026-12-21T00:00:00",
-    "vote_close": "2026-12-24T23:59:59",       # 이 시각까지 투표 가능(포함)
+    "vote_close": "2026-12-25T23:59:59",       # 이 시각까지 투표 가능(포함)
     "team_min": 3,
     "entry_fee": 1,                            # 팀당 시조 개수
-    "first_prize": "시조 20개",
-    "organizers": [],                          # 참가 불가 게임 닉네임(안산사람들)
+    "first_prize": "시조 21개",
+    "organizers": [],                          # 참가 불가 게임 닉네임(운영진)
+    # 아래 문구는 관리자 화면에서 바로 고친다(배포 없이 안내문 수정).
+    "host_label": "안산 삼총사",               # 운영진 이름(1등 상품 준비 · 참가 불가)
+    "fee_note": "팀 구성을 마치면 팀장이 슈쇼슈(보마)에게 게임 택배로 참가비 시조 1개와 팀 이름 · 팀 구성을 보내 주세요. 받으면 신청 완료입니다.",
+    "notice": "",                              # 공지 본문(투표·참가 방법 페이지 맨 위, 비우면 숨김)
 }
+TEXT_LIMITS = {"host_label": 20, "fee_note": 300, "notice": 3000, "first_prize": 40}
+PUBLIC_SETTINGS = ("team_deadline", "submit_deadline", "vote_open", "vote_close", "team_min",
+                   "first_prize", "entry_fee", "host_label", "fee_note", "notice")
 SETTING_TYPES = {
-    "submit_deadline": str, "vote_open": str, "vote_close": str,
+    "team_deadline": str, "submit_deadline": str, "vote_open": str, "vote_close": str,
     "team_min": int, "entry_fee": int, "first_prize": str, "organizers": list,
+    "host_label": str, "fee_note": str, "notice": str,
 }
 
 
@@ -131,7 +141,9 @@ def set_settings(conn: sqlite3.Connection, patch: dict) -> dict:
             value = [str(v).strip()[:12] for v in value if str(v).strip()]
         else:
             value = str(value).strip()
-            if key in ("submit_deadline", "vote_open", "vote_close"):
+            if key in TEXT_LIMITS and len(value) > TEXT_LIMITS[key]:
+                raise ContestError(400, f"{key}는 {TEXT_LIMITS[key]}자 이내로 입력해 주세요.")
+            if key in ("team_deadline", "submit_deadline", "vote_open", "vote_close"):
                 try:
                     _parse(value)
                 except ValueError:
@@ -147,9 +159,11 @@ def set_settings(conn: sqlite3.Connection, patch: dict) -> dict:
 
 def phase(settings: dict, now: datetime) -> dict:
     submit_open = now <= _parse(settings["submit_deadline"])
+    team_open = submit_open and now <= _parse(settings["team_deadline"])
     vote_started = now >= _parse(settings["vote_open"])
     vote_ended = now > _parse(settings["vote_close"])
     return {
+        "team_open": team_open,
         "submit_open": submit_open,
         "vote_open": vote_started and not vote_ended,
         "vote_ended": vote_ended,
@@ -285,7 +299,7 @@ def overview(conn, uid: Optional[int], now: Optional[datetime] = None) -> dict:
     for t in teams:
         t.pop("fee_paid", None)
     out = {
-        "settings": {k: settings[k] for k in ("submit_deadline", "vote_open", "vote_close", "team_min", "first_prize")},
+        "settings": {k: settings[k] for k in PUBLIC_SETTINGS},
         "phase": ph,
         "teams": teams,
         "total_votes": total_votes,
@@ -328,7 +342,7 @@ def participant_space(conn, uid: Optional[int], now: Optional[datetime] = None) 
         (CONTEST,),
     ).fetchall()
     return {
-        "settings": {k: settings[k] for k in ("submit_deadline", "vote_open", "vote_close", "team_min", "first_prize", "entry_fee")},
+        "settings": {k: settings[k] for k in PUBLIC_SETTINGS},
         "phase": phase(settings, now),
         "prize": prize_summary(conn, settings),
         "teams": [_team_public(conn, t, settings) for t in _teams(conn)],
@@ -346,7 +360,7 @@ def register_nickname(conn, uid: Optional[int], nickname: str) -> dict:
         raise ContestError(400, "게임 닉네임은 2~12자로 입력해 주세요.")
     settings = get_settings(conn)
     if _is_organizer(settings, nick):
-        raise ContestError(403, "운영진(안산사람들)은 이벤트에 참가하지 않습니다.")
+        raise ContestError(403, f"운영진({settings['host_label']})은 이벤트에 참가하지 않습니다.")
     if _team_of(conn, uid):
         raise ContestError(409, "팀에 들어간 뒤에는 닉네임을 바꿀 수 없습니다. 운영진에게 문의해 주세요.")
     taken = conn.execute(
@@ -371,15 +385,21 @@ def _require_participant_ready(conn, uid: Optional[int], now: datetime) -> tuple
     if not nick:
         raise ContestError(400, "먼저 게임 닉네임을 등록해 주세요.")
     if _is_organizer(settings, nick):
-        raise ContestError(403, "운영진(안산사람들)은 이벤트에 참가하지 않습니다.")
+        raise ContestError(403, f"운영진({settings['host_label']})은 이벤트에 참가하지 않습니다.")
     if not phase(settings, now)["submit_open"]:
         raise ContestError(409, "팀 구성·제출 기간이 끝났습니다.")
     return settings, nick
 
 
+def _require_team_open(settings: dict, now: datetime) -> None:
+    if not phase(settings, now)["team_open"]:
+        raise ContestError(409, "팀 신청 기간(12/22 23:59까지)이 끝났습니다.")
+
+
 def create_team(conn, uid: Optional[int], name: str, now: Optional[datetime] = None) -> dict:
     now = now or now_kst()
-    _require_participant_ready(conn, uid, now)
+    settings, _ = _require_participant_ready(conn, uid, now)
+    _require_team_open(settings, now)
     if _team_of(conn, uid):
         raise ContestError(409, "이미 팀에 속해 있습니다.")
     team_name = (name or "").strip()
@@ -403,7 +423,8 @@ def create_team(conn, uid: Optional[int], name: str, now: Optional[datetime] = N
 
 def join_team(conn, uid: Optional[int], code: str, now: Optional[datetime] = None) -> dict:
     now = now or now_kst()
-    _require_participant_ready(conn, uid, now)
+    settings, _ = _require_participant_ready(conn, uid, now)
+    _require_team_open(settings, now)
     if _team_of(conn, uid):
         raise ContestError(409, "이미 팀에 속해 있습니다.")
     team = conn.execute(
