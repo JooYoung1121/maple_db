@@ -124,3 +124,22 @@ def test_team_deadline_message_uses_settings(conn):
     with pytest.raises(tc.ContestError) as e:
         gc.run_action(conn, "newyear-2027", tc.create_team, 1, "팀", datetime(2027, 1, 9, tzinfo=KST))
     assert "1/8 23:59" in e.value.message
+
+
+def test_event_photos(conn):
+    gc.create_event(conn, "draft-photo", "임시", "", "🎉", SETTINGS)
+    pid = gc.admin_run(conn, "draft-photo", tc.admin_add_notice_photo, JPEG, "포스터")[0]["id"]
+    assert gc.admin_event(conn, "draft-photo")["notice_photos"][0]["caption"] == "포스터"
+    assert gc.admin_run(conn, "draft-photo", tc.get_photo, None, pid)[0] == JPEG  # 관리자 미리보기용
+    gc.delete_event(conn, "draft-photo")
+    assert conn.execute("SELECT COUNT(*) FROM tree_contest_photos").fetchone()[0] == 0
+
+    make(conn)
+    gc.admin_run(conn, "newyear-2027", tc.admin_add_notice_photo, JPEG, "")
+    assert len(gc.event_overview(conn, "newyear-2027", None, DURING)["notice_photos"]) == 1
+    gc.run_action(conn, "newyear-2027", tc.register_nickname, 1, "닉1")
+    gc.run_action(conn, "newyear-2027", tc.create_team, 1, "팀", DURING)
+    t = gc.run_action(conn, "newyear-2027", tc.upload_photo, 1, "team", JPEG)["id"]
+    board = gc.run_action(conn, "newyear-2027", tc.add_team_post, 1, "진행 사진", [t])
+    assert board["posts"][0]["photos"] == [t]
+    assert tc.overview(conn, None, DURING)["notice_photos"] == []  # 트리 콘테스트와 섞이지 않는다

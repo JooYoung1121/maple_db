@@ -252,3 +252,56 @@ def test_team_board_is_team_only(conn):
     tc.leave_team(conn, 3, DURING)
     tc.leave_team(conn, 4, DURING)
     assert conn.execute("SELECT COUNT(*) FROM tree_contest_team_posts").fetchone()[0] == 1
+
+
+def test_board_photos_follow_board_visibility(conn):
+    team_with(conn, 1, [2], "팀A")
+    team_with(conn, 3, [4], "팀B")
+    tc.register_nickname(conn, 5, "닉5")  # 팀 없는 길드원
+    # 팀 게시판 사진: 그 팀만
+    t = tc.upload_photo(conn, 1, "team", JPEG)["id"]
+    assert tc.get_photo(conn, 1, t)[1] == "image/jpeg"
+    assert err(tc.get_photo, conn, 2, t) == 404  # 아직 글에 안 붙은 사진은 올린 사람만
+    assert err(tc.add_team_post, conn, 2, "", [t]) == 400  # 남의 사진은 못 붙임
+    board = tc.add_team_post(conn, 1, "", [t])  # 사진만 올려도 된다
+    assert board["posts"][0]["photos"] == [t] and board["posts"][0]["body"] == ""
+    assert tc.get_photo(conn, 2, t)[0] == JPEG
+    assert err(tc.get_photo, conn, 3, t) == 404  # 다른 팀
+    assert err(tc.get_photo, conn, 5, t) == 404  # 팀 없는 길드원
+    assert err(tc.get_photo, conn, None, t) == 401
+    assert err(tc.add_team_post, conn, 1, "또", [t]) == 400  # 이미 붙은 사진
+    # 참가자 게시판 사진: 참가 팀 사람 모두
+    b = tc.upload_photo(conn, 3, "board", JPEG)["id"]
+    assert err(tc.add_team_post, conn, 3, "x", [b]) == 400  # 붙일 곳이 다르면 안 됨
+    tc.add_post(conn, 3, "우리 진행 상황", [b])
+    space = tc.participant_space(conn, 1, DURING)
+    assert space["posts"][0]["photos"] == [b]
+    assert tc.get_photo(conn, 1, b)[0] == JPEG
+    assert err(tc.get_photo, conn, 5, b) == 404
+    # 검사
+    assert err(tc.upload_photo, conn, 5, "board", JPEG) == 403
+    assert err(tc.upload_photo, conn, 1, "board", b"not image") == 400
+    assert err(tc.upload_photo, conn, 1, "notice", JPEG) == 400
+    many = [tc.upload_photo(conn, 1, "board", JPEG)["id"] for _ in range(4)]
+    assert err(tc.add_post, conn, 1, "x", many) == 400
+    # 글을 지우면 사진도 지운다, 팀이 없어지면 팀 사진도 지운다
+    tc.delete_post(conn, 3, space["posts"][0]["id"])
+    assert err(tc.get_photo, conn, 3, b) == 404
+    tc.leave_team(conn, 1, DURING)
+    tc.leave_team(conn, 2, DURING)
+    assert conn.execute("SELECT COUNT(*) FROM tree_contest_photos WHERE scope='team'").fetchone()[0] == 0
+
+
+def test_notice_photos_admin_only_and_public(conn):
+    photos = tc.admin_add_notice_photo(conn, JPEG, "  포스터  ")
+    assert photos == [{"id": photos[0]["id"], "caption": "포스터"}]
+    pid = photos[0]["id"]
+    assert tc.get_photo(conn, None, pid)[0] == JPEG  # 공지 사진은 로그인 없이도
+    assert tc.overview(conn, None, DURING)["notice_photos"] == photos
+    assert tc.admin_view(conn, DURING)["notice_photos"] == photos
+    assert tc.admin_update_notice_photo(conn, pid, "1일차 진행")[0]["caption"] == "1일차 진행"
+    with tc.use_contest("other-event"):
+        assert tc.overview(conn, None, DURING)["notice_photos"] == []  # 이벤트마다 따로
+        assert err(tc.get_photo, conn, None, pid) == 404
+    assert tc.admin_delete_notice_photo(conn, pid) == []
+    assert err(tc.admin_delete_notice_photo, conn, pid) == 404

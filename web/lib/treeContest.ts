@@ -90,7 +90,14 @@ export interface ContestOverview {
   teams: ContestTeam[];
   total_votes: number;
   results: ContestResult[] | null;
+  notice_photos?: NoticePhoto[];
   me: ContestMe;
+}
+
+/** 관리자가 올린 공지 사진(포스터 · 진행 사진) */
+export interface NoticePhoto {
+  id: number;
+  caption: string;
 }
 
 export interface ContestPost {
@@ -99,6 +106,7 @@ export interface ContestPost {
   created_at: string;
   nickname: string;
   mine: boolean;
+  photos?: number[];
 }
 
 export interface TeamBoard {
@@ -112,6 +120,7 @@ export interface ParticipantSpace {
   prize: PrizeSummary;
   teams: ContestTeam[];
   posts: ContestPost[];
+  notice_photos?: NoticePhoto[];
   me: ContestMe;
 }
 
@@ -123,6 +132,7 @@ export interface AdminView {
   people: { nickname: string; user_id: number; username: string | null; global_name: string | null; team_id: number | null }[];
   total_votes: number;
   results: ContestResult[] | null;
+  notice_photos?: NoticePhoto[];
 }
 
 export interface LayoutItem {
@@ -180,12 +190,16 @@ export function makeContestApi(base: string) {
     leaveTeam: () => post<ContestMe>("/teams/leave"),
     kick: (nickname: string) => post<ContestMe>("/teams/kick", { nickname }),
     vote: (teamId: number) => post<ContestMe>("/vote", { team_id: teamId }),
-    addPost: (body: string) => post<{ ok: boolean }>("/posts", { body }),
+    addPost: (body: string, photoIds: number[] = []) => post<{ ok: boolean }>("/posts", { body, photo_ids: photoIds }),
     deletePost: (id: number) => call<{ ok: boolean }>(`/posts/${id}`, { method: "DELETE" }),
     uploadImage: (blob: Blob) =>
       call<ContestMe>("/teams/image", { method: "POST", headers: { "Content-Type": blob.type || "image/jpeg" }, body: blob }),
     teamPosts: () => call<TeamBoard>("/team-posts"),
-    addTeamPost: (body: string) => post<TeamBoard>("/team-posts", { body }),
+    addTeamPost: (body: string, photoIds: number[] = []) => post<TeamBoard>("/team-posts", { body, photo_ids: photoIds }),
+    /** 게시판에 붙일 사진을 먼저 올려 번호를 받는다 */
+    uploadPhoto: (scope: "board" | "team", blob: Blob) =>
+      call<{ id: number }>(`/photos?scope=${scope}`, { method: "POST", headers: { "Content-Type": blob.type || "image/jpeg" }, body: blob }),
+    photoUrl: (id: number) => `${API_BASE}${base}/photos/${id}`,
     deleteTeamPost: (id: number) => call<TeamBoard>(`/team-posts/${id}`, { method: "DELETE" }),
     layout: () => call<TeamLayout>("/layout"),
     saveLayout: (layout: TreeLayout) =>
@@ -208,7 +222,27 @@ export function makeContestApi(base: string) {
         post<{ ok: boolean }>(`/admin/teams/${teamId}`, { action, value }, { "X-Admin-Password": pw }),
       removePerson: (pw: string, userId: number) =>
         call<{ ok: boolean }>(`/admin/people/${userId}`, { method: "DELETE", headers: { "X-Admin-Password": pw } }),
+      ...noticePhotoAdmin((path, init) => call(path, init), "/admin/notice-photos"),
     },
+  };
+}
+
+type Caller = <T>(path: string, init?: RequestInit) => Promise<T>;
+
+/** 관리자 공지 사진 API — 트리 콘테스트와 길드 이벤트가 같은 모양 */
+function noticePhotoAdmin(call: Caller, prefix: string) {
+  type Out = { notice_photos: NoticePhoto[] };
+  return {
+    addNoticePhoto: (pw: string, blob: Blob, caption = "") =>
+      call<Out>(`${prefix}?caption=${encodeURIComponent(caption)}`, {
+        method: "POST", headers: { "Content-Type": blob.type || "image/jpeg", "X-Admin-Password": pw }, body: blob,
+      }).then((d) => d.notice_photos),
+    updateNoticePhoto: (pw: string, id: number, caption: string) =>
+      call<Out>(`${prefix}/${id}`, {
+        method: "PUT", headers: { "Content-Type": "application/json", "X-Admin-Password": pw }, body: JSON.stringify({ caption }),
+      }).then((d) => d.notice_photos),
+    removeNoticePhoto: (pw: string, id: number) =>
+      call<Out>(`${prefix}/${id}`, { method: "DELETE", headers: { "X-Admin-Password": pw } }).then((d) => d.notice_photos),
   };
 }
 
@@ -278,6 +312,10 @@ export const eventsApi = {
       request<{ ok: boolean }>(eventsUrl(`/admin/${encodeURIComponent(key)}/people/${userId}`), {
         method: "DELETE", headers: adminHeaders(pw),
       }),
+    /** 이벤트 하나의 공지 사진 관리 */
+    photos: (key: string) =>
+      noticePhotoAdmin(<T,>(path: string, init?: RequestInit) => request<T>(eventsUrl(path), init),
+        `/admin/${encodeURIComponent(key)}/notice-photos`),
   },
 };
 

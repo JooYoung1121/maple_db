@@ -68,7 +68,25 @@ class VoteBody(BaseModel):
 
 
 class PostBody(BaseModel):
-    body: str
+    body: str = ""
+    photo_ids: list[int] = []
+
+
+class CaptionBody(BaseModel):
+    caption: str = ""
+
+
+async def read_image(request: Request) -> bytes:
+    """본문은 이미지 바이트 그대로(Content-Type: image/jpeg 등). 브라우저에서 줄여서 보낸다."""
+    length = int(request.headers.get("content-length") or 0)
+    if length > tc.MAX_IMAGE_BYTES:
+        raise HTTPException(status_code=413, detail="사진은 4MB 이하로 올려 주세요.")
+    return await request.body()
+
+
+def photo_response(data: bytes, mime: str) -> Response:
+    # 사진 번호마다 내용이 바뀌지 않는다
+    return Response(content=data, media_type=mime, headers={"Cache-Control": "private, max-age=86400"})
 
 
 class LayoutBody(BaseModel):
@@ -142,7 +160,7 @@ def cast_vote(body: VoteBody, request: Request):
 
 @router.post("/tree-contest/posts")
 def add_post(body: PostBody, request: Request):
-    _run(tc.add_post, current_user_id(request), body.body)
+    _run(tc.add_post, current_user_id(request), body.body, body.photo_ids)
     return {"ok": True}
 
 
@@ -159,12 +177,23 @@ def team_posts(request: Request):
 
 @router.post("/tree-contest/team-posts")
 def add_team_post(body: PostBody, request: Request):
-    return _run(tc.add_team_post, current_user_id(request), body.body)
+    return _run(tc.add_team_post, current_user_id(request), body.body, body.photo_ids)
 
 
 @router.delete("/tree-contest/team-posts/{post_id}")
 def delete_team_post(post_id: int, request: Request):
     return _run(tc.delete_team_post, current_user_id(request), post_id)
+
+
+@router.post("/tree-contest/photos")
+async def upload_photo(request: Request, scope: str = "board"):
+    data = await read_image(request)
+    return _run(tc.upload_photo, current_user_id(request), scope, data)
+
+
+@router.get("/tree-contest/photos/{photo_id}")
+def get_photo(photo_id: int, request: Request):
+    return photo_response(*_run(tc.get_photo, current_user_id(request), photo_id))
 
 
 @router.get("/tree-contest/layout")
@@ -202,3 +231,22 @@ def admin_remove_person(user_id: int, request: Request):
     _require_admin(request)
     _run(tc.admin_remove_person, user_id)
     return {"ok": True}
+
+
+@router.post("/tree-contest/admin/notice-photos")
+async def admin_add_notice_photo(request: Request, caption: str = ""):
+    _require_admin(request)
+    data = await read_image(request)
+    return {"notice_photos": _run(tc.admin_add_notice_photo, data, caption)}
+
+
+@router.put("/tree-contest/admin/notice-photos/{photo_id}")
+def admin_update_notice_photo(photo_id: int, body: CaptionBody, request: Request):
+    _require_admin(request)
+    return {"notice_photos": _run(tc.admin_update_notice_photo, photo_id, body.caption)}
+
+
+@router.delete("/tree-contest/admin/notice-photos/{photo_id}")
+def admin_delete_notice_photo(photo_id: int, request: Request):
+    _require_admin(request)
+    return {"notice_photos": _run(tc.admin_delete_notice_photo, photo_id)}

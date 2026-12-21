@@ -78,7 +78,7 @@ export default function GuildEventPage() {
         {settings.host_label && <span>주최 {settings.host_label}</span>}
         {event.status === "ended" && <span>끝난 이벤트예요. 기록만 볼 수 있습니다.</span>}
       </div>
-      <NoticeBox settings={settings} />
+      <NoticeBox settings={settings} photos={data.notice_photos} photoUrl={api.photoUrl} />
       <EventSchedule settings={settings} />
       <EventRules settings={settings} />
       {needsLogin && <AuthGate me={me} next={`/guild/contests/${slug}`} />}

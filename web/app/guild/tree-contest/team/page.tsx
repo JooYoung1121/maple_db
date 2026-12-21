@@ -12,6 +12,9 @@ import {
 } from "@/lib/treeContest";
 import { AuthGate, ContestHeader, ErrorText, GuideHint, RulesBox, ScheduleBox } from "../Shared";
 import { TeamBoard } from "../TeamBoard";
+import { PhotoPickerRow, PhotoStrip, usePhotoPicker } from "../Photos";
+
+const uploadBoardPhoto = (blob: Blob) => contestApi.uploadPhoto("board", blob);
 
 export default function TreeContestTeamPage() {
   const [me, setMe] = useState<ContestMe | null>(null);
@@ -164,6 +167,7 @@ function Space({ space, me, act }: { space: ParticipantSpace; me: ContestMe; act
   const [uploading, setUploading] = useState(false);
   const [copied, setCopied] = useState(false);
   const [postText, setPostText] = useState("");
+  const picker = usePhotoPicker(uploadBoardPhoto);
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview.url); }, [preview]);
 
@@ -195,8 +199,8 @@ function Space({ space, me, act }: { space: ParticipantSpace; me: ContestMe; act
 
   const submitPost = () => {
     const text = postText.trim();
-    if (!text) return;
-    act(async () => { await contestApi.addPost(text); setPostText(""); });
+    if ((!text && picker.ids.length === 0) || picker.busy) return;
+    act(async () => { await contestApi.addPost(text, picker.ids); setPostText(""); picker.reset(); });
   };
 
   return (
@@ -356,16 +360,17 @@ function Space({ space, me, act }: { space: ParticipantSpace; me: ContestMe; act
       <div className="pixel-panel p-4">
         <h2 className="font-pixel font-bold mb-1">💬 참가자 게시판</h2>
         <p className="text-xs text-dim mb-3">모든 참가 팀이 같이 보는 곳이에요. 우리 팀 작전은 위 🔒 팀 게시판에 써 주세요.</p>
-        <div className="flex gap-2 mb-3">
+        <div className="flex gap-2 mb-2">
           <input
             value={postText}
             onChange={(e) => setPostText(e.target.value.slice(0, 500))}
             onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && submitPost()}
             placeholder="한마디 남기기 (500자)"
-            className="pixel-input px-3 py-2 text-sm flex-1"
+            className="pixel-input px-3 py-2 text-sm flex-1 min-w-0"
           />
-          <button onClick={submitPost} className="pixel-btn px-4 py-2 text-sm">쓰기</button>
+          <button onClick={submitPost} disabled={picker.busy} className="pixel-btn px-4 py-2 text-sm disabled:opacity-50">쓰기</button>
         </div>
+        <div className="mb-3"><PhotoPickerRow picker={picker} url={contestApi.photoUrl} /></div>
         {space.posts.length === 0 ? (
           <p className="text-sm text-dim">아직 글이 없습니다.</p>
         ) : (
@@ -375,9 +380,10 @@ function Space({ space, me, act }: { space: ParticipantSpace; me: ContestMe; act
                 <span className="text-ink font-semibold mr-2">{p.nickname}</span>
                 <span className="text-xs text-dim mr-2">{p.created_at.slice(5, 16)}</span>
                 {p.mine && (
-                  <button onClick={() => act(() => contestApi.deletePost(p.id))} className="text-xs text-dim hover:text-red-500">삭제</button>
+                  <button onClick={() => window.confirm("이 글을 지울까요?") && act(() => contestApi.deletePost(p.id))} className="text-xs text-dim hover:text-red-500">삭제</button>
                 )}
-                <p className="text-ink whitespace-pre-line break-words mt-0.5">{p.body}</p>
+                {p.body && <p className="text-ink whitespace-pre-line break-words mt-0.5">{p.body}</p>}
+                <PhotoStrip ids={p.photos ?? []} url={contestApi.photoUrl} />
               </li>
             ))}
           </ul>
