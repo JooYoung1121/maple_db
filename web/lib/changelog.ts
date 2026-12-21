@@ -15,6 +15,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.39.0",
+    date: "2026-12-21",
+    type: "minor",
+    title: "트리 배치 미리보기 — 장비 · 소비 · 설치 · 기타 아이템 전부 고르기",
+    pages: ["/guild/tree-contest/preview"],
+    features: [
+      { category: "길드", items: [
+        "트리 배치 미리보기에서 장비 · 소비 · 설치 · 기타 탭으로 메이플랜드 아이템을 검색 없이 둘러보고 놓을 수 있습니다.",
+        "검색 결과가 30개에서 끊기지 않고 '더 보기'로 이어서 볼 수 있고, 전체 개수를 보여 줍니다.",
+        "아이템 목록 API에 인벤토리 탭 필터(inv=equip·use·setup·etc)를 추가했습니다.",
+      ] },
+    ],
+  },
+  {
     version: "4.38.0",
     date: "2026-12-21",
     type: "minor",

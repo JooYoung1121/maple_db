@@ -74,6 +74,15 @@ def list_item_categories():
         conn.close()
 
 
+INVENTORY_RANGES = {
+    "equip": (1_000_000, 2_000_000),
+    "use": (2_000_000, 3_000_000),
+    "setup": (3_000_000, 4_000_000),
+    "etc": (4_000_000, 5_000_000),
+    "cash": (5_000_000, 6_000_000),
+}
+
+
 @router.get("/items")
 def list_items(
     page: int = Query(default=1, ge=1),
@@ -88,6 +97,7 @@ def list_items(
     mapleland_only: bool = Query(default=True),
     equipment_only: bool = Query(default=False),
     include_common: bool = Query(default=True),
+    inv: Optional[str] = Query(default=None, description="인벤토리 탭: equip · use · setup · etc · cash (아이템 ID 앞자리)"),
 ):
     offset = (page - 1) * per_page
     conditions = ["COALESCE(is_hidden, 0) = 0"]
@@ -113,6 +123,13 @@ def list_items(
         else:
             conditions.append("category = ?")
             params.append(category)
+    if inv:
+        # 메이플 아이템 ID 첫 자리가 인벤토리 탭이다: 1 장비 · 2 소비 · 3 설치 · 4 기타 · 5 캐시
+        if inv not in INVENTORY_RANGES:
+            raise HTTPException(status_code=422, detail="inv는 equip · use · setup · etc · cash 중 하나입니다")
+        lo, hi = INVENTORY_RANGES[inv]
+        conditions.append("id >= ? AND id < ?")
+        params.extend([lo, hi])
     if subcategory:
         conditions.append("subcategory = ?")
         params.append(subcategory)

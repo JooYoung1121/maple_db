@@ -21,6 +21,16 @@ const STORAGE_KEY = "tree-contest-preview-v1";
 const ICON_PCT = 8; // 크기 1 = 무대 너비의 8% (400px 무대에서 원래 아이콘 크기 32px)
 const EXPORT_W = 900;
 const EXPORT_H = 1200;
+type Inv = "all" | "equip" | "use" | "setup" | "etc";
+// 메이플 인벤토리 탭 = 아이템 ID 앞자리(1 장비 · 2 소비 · 3 설치 · 4 기타). 게임에서 떨어뜨릴 수 있는 건 전부 고를 수 있다.
+const INV_TABS: { key: Inv; label: string }[] = [
+  { key: "all", label: "전체" },
+  { key: "equip", label: "장비" },
+  { key: "use", label: "소비" },
+  { key: "setup", label: "설치" },
+  { key: "etc", label: "기타" },
+];
+const PAGE_SIZE = 40;
 const SUGGEST = ["트리", "선물", "루돌프", "눈사람", "눈송이", "사탕", "케이크", "하트", "별", "방울", "전구"];
 
 // 배경: 실제 게임 맵 「크리스마스의 언덕」 트리 (maplestory.io GMS v92 맵 렌더 209000002 · 209000001에서 잘라
@@ -53,6 +63,8 @@ export default function TreePreviewPage() {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Item[] | null>(null);
   const [searching, setSearching] = useState(false);
+  const [inv, setInv] = useState<Inv>("all");
+  const [found, setFound] = useState<{ q: string; inv: Inv; page: number; total: number } | null>(null);
   const [me, setMe] = useState<ContestMe | null>(null);
   const [team, setTeam] = useState<TeamLayout | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -133,15 +145,19 @@ export default function TreePreviewPage() {
     });
   };
 
-  const search = async (q: string) => {
+  /** 검색어가 없으면 고른 탭의 아이템을 차례로 둘러본다. more = 다음 페이지 이어 붙이기 */
+  const search = async (q: string, tab: Inv = inv, more = false) => {
     const text = q.trim();
     setQuery(q);
-    if (!text) return;
-    setSearching(true);
+    setInv(tab);
+    if (!text && tab === "all") { setResults(null); setFound(null); return; }
+    const page = more && found ? found.page + 1 : 1;
+    setSearching(!more);
     setError(null);
     try {
-      const res = await getItems({ q: text, per_page: 30 });
-      setResults(res.items);
+      const res = await getItems({ q: text || undefined, inv: tab === "all" ? undefined : tab, per_page: PAGE_SIZE, page });
+      setResults((prev) => (more && prev ? [...prev, ...res.items] : res.items));
+      setFound({ q: text, inv: tab, page, total: res.total });
     } catch {
       setError("아이템 검색에 실패했어요. 잠시 뒤 다시 해 주세요.");
     } finally {
@@ -347,13 +363,25 @@ export default function TreePreviewPage() {
         {/* 도구 */}
         <div className="space-y-4">
           <div className="pixel-panel p-4">
-            <h2 className="font-pixel font-bold mb-2">🔍 장식 아이템 고르기</h2>
+            <h2 className="font-pixel font-bold mb-1">🔍 아이템 고르기</h2>
+            <p className="text-xs text-dim mb-2">장비 · 소비 · 설치 · 기타 아이템 전부 놓을 수 있어요. 탭을 누르면 검색 없이 둘러볼 수 있어요.</p>
+            <div className="flex flex-wrap gap-1.5 mb-2">
+              {INV_TABS.map((t) => (
+                <button
+                  key={t.key}
+                  onClick={() => search(query, t.key)}
+                  className={`pixel-btn px-2.5 py-1 text-xs ${inv === t.key ? "" : "opacity-60"}`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
             <div className="flex gap-2">
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && search(query)}
-                placeholder="아이템 이름 (예: 선물)"
+                placeholder="아이템 이름 (예: 선물, 엘릭서, 의자)"
                 className="pixel-input px-3 py-2 text-sm flex-1 min-w-0"
               />
               <button onClick={() => search(query)} className="pixel-btn px-3 py-2 text-sm shrink-0">검색</button>
@@ -367,10 +395,12 @@ export default function TreePreviewPage() {
               {searching ? (
                 <p className="text-xs text-dim">찾는 중…</p>
               ) : results === null ? (
-                <p className="text-xs text-dim">루디가 파는 장식 이름이나, 드롭할 내 아이템 이름을 검색하세요.</p>
+                <p className="text-xs text-dim">드롭할 아이템 이름을 검색하거나, 위 탭에서 종류를 골라 둘러보세요.</p>
               ) : results.length === 0 ? (
                 <p className="text-xs text-dim">찾은 아이템이 없어요.</p>
               ) : (
+                <>
+                {found && <p className="text-xs text-dim mb-1.5">{found.total.toLocaleString()}개 중 {results.length}개</p>}
                 <div className="grid grid-cols-5 sm:grid-cols-6 md:grid-cols-5 gap-1.5 max-h-72 overflow-y-auto">
                   {results.map((it) => (
                     <button
@@ -380,10 +410,25 @@ export default function TreePreviewPage() {
                       className="pixel-card aspect-square flex items-center justify-center p-1 hover:ring-2 hover:ring-maple"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={itemIconUrl(it.id)} alt={it.name_kr || it.name} loading="lazy" className="max-w-full max-h-full [image-rendering:pixelated]" />
+                      <img
+                        src={itemIconUrl(it.id)}
+                        alt={it.name_kr || it.name}
+                        loading="lazy"
+                        onError={(e) => { (e.currentTarget.parentElement as HTMLElement).style.display = "none"; }}
+                        className="max-w-full max-h-full [image-rendering:pixelated]"
+                      />
                     </button>
                   ))}
+                  {found && results.length < found.total && (
+                    <button
+                      onClick={() => search(found.q, found.inv, true)}
+                      className="pixel-card col-span-full py-1.5 text-xs hover:text-maple"
+                    >
+                      더 보기
+                    </button>
+                  )}
                 </div>
+                </>
               )}
             </div>
           </div>
