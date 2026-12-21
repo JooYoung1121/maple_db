@@ -15,6 +15,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.42.1",
+    date: "2026-12-21",
+    type: "patch",
+    title: "크리스마스 이벤트 정리 — 눈덩이굴리기 변경 · 스노우보드 드롭처 제보",
+    pages: ["/events"],
+    features: [
+      { category: "이벤트", items: [
+        "12/18 패치부터 눈덩이굴리기 이벤트 맵에서 하향 점프를 할 수 없다는 공식 변경을 추가했습니다.",
+        "올해 몬스터북을 바탕으로 한 스노우보드 드롭처 제보 37종을 보드별로 적었습니다. 게임 화면으로 확인한 값은 아닙니다.",
+        "빼 두었던 '아기 티폰'(스카이 스노우보드)을 제보로 다시 넣었습니다. 아시가루는 제보마다 보드 종류가 달라 둘 다 적었습니다.",
+      ] },
+    ],
+  },
+  {
     version: "4.42.0",
     date: "2026-12-21",
     type: "minor",
