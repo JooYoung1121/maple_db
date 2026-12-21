@@ -11,6 +11,7 @@ import {
   type ParticipantSpace,
 } from "@/lib/treeContest";
 import { AuthGate, ContestHeader, ErrorText, GuideHint, RulesBox, ScheduleBox } from "../Shared";
+import { TeamBoard } from "../TeamBoard";
 
 export default function TreeContestTeamPage() {
   const [me, setMe] = useState<ContestMe | null>(null);
@@ -294,6 +295,9 @@ function Space({ space, me, act }: { space: ParticipantSpace; me: ContestMe; act
         )}
       </div>
 
+      {/* 우리 팀만 보는 게시판 */}
+      <TeamBoard api={contestApi} />
+
       {/* 트리 배치 미리보기 */}
       <Link href="/guild/tree-contest/preview" className="pixel-panel p-4 flex items-center justify-between gap-3 hover:text-maple">
         <span>
@@ -351,7 +355,7 @@ function Space({ space, me, act }: { space: ParticipantSpace; me: ContestMe; act
       {/* 참가자 게시판 */}
       <div className="pixel-panel p-4">
         <h2 className="font-pixel font-bold mb-1">💬 참가자 게시판</h2>
-        <p className="text-xs text-dim mb-3">참가 팀원만 보고 쓸 수 있어요.</p>
+        <p className="text-xs text-dim mb-3">모든 참가 팀이 같이 보는 곳이에요. 우리 팀 작전은 위 🔒 팀 게시판에 써 주세요.</p>
         <div className="flex gap-2 mb-3">
           <input
             value={postText}

@@ -86,6 +86,9 @@ def test_events_keep_data_apart(conn):
     gc.run_action(conn, "newyear-2027", tc.submit_image, 1, JPEG, DURING)
     gc.run_action(conn, "newyear-2027", tc.cast_vote, 3, me["team"]["id"], DURING)
 
+    gc.run_action(conn, "newyear-2027", tc.add_team_post, 2, "광장 오른쪽에서 찍자")
+    assert gc.run_read(conn, "newyear-2027", tc.team_posts, 1)["posts"][0]["body"] == "광장 오른쪽에서 찍자"
+
     # 트리 콘테스트 쪽에는 아무것도 없다
     tree = tc.overview(conn, 1, datetime(2026, 12, 22, tzinfo=KST))
     assert tree["teams"] == [] and tree["me"]["nickname"] is None and tree["total_votes"] == 0

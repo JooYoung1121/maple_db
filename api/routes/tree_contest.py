@@ -152,6 +152,21 @@ def delete_post(post_id: int, request: Request):
     return {"ok": True}
 
 
+@router.get("/tree-contest/team-posts")
+def team_posts(request: Request):
+    return _run(tc.team_posts, current_user_id(request))
+
+
+@router.post("/tree-contest/team-posts")
+def add_team_post(body: PostBody, request: Request):
+    return _run(tc.add_team_post, current_user_id(request), body.body)
+
+
+@router.delete("/tree-contest/team-posts/{post_id}")
+def delete_team_post(post_id: int, request: Request):
+    return _run(tc.delete_team_post, current_user_id(request), post_id)
+
+
 @router.get("/tree-contest/layout")
 def get_layout(request: Request):
     return _run(tc.get_layout, current_user_id(request))
