@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { fmtKst, LOGIN_URL, type ContestMe, type ContestSettings } from "@/lib/treeContest";
+import { fmtKst, LOGIN_URL, type ContestMe, type ContestSettings, type NoticePhoto } from "@/lib/treeContest";
+import { NoticePhotos } from "./Photos";
 
 export function ContestHeader({ active }: { active: "vote" | "team" | "preview" | "guide" | "admin" }) {
   const tabs = [
@@ -56,13 +57,20 @@ export function ScheduleBox({ settings }: { settings: ContestSettings }) {
 
 const host = (s: ContestSettings) => s.host_label || "운영진";
 
-/** 관리자가 적은 공지 본문. 비어 있으면 숨김. */
-export function NoticeBox({ settings }: { settings: ContestSettings }) {
-  if (!settings.notice?.trim()) return null;
+/** 관리자가 적은 공지 본문 + 공지 사진(포스터 · 진행 사진). 둘 다 비어 있으면 숨김. */
+export function NoticeBox({ settings, photos, photoUrl }: {
+  settings: ContestSettings;
+  photos?: NoticePhoto[];
+  photoUrl?: (id: number) => string;
+}) {
+  const text = settings.notice?.trim();
+  const hasPhotos = !!(photos?.length && photoUrl);
+  if (!text && !hasPhotos) return null;
   return (
     <div className="pixel-panel p-4 mb-4 text-sm">
       <div className="text-xs text-maple font-semibold mb-2">📣 공지</div>
-      <p className="whitespace-pre-wrap leading-relaxed text-ink">{settings.notice}</p>
+      {text && <p className="whitespace-pre-wrap leading-relaxed text-ink">{settings.notice}</p>}
+      {hasPhotos && <NoticePhotos photos={photos} url={photoUrl!} />}
     </div>
   );
 }

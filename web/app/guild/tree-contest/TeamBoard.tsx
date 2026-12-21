@@ -2,11 +2,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { TeamBoard as Board } from "@/lib/treeContest";
+import { PhotoPickerRow, PhotoStrip, usePhotoPicker } from "./Photos";
 
 type BoardApi = {
   teamPosts: () => Promise<Board>;
-  addTeamPost: (body: string) => Promise<Board>;
+  addTeamPost: (body: string, photoIds?: number[]) => Promise<Board>;
   deleteTeamPost: (id: number) => Promise<Board>;
+  uploadPhoto: (scope: "board" | "team", blob: Blob) => Promise<{ id: number }>;
+  photoUrl: (id: number) => string;
 };
 
 const POLL_MS = 30_000; // 팀원이 쓴 글을 새로고침 없이 보도록
@@ -17,6 +20,8 @@ export function TeamBoard({ api, compact = false }: { api: BoardApi; compact?: b
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const upload = useCallback((blob: Blob) => api.uploadPhoto("team", blob), [api]);
+  const picker = usePhotoPicker(upload);
 
   const load = useCallback(() => {
     api.teamPosts().then(setBoard).catch((e) => setError(String(e.message)));
@@ -42,8 +47,11 @@ export function TeamBoard({ api, compact = false }: { api: BoardApi; compact?: b
   };
   const submit = async () => {
     const body = text.trim();
-    if (!body || busy) return;
-    if (await run(() => api.addTeamPost(body))) setText("");
+    if ((!body && picker.ids.length === 0) || busy || picker.busy) return;
+    if (await run(() => api.addTeamPost(body, picker.ids))) {
+      setText("");
+      picker.reset();
+    }
   };
 
   return (
@@ -63,9 +71,16 @@ export function TeamBoard({ api, compact = false }: { api: BoardApi; compact?: b
           placeholder="예: 꼭대기에 별, 왼쪽엔 양말 3개! 밤 10시에 크리스마스의 언덕 2채널 (1000자)"
           className="pixel-input px-3 py-2 text-sm"
         />
+        <PhotoPickerRow picker={picker} url={api.photoUrl} />
         <div className="flex items-center gap-2">
-          <button onClick={submit} disabled={busy || !text.trim()} className="pixel-btn px-4 py-1.5 text-sm disabled:opacity-50">쓰기</button>
-          <span className="text-[11px] text-dim">Ctrl/⌘ + Enter로도 올라가요</span>
+          <button
+            onClick={submit}
+            disabled={busy || picker.busy || (!text.trim() && picker.ids.length === 0)}
+            className="pixel-btn px-4 py-1.5 text-sm disabled:opacity-50"
+          >
+            쓰기
+          </button>
+          <span className="text-[11px] text-dim">Ctrl/⌘ + Enter로도 올라가요 · 사진은 우리 팀만 봐요</span>
         </div>
       </div>
       {error && <p className="text-sm text-red-500 mb-2">{error}</p>}
@@ -87,7 +102,8 @@ export function TeamBoard({ api, compact = false }: { api: BoardApi; compact?: b
                   삭제
                 </button>
               )}
-              <p className="text-ink whitespace-pre-line break-words mt-0.5">{p.body}</p>
+              {p.body && <p className="text-ink whitespace-pre-line break-words mt-0.5">{p.body}</p>}
+              <PhotoStrip ids={p.photos ?? []} url={api.photoUrl} />
             </li>
           ))}
         </ul>

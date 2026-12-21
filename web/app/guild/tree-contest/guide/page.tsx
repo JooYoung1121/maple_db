@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { contestApi, fmtKst, type ContestSettings } from "@/lib/treeContest";
+import { contestApi, fmtKst, type ContestSettings, type NoticePhoto } from "@/lib/treeContest";
 import { ContestHeader, NoticeBox } from "../Shared";
 
 // 참가 방법 — 실제 화면 캡처(목업 데이터, 모바일 375px)로 어디를 누르면 되는지 보여 준다.
@@ -61,12 +61,13 @@ function Step({ n, title, who, children }: { n: number; title: string; who: Who[
 
 export default function TreeContestGuidePage() {
   const [settings, setSettings] = useState<ContestSettings>(DEFAULT_SETTINGS);
+  const [noticePhotos, setNoticePhotos] = useState<NoticePhoto[]>([]);
   const [status, setStatus] = useState("");
   const [fallback, setFallback] = useState("");
   const fallbackRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
-    contestApi.overview().then((ov) => setSettings(ov.settings)).catch(() => {});
+    contestApi.overview().then((ov) => { setSettings(ov.settings); setNoticePhotos(ov.notice_photos ?? []); }).catch(() => {});
   }, []);
   useEffect(() => {
     if (fallback) { fallbackRef.current?.focus(); fallbackRef.current?.select(); }
@@ -111,7 +112,7 @@ ${url}`;
   return (
     <div className="max-w-3xl mx-auto">
       <ContestHeader active="guide" />
-      <NoticeBox settings={settings} />
+      <NoticeBox settings={settings} photos={noticePhotos} photoUrl={contestApi.photoUrl} />
 
       <div className="pixel-panel p-4 sm:p-5 mb-4">
         <p className="text-xs text-maple font-semibold">참가 방법 · 화면으로 보기</p>

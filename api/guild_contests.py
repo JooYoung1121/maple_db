@@ -176,6 +176,7 @@ def delete_event(conn, key: str) -> None:
     if conn.execute("SELECT 1 FROM tree_contest_people WHERE contest=? LIMIT 1", (key,)).fetchone():
         raise tc.ContestError(409, "참가 기록이 있는 이벤트는 지울 수 없습니다.")
     conn.execute("DELETE FROM tree_contest_settings WHERE contest=?", (key,))
+    conn.execute("DELETE FROM tree_contest_photos WHERE contest=?", (key,))
     conn.execute("DELETE FROM guild_contests WHERE key=?", (key,))
     conn.commit()
 

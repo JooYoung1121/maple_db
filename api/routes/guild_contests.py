@@ -12,7 +12,8 @@ from api import guild_contests as gc
 from api import tree_contest as tc
 from api.routes.auth import current_user_id
 from api.routes.tree_contest import (
-    JoinBody, KickBody, NicknameBody, PostBody, TeamActionBody, TeamBody, VoteBody, _require_admin,
+    CaptionBody, JoinBody, KickBody, NicknameBody, PostBody, TeamActionBody, TeamBody, VoteBody, _require_admin,
+    photo_response, read_image,
 )
 from crawler.db import get_connection
 
@@ -106,6 +107,25 @@ def admin_remove_person(key: str, user_id: int, request: Request):
     return {"ok": True}
 
 
+@router.post("/guild-contests/admin/{key}/notice-photos")
+async def admin_add_notice_photo(key: str, request: Request, caption: str = ""):
+    _require_admin(request)
+    data = await read_image(request)
+    return {"notice_photos": _run(gc.admin_run, key, tc.admin_add_notice_photo, data, caption)}
+
+
+@router.put("/guild-contests/admin/{key}/notice-photos/{photo_id}")
+def admin_update_notice_photo(key: str, photo_id: int, body: CaptionBody, request: Request):
+    _require_admin(request)
+    return {"notice_photos": _run(gc.admin_run, key, tc.admin_update_notice_photo, photo_id, body.caption)}
+
+
+@router.delete("/guild-contests/admin/{key}/notice-photos/{photo_id}")
+def admin_delete_notice_photo(key: str, photo_id: int, request: Request):
+    _require_admin(request)
+    return {"notice_photos": _run(gc.admin_run, key, tc.admin_delete_notice_photo, photo_id)}
+
+
 # ── 공개 ────────────────────────────────────────────────
 @router.get("/guild-contests")
 def list_events():
@@ -174,7 +194,7 @@ def team_posts(key: str, request: Request):
 
 @router.post("/guild-contests/{key}/team-posts")
 def add_team_post(key: str, body: PostBody, request: Request):
-    return _run(gc.run_action, key, tc.add_team_post, current_user_id(request), body.body)
+    return _run(gc.run_action, key, tc.add_team_post, current_user_id(request), body.body, body.photo_ids)
 
 
 @router.delete("/guild-contests/{key}/team-posts/{post_id}")
@@ -184,7 +204,7 @@ def delete_team_post(key: str, post_id: int, request: Request):
 
 @router.post("/guild-contests/{key}/posts")
 def add_post(key: str, body: PostBody, request: Request):
-    _run(gc.run_action, key, tc.add_post, current_user_id(request), body.body)
+    _run(gc.run_action, key, tc.add_post, current_user_id(request), body.body, body.photo_ids)
     return {"ok": True}
 
 
@@ -192,3 +212,15 @@ def add_post(key: str, body: PostBody, request: Request):
 def delete_post(key: str, post_id: int, request: Request):
     _run(gc.run_action, key, tc.delete_post, current_user_id(request), post_id)
     return {"ok": True}
+
+
+@router.post("/guild-contests/{key}/photos")
+async def upload_photo(key: str, request: Request, scope: str = "board"):
+    data = await read_image(request)
+    return _run(gc.run_action, key, tc.upload_photo, current_user_id(request), scope, data)
+
+
+@router.get("/guild-contests/{key}/photos/{photo_id}")
+def get_photo(key: str, photo_id: int, request: Request):
+    # 임시 저장 이벤트의 공지 사진도 관리자 화면 미리보기에서 보이도록 상태는 따지지 않는다(이벤트 존재만 확인)
+    return photo_response(*_run(gc.admin_run, key, tc.get_photo, current_user_id(request), photo_id))

@@ -143,6 +143,16 @@ def ensure_tables(conn: sqlite3.Connection) -> None:
             created_at TEXT DEFAULT (datetime('now'))
         );
         CREATE INDEX IF NOT EXISTS idx_tree_contest_team_posts ON tree_contest_team_posts (contest, team_id, id);
+        CREATE TABLE IF NOT EXISTS tree_contest_photos (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            contest TEXT NOT NULL,
+            scope TEXT NOT NULL,             -- notice(공지) · board(참가자 게시판) · team(팀 게시판)
+            team_id INTEGER, post_id INTEGER, user_id INTEGER,
+            caption TEXT NOT NULL DEFAULT '',
+            mime TEXT NOT NULL, data BLOB NOT NULL,
+            created_at TEXT DEFAULT (datetime('now'))
+        );
+        CREATE INDEX IF NOT EXISTS idx_tree_contest_photos ON tree_contest_photos (contest, scope, post_id);
         """
     )
     conn.commit()
@@ -366,6 +376,7 @@ def overview(conn, uid: Optional[int], now: Optional[datetime] = None) -> dict:
         "teams": teams,
         "total_votes": total_votes,
         "results": results(conn) if ph["vote_ended"] else None,
+        "notice_photos": notice_photos(conn),
         "me": my_status(conn, uid),
     }
     return out
@@ -403,15 +414,18 @@ def participant_space(conn, uid: Optional[int], now: Optional[datetime] = None) 
            WHERE p.contest=? ORDER BY p.id DESC LIMIT 100""",
         (_cur(),),
     ).fetchall()
-    return {
+    out = {
         "settings": {k: settings[k] for k in PUBLIC_SETTINGS},
         "phase": phase(settings, now),
         "prize": prize_summary(conn, settings),
         "teams": [_team_public(conn, t, settings) for t in _teams(conn)],
         "posts": [{"id": p["id"], "body": p["body"], "created_at": p["created_at"],
                    "nickname": p["nickname"], "mine": p["user_id"] == uid} for p in posts],
+        "notice_photos": notice_photos(conn),
         "me": my_status(conn, uid),
     }
+    _attach_photos(conn, "board", out["posts"])
+    return out
 
 
 # ── 참가 ────────────────────────────────────────────────
@@ -514,6 +528,7 @@ def _remove_member(conn, team, user_id: int) -> None:
         conn.execute("DELETE FROM tree_contest_teams WHERE id=?", (team["id"],))
         conn.execute("DELETE FROM tree_contest_layouts WHERE contest=? AND team_id=?", (_cur(), team["id"]))
         conn.execute("DELETE FROM tree_contest_team_posts WHERE contest=? AND team_id=?", (_cur(), team["id"]))
+        conn.execute("DELETE FROM tree_contest_photos WHERE contest=? AND scope='team' AND team_id=?", (_cur(), team["id"]))
     elif team["leader_user_id"] == user_id:
         conn.execute("UPDATE tree_contest_teams SET leader_user_id=? WHERE id=?", (rest[0]["user_id"], team["id"]))
 
@@ -627,17 +642,19 @@ def cast_vote(conn, uid: Optional[int], team_id: int, now: Optional[datetime] = 
     return my_status(conn, uid)
 
 
-def add_post(conn, uid: Optional[int], body: str) -> None:
+def add_post(conn, uid: Optional[int], body: str, photo_ids: Optional[list] = None) -> None:
     require_guild_member(conn, uid)
     if not _team_of(conn, uid):
         raise ContestError(403, "참가 팀에 속한 길드원만 글을 쓸 수 있습니다.")
     text = (body or "").strip()
-    if not 1 <= len(text) <= 500:
-        raise ContestError(400, "글은 1~500자로 써 주세요.")
-    conn.execute(
+    ids = _check_photo_ids(conn, uid, "board", None, photo_ids)
+    if len(text) > 500 or (not text and not ids):
+        raise ContestError(400, "글은 1~500자로 써 주세요(사진만 올려도 됩니다).")
+    cur = conn.execute(
         "INSERT INTO tree_contest_posts (contest, user_id, body, created_at) VALUES (?, ?, ?, ?)",
         (_cur(), uid, text, now_kst().strftime("%Y-%m-%d %H:%M:%S")),
     )
+    _bind_photos(conn, ids, cur.lastrowid)
     conn.commit()
 
 
@@ -646,6 +663,7 @@ def delete_post(conn, uid: Optional[int], post_id: int) -> None:
     cur = conn.execute("DELETE FROM tree_contest_posts WHERE contest=? AND id=? AND user_id=?", (_cur(), post_id, uid))
     if cur.rowcount == 0:
         raise ContestError(404, "지울 수 있는 글이 없습니다.")
+    conn.execute("DELETE FROM tree_contest_photos WHERE contest=? AND scope='board' AND post_id=?", (_cur(), post_id))
     conn.commit()
 
 
@@ -666,25 +684,26 @@ def team_posts(conn, uid: Optional[int]) -> dict:
            WHERE p.contest=? AND p.team_id=? ORDER BY p.id DESC LIMIT 200""",
         (_cur(), team["id"]),
     ).fetchall()
-    return {
-        "team": team["name"],
-        "posts": [{"id": r["id"], "body": r["body"], "created_at": r["created_at"],
-                   "nickname": r["nickname"], "mine": r["user_id"] == uid} for r in rows],
-    }
+    posts = [{"id": r["id"], "body": r["body"], "created_at": r["created_at"],
+              "nickname": r["nickname"], "mine": r["user_id"] == uid} for r in rows]
+    _attach_photos(conn, "team", posts)
+    return {"team": team["name"], "posts": posts}
 
 
-def add_team_post(conn, uid: Optional[int], body: str) -> dict:
+def add_team_post(conn, uid: Optional[int], body: str, photo_ids: Optional[list] = None) -> dict:
     require_guild_member(conn, uid)
     team = _team_of(conn, uid)
     if not team:
         raise ContestError(403, "팀에 속한 길드원만 팀 게시판에 쓸 수 있습니다.")
     text = (body or "").strip()
-    if not 1 <= len(text) <= TEAM_POST_MAX:
-        raise ContestError(400, f"글은 1~{TEAM_POST_MAX}자로 써 주세요.")
-    conn.execute(
+    ids = _check_photo_ids(conn, uid, "team", team["id"], photo_ids)
+    if len(text) > TEAM_POST_MAX or (not text and not ids):
+        raise ContestError(400, f"글은 1~{TEAM_POST_MAX}자로 써 주세요(사진만 올려도 됩니다).")
+    cur = conn.execute(
         "INSERT INTO tree_contest_team_posts (contest, team_id, user_id, body, created_at) VALUES (?, ?, ?, ?, ?)",
         (_cur(), team["id"], uid, text, now_kst().strftime("%Y-%m-%d %H:%M:%S")),
     )
+    _bind_photos(conn, ids, cur.lastrowid)
     conn.commit()
     return team_posts(conn, uid)
 
@@ -698,6 +717,7 @@ def delete_team_post(conn, uid: Optional[int], post_id: int) -> dict:
     )
     if cur.rowcount == 0:
         raise ContestError(404, "지울 수 있는 글이 없습니다.")
+    conn.execute("DELETE FROM tree_contest_photos WHERE contest=? AND scope='team' AND post_id=?", (_cur(), post_id))
     conn.commit()
     return team_posts(conn, uid)
 
@@ -798,6 +818,7 @@ def admin_view(conn, now: Optional[datetime] = None) -> dict:
         "people": [dict(r) for r in people],
         "total_votes": conn.execute("SELECT COUNT(*) AS n FROM tree_contest_votes WHERE contest=?", (_cur(),)).fetchone()["n"],
         "results": results(conn) if ph["vote_ended"] else None,
+        "notice_photos": notice_photos(conn),
     }
 
 
@@ -815,6 +836,7 @@ def admin_team_action(conn, team_id: int, action: str, value=None) -> None:
         conn.execute("DELETE FROM tree_contest_layouts WHERE contest=? AND team_id=?", (_cur(), team_id))
         conn.execute("DELETE FROM tree_contest_members WHERE contest=? AND team_id=?", (_cur(), team_id))
         conn.execute("DELETE FROM tree_contest_team_posts WHERE contest=? AND team_id=?", (_cur(), team_id))
+        conn.execute("DELETE FROM tree_contest_photos WHERE contest=? AND scope='team' AND team_id=?", (_cur(), team_id))
         conn.execute("DELETE FROM tree_contest_teams WHERE id=?", (team_id,))
     else:
         raise ContestError(400, f"알 수 없는 작업: {action}")
@@ -828,3 +850,156 @@ def admin_remove_person(conn, user_id: int) -> None:
         _remove_member(conn, team, user_id)
     conn.execute("DELETE FROM tree_contest_people WHERE contest=? AND user_id=?", (_cur(), user_id))
     conn.commit()
+
+
+# ── 사진(공지 갤러리 · 게시판 첨부) ───────────────────────────
+# 올리는 순서: 사진을 먼저 올려 번호를 받고(아직 글에 안 붙은 상태), 글을 쓸 때 그 번호를 붙인다.
+# 글에 안 붙은 사진은 하루가 지나면 다음 업로드 때 지운다. 저장 공간 때문에 장수 제한을 둔다.
+PHOTO_SCOPES = ("board", "team")
+POST_PHOTO_MAX = 3          # 글 하나에 붙이는 사진
+NOTICE_PHOTO_MAX = 20       # 공지 갤러리
+USER_PHOTO_MAX = 60         # 한 사람이 이벤트 하나에 올리는 사진(글에 붙은 것 포함)
+CAPTION_MAX = 100
+
+
+def _check_image(data: bytes) -> str:
+    if not data:
+        raise ContestError(400, "사진이 비어 있습니다.")
+    if len(data) > MAX_IMAGE_BYTES:
+        raise ContestError(413, "사진은 4MB 이하로 올려 주세요.")
+    mime = detect_mime(data)
+    if not mime:
+        raise ContestError(400, "JPG · PNG · WEBP 사진만 올릴 수 있습니다.")
+    return mime
+
+
+def upload_photo(conn, uid: Optional[int], scope: str, data: bytes) -> dict:
+    """게시판에 붙일 사진을 먼저 올린다. 팀에 속한 사람만."""
+    require_guild_member(conn, uid)
+    if scope not in PHOTO_SCOPES:
+        raise ContestError(400, "사진을 붙일 곳이 올바르지 않습니다.")
+    team = _team_of(conn, uid)
+    if not team:
+        raise ContestError(403, "참가 팀에 속한 길드원만 사진을 올릴 수 있습니다.")
+    mime = _check_image(data)
+    conn.execute(
+        "DELETE FROM tree_contest_photos WHERE contest=? AND scope IN ('board','team') AND post_id IS NULL "
+        "AND created_at < datetime('now', '-1 day')",
+        (_cur(),),
+    )
+    used = conn.execute(
+        "SELECT COUNT(*) AS n FROM tree_contest_photos WHERE contest=? AND user_id=?", (_cur(), uid)
+    ).fetchone()["n"]
+    if used >= USER_PHOTO_MAX:
+        raise ContestError(409, f"사진은 한 사람당 {USER_PHOTO_MAX}장까지 올릴 수 있어요. 예전 글을 지우면 다시 올릴 수 있습니다.")
+    cur = conn.execute(
+        "INSERT INTO tree_contest_photos (contest, scope, team_id, user_id, mime, data) VALUES (?, ?, ?, ?, ?, ?)",
+        (_cur(), scope, team["id"] if scope == "team" else None, uid, mime, data),
+    )
+    conn.commit()
+    return {"id": cur.lastrowid}
+
+
+def _check_photo_ids(conn, uid: int, scope: str, team_id: Optional[int], photo_ids) -> list[int]:
+    ids = []
+    for raw in photo_ids or []:
+        try:
+            pid = int(raw)
+        except (TypeError, ValueError):
+            raise ContestError(400, "사진 번호가 올바르지 않습니다.")
+        if pid not in ids:
+            ids.append(pid)
+    if len(ids) > POST_PHOTO_MAX:
+        raise ContestError(400, f"사진은 글 하나에 {POST_PHOTO_MAX}장까지 붙일 수 있어요.")
+    for pid in ids:
+        row = conn.execute(
+            "SELECT scope, team_id, user_id, post_id FROM tree_contest_photos WHERE contest=? AND id=?",
+            (_cur(), pid),
+        ).fetchone()
+        if (not row or row["user_id"] != uid or row["scope"] != scope or row["post_id"] is not None
+                or (scope == "team" and row["team_id"] != team_id)):
+            raise ContestError(400, "붙일 수 없는 사진이 있습니다. 다시 올려 주세요.")
+    return ids
+
+
+def _bind_photos(conn, ids: list[int], post_id: int) -> None:
+    for pid in ids:
+        conn.execute("UPDATE tree_contest_photos SET post_id=? WHERE contest=? AND id=?", (post_id, _cur(), pid))
+
+
+def _attach_photos(conn, scope: str, posts: list[dict]) -> None:
+    by_post: dict[int, list[int]] = {p["id"]: [] for p in posts}
+    if by_post:
+        marks = ",".join("?" * len(by_post))
+        for r in conn.execute(
+            f"SELECT id, post_id FROM tree_contest_photos WHERE contest=? AND scope=? AND post_id IN ({marks}) ORDER BY id",
+            (_cur(), scope, *by_post),
+        ):
+            by_post[r["post_id"]].append(r["id"])
+    for p in posts:
+        p["photos"] = by_post.get(p["id"], [])
+
+
+def notice_photos(conn) -> list[dict]:
+    rows = conn.execute(
+        "SELECT id, caption FROM tree_contest_photos WHERE contest=? AND scope='notice' ORDER BY id",
+        (_cur(),),
+    ).fetchall()
+    return [{"id": r["id"], "caption": r["caption"]} for r in rows]
+
+
+def get_photo(conn, uid: Optional[int], photo_id: int) -> tuple[bytes, str]:
+    """공지 사진은 누구나. 참가자 게시판 사진은 참가 팀 사람만, 팀 게시판 사진은 그 팀만, 글에 안 붙은 사진은 올린 사람만."""
+    row = conn.execute("SELECT * FROM tree_contest_photos WHERE contest=? AND id=?", (_cur(), photo_id)).fetchone()
+    missing = ContestError(404, "사진이 없습니다.")
+    if not row:
+        raise missing
+    if row["scope"] != "notice":
+        require_guild_member(conn, uid)
+        team = _team_of(conn, uid)
+        if row["post_id"] is None:
+            ok = row["user_id"] == uid
+        elif row["scope"] == "board":
+            ok = team is not None
+        else:
+            ok = team is not None and team["id"] == row["team_id"]
+        if not ok:
+            raise missing
+    return bytes(row["data"]), row["mime"]
+
+
+def admin_add_notice_photo(conn, data: bytes, caption: str = "") -> list[dict]:
+    mime = _check_image(data)
+    caption = (caption or "").strip()[:CAPTION_MAX]
+    n = conn.execute(
+        "SELECT COUNT(*) AS n FROM tree_contest_photos WHERE contest=? AND scope='notice'", (_cur(),)
+    ).fetchone()["n"]
+    if n >= NOTICE_PHOTO_MAX:
+        raise ContestError(409, f"공지 사진은 {NOTICE_PHOTO_MAX}장까지 올릴 수 있어요. 안 쓰는 사진을 먼저 지워 주세요.")
+    conn.execute(
+        "INSERT INTO tree_contest_photos (contest, scope, caption, mime, data) VALUES (?, 'notice', ?, ?, ?)",
+        (_cur(), caption, mime, data),
+    )
+    conn.commit()
+    return notice_photos(conn)
+
+
+def admin_update_notice_photo(conn, photo_id: int, caption: str) -> list[dict]:
+    cur = conn.execute(
+        "UPDATE tree_contest_photos SET caption=? WHERE contest=? AND scope='notice' AND id=?",
+        ((caption or "").strip()[:CAPTION_MAX], _cur(), photo_id),
+    )
+    if cur.rowcount == 0:
+        raise ContestError(404, "공지 사진이 없습니다.")
+    conn.commit()
+    return notice_photos(conn)
+
+
+def admin_delete_notice_photo(conn, photo_id: int) -> list[dict]:
+    cur = conn.execute(
+        "DELETE FROM tree_contest_photos WHERE contest=? AND scope='notice' AND id=?", (_cur(), photo_id)
+    )
+    if cur.rowcount == 0:
+        raise ContestError(404, "공지 사진이 없습니다.")
+    conn.commit()
+    return notice_photos(conn)

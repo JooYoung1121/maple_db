@@ -51,7 +51,7 @@ export default function TreeContestVotePage() {
     <div className="max-w-5xl mx-auto">
       <ContestHeader active="vote" />
       <GuideHint />
-      <NoticeBox settings={settings} />
+      <NoticeBox settings={settings} photos={data.notice_photos} photoUrl={contestApi.photoUrl} />
       <ScheduleBox settings={settings} />
       <RulesBox settings={settings} />
       <AuthGate me={me} next="/guild/tree-contest" />

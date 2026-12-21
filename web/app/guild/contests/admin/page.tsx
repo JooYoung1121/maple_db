@@ -13,6 +13,7 @@ import {
 } from "@/lib/treeContest";
 import { ErrorText } from "../../tree-contest/Shared";
 import { EventsHeader, StatusBadge } from "../EventParts";
+import { NoticePhotoAdmin } from "../../tree-contest/Photos";
 
 const PW_KEY = "guild_contests_admin_pw";
 const TREE_KEY = "xmas-tree-2026";
@@ -301,6 +302,18 @@ function Editor({ pw, eventKey, onChanged, onDeleted }: { pw: string; eventKey: 
             <textarea value={form.rules} onChange={(e) => set("rules", e.target.value)} rows={5} maxLength={3000} className="pixel-input px-3 py-2 text-sm" />
           </label>
         </div>
+      </div>
+
+      <div className="pixel-panel p-4">
+        <h2 className="font-pixel font-bold mb-1">🖼️ 공지 사진</h2>
+        <p className="text-xs text-dim mb-3">포스터나 진행 상황 사진을 올리면 이벤트 페이지 공지 아래에 보여요. 올리면 바로 저장됩니다(아래 &lsquo;💾 저장&rsquo; 버튼과 따로).</p>
+        <NoticePhotoAdmin
+          photos={data.notice_photos ?? []}
+          url={eventsApi.of(eventKey).photoUrl}
+          add={(blob, caption) => eventsApi.admin.photos(eventKey).addNoticePhoto(pw, blob, caption)}
+          update={(id, caption) => eventsApi.admin.photos(eventKey).updateNoticePhoto(pw, id, caption)}
+          remove={(id) => eventsApi.admin.photos(eventKey).removeNoticePhoto(pw, id)}
+        />
       </div>
 
       <div className="pixel-panel p-4">

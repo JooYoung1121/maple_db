@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { contestApi, fmtKst, type AdminView } from "@/lib/treeContest";
 import { ContestHeader, ErrorText } from "../Shared";
+import { NoticePhotoAdmin } from "../Photos";
 
 const PW_KEY = "tree_contest_admin_pw";
 
@@ -152,6 +153,18 @@ export default function TreeContestAdminPage() {
             </div>
             <p className="text-xs text-dim mt-2">시각은 KST, 형식은 2026-12-24T23:00:00 입니다. 저장하면 배포 없이 바로 반영돼요.</p>
             <button onClick={saveSettings} className="pixel-btn px-4 py-2 text-sm mt-3">설정 저장</button>
+          </div>
+
+          <div className="pixel-panel p-4">
+            <h2 className="font-pixel font-bold mb-1">🖼️ 공지 사진</h2>
+            <p className="text-xs text-dim mb-3">포스터나 진행 상황 사진을 올리면 투표 · 참가 방법 페이지의 공지 아래에 보여요. 로그인하지 않은 사람도 볼 수 있습니다.</p>
+            <NoticePhotoAdmin
+              photos={data.notice_photos ?? []}
+              url={contestApi.photoUrl}
+              add={(blob, caption) => contestApi.admin.addNoticePhoto(pw, blob, caption)}
+              update={(id, caption) => contestApi.admin.updateNoticePhoto(pw, id, caption)}
+              remove={(id) => contestApi.admin.removeNoticePhoto(pw, id)}
+            />
           </div>
 
           <div className="pixel-panel p-4">

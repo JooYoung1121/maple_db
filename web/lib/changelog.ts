@@ -15,6 +15,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.41.0",
+    date: "2026-12-21",
+    type: "minor",
+    title: "이벤트 공지 사진 · 게시판 사진 첨부",
+    pages: ["/guild/tree-contest", "/guild/tree-contest/team", "/guild/contests"],
+    features: [
+      { category: "길드", items: [
+        "관리자가 이벤트 공지에 포스터나 진행 상황 사진을 올릴 수 있습니다(최대 20장, 사진마다 설명). 공지 아래 갤러리로 보이고 누르면 크게 볼 수 있습니다.",
+        "참가자 게시판과 🔒 팀 게시판 글에 사진을 3장까지 붙일 수 있습니다. 사진만 올려도 됩니다.",
+        "팀 게시판 사진은 그 팀원만, 참가자 게시판 사진은 참가 팀 사람만 볼 수 있습니다. 큰 사진은 올리기 전에 자동으로 줄입니다.",
+      ] },
+    ],
+  },
+  {
     version: "4.40.0",
     date: "2026-12-21",
     type: "minor",
