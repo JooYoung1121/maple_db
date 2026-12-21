@@ -4,6 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 import { contestApi, fmtKst, type AdminView } from "@/lib/treeContest";
 import { ContestHeader, ErrorText } from "../Shared";
 import { NoticePhotoAdmin } from "../Photos";
+import { DateTimeField, ScheduleWarnings, scheduleWarnings } from "../DateTimeField";
+
+const DATE_FIELDS = [
+  ["team_deadline", "팀 신청 마감 (팀 만들기·들어가기)", "이 시각까지 새 팀을 만들거나 팀에 들어갈 수 있어요."],
+  ["submit_deadline", "이미지 제출·팀 구성 마감", "이 시각까지 팀장이 트리 이미지를 올려요. 팀 나가기·빼기도 이때까지."],
+  ["vote_open", "투표 시작", "이 시각부터 길드원이 투표할 수 있어요."],
+  ["vote_close", "투표 마감 (이 시각 포함)", "이 시각이 지나면 득표수와 순위가 공개돼요."],
+] as const;
 
 const PW_KEY = "tree_contest_admin_pw";
 
@@ -97,13 +105,16 @@ export default function TreeContestAdminPage() {
           </div>
 
           <div className="pixel-panel p-4">
-            <h2 className="font-pixel font-bold mb-3">⚙️ 설정</h2>
+            <h2 className="font-pixel font-bold mb-1">⚙️ 설정</h2>
+            <p className="text-xs text-dim mb-3">📅 일정은 달력에서 날짜를, 옆에서 시·분을 고르면 돼요. 모든 시각은 한국 시간입니다.</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm mb-3">
+              {DATE_FIELDS.map(([key, label, hint]) => (
+                <DateTimeField key={key} label={label} hint={hint} value={form[key]} onChange={(v) => setForm((f) => ({ ...f, [key]: v }))} />
+              ))}
+            </div>
+            <div className="mb-3"><ScheduleWarnings items={scheduleWarnings(form)} /></div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
               {([
-                ["team_deadline", "팀 신청 마감 (팀 만들기·들어가기)"],
-                ["submit_deadline", "이미지 제출·팀 구성 마감"],
-                ["vote_open", "투표 시작"],
-                ["vote_close", "투표 마감 (이 시각 포함)"],
                 ["first_prize", "1등 상품"],
                 ["team_min", "팀 최소 인원"],
                 ["host_label", "운영진 이름 (규칙 · 상금 문구)"],
@@ -113,7 +124,7 @@ export default function TreeContestAdminPage() {
                   <input
                     value={form[key]}
                     onChange={(e) => setForm({ ...form, [key]: e.target.value })}
-                    className="pixel-input px-3 py-2 text-sm font-mono"
+                    className="pixel-input px-3 py-2 text-sm"
                   />
                 </label>
               ))}
@@ -151,7 +162,7 @@ export default function TreeContestAdminPage() {
                 />
               </label>
             </div>
-            <p className="text-xs text-dim mt-2">시각은 KST, 형식은 2026-12-24T23:00:00 입니다. 저장하면 배포 없이 바로 반영돼요.</p>
+            <p className="text-xs text-dim mt-2">&lsquo;설정 저장&rsquo;을 눌러야 반영돼요. 저장하면 배포 없이 바로 사이트에 보입니다.</p>
             <button onClick={saveSettings} className="pixel-btn px-4 py-2 text-sm mt-3">설정 저장</button>
           </div>
 
@@ -211,7 +222,9 @@ export default function TreeContestAdminPage() {
           </div>
 
           <div className="pixel-panel p-4">
-            <h2 className="font-pixel font-bold mb-3">🔗 닉네임 연결 ({data.people.length})</h2>
+            <h2 className="font-pixel font-bold mb-1">🔗 닉네임 연결 ({data.people.length})</h2>
+            <p className="text-xs text-dim mb-3">참가자가 디스코드로 로그인한 뒤 참가자 공간의 &lsquo;1. 게임 닉네임 연결&rsquo;을 하면 여기에 생겨요. 게임 닉네임 · 디스코드 이름 · 소속 팀 순서로 보이고, 팀을 만들거나 들어가면 &lsquo;팀 없음&rsquo;이 팀 이름으로 바뀝니다.</p>
+            {data.people.length === 0 && <p className="text-sm text-dim">아직 닉네임을 등록한 사람이 없어요.</p>}
             <ul className="space-y-1 text-sm">
               {data.people.map((p) => (
                 <li key={p.user_id} className="flex flex-wrap items-center gap-3">

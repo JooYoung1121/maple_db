@@ -15,6 +15,21 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.42.0",
+    date: "2026-12-21",
+    type: "minor",
+    title: "이벤트 관리자 일정 입력을 달력 · 시간 고르기로",
+    pages: ["/guild/tree-contest/admin", "/guild/contests/admin"],
+    features: [
+      { category: "길드", items: [
+        "이벤트 관리자 화면에서 일정을 입력할 때 달력에서 날짜를, 목록에서 시·분을 고릅니다. '그날 끝까지(23:59)' 같은 버튼도 있습니다.",
+        "고른 시각이 언제인지(예: 12/24(목) 23:00 · 지금부터 3일 뒤)와 각 일정의 뜻을 바로 아래에 보여 줍니다.",
+        "팀 신청 마감이 제출 마감보다 늦는 등 일정 순서가 이상하면 경고합니다.",
+        "닉네임 연결 목록에 어떻게 생기는지 설명을 붙였습니다.",
+      ] },
+    ],
+  },
+  {
     version: "4.41.0",
     date: "2026-12-21",
     type: "minor",

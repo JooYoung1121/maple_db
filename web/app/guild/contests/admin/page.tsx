@@ -14,6 +14,7 @@ import {
 import { ErrorText } from "../../tree-contest/Shared";
 import { EventsHeader, StatusBadge } from "../EventParts";
 import { NoticePhotoAdmin } from "../../tree-contest/Photos";
+import { DateTimeField, ScheduleWarnings, scheduleWarnings } from "../../tree-contest/DateTimeField";
 
 const PW_KEY = "guild_contests_admin_pw";
 const TREE_KEY = "xmas-tree-2026";
@@ -330,13 +331,21 @@ function Editor({ pw, eventKey, onChanged, onDeleted }: { pw: string; eventKey: 
       </div>
 
       <div className="pixel-panel p-4">
-        <h2 className="font-pixel font-bold mb-3">📅 일정 · 상품</h2>
+        <h2 className="font-pixel font-bold mb-1">📅 일정 · 상품</h2>
+        <p className="text-xs text-dim mb-3">일정은 달력에서 날짜를, 옆에서 시·분을 고르면 돼요. 모든 시각은 한국 시간입니다.</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm mb-3">
+          {([
+            ["team_deadline", "팀 신청 마감", "이 시각까지 새 팀을 만들거나 팀에 들어갈 수 있어요.", f.teams],
+            ["submit_deadline", "이미지 제출 · 팀 구성 마감", "이 시각까지 팀장이 이미지를 올려요.", f.teams],
+            ["vote_open", "투표 시작", "이 시각부터 길드원이 투표할 수 있어요.", f.vote],
+            ["vote_close", "투표 마감 (이 시각 포함)", "이 시각이 지나면 득표수와 순위가 공개돼요.", f.vote],
+          ] as const).filter(([, , , on]) => on).map(([k, label, hint]) => (
+            <DateTimeField key={k} label={label} hint={hint} value={form[k]} onChange={(v) => set(k, v)} />
+          ))}
+        </div>
+        <div className="mb-3"><ScheduleWarnings items={scheduleWarnings(form, { teams: f.teams, vote: f.vote })} /></div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
           {([
-            ["team_deadline", "팀 신청 마감", f.teams],
-            ["submit_deadline", "이미지 제출 · 팀 구성 마감", f.teams],
-            ["vote_open", "투표 시작", f.vote],
-            ["vote_close", "투표 마감 (이 시각 포함)", f.vote],
             ["team_min", "팀 최소 인원", f.teams],
             ["first_prize", "1등 상품 (비우면 숨김)", true],
             ["entry_fee", "팀당 참가비 개수 (2등 60% · 3등 40%로 나눔)", f.fee],
@@ -344,7 +353,7 @@ function Editor({ pw, eventKey, onChanged, onDeleted }: { pw: string; eventKey: 
           ] as const).filter(([, , on]) => on).map(([k, label]) => (
             <label key={k} className="flex flex-col gap-1">
               <span className="text-xs text-dim">{label}</span>
-              <input value={form[k]} onChange={(e) => set(k, e.target.value)} className="pixel-input px-3 py-2 text-sm font-mono" />
+              <input value={form[k]} onChange={(e) => set(k, e.target.value)} className="pixel-input px-3 py-2 text-sm" />
             </label>
           ))}
           {f.teams && (
@@ -360,7 +369,6 @@ function Editor({ pw, eventKey, onChanged, onDeleted }: { pw: string; eventKey: 
             </label>
           )}
         </div>
-        <p className="text-xs text-dim mt-2">시각은 KST, 형식은 2027-01-10T23:00:00 입니다.</p>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
@@ -407,9 +415,11 @@ function Editor({ pw, eventKey, onChanged, onDeleted }: { pw: string; eventKey: 
               ))}
             </div>
           )}
-          {data.people.length > 0 && (
+          {f.teams && (
             <>
-              <h3 className="font-pixel font-bold mt-4 mb-2 text-sm">🔗 닉네임 연결 ({data.people.length})</h3>
+              <h3 className="font-pixel font-bold mt-4 mb-1 text-sm">🔗 닉네임 연결 ({data.people.length})</h3>
+              <p className="text-xs text-dim mb-2">참가자가 디스코드로 로그인한 뒤 참가자 공간의 &lsquo;1. 게임 닉네임 연결&rsquo;을 하면 여기에 생겨요. 게임 닉네임 · 디스코드 이름 · 소속 팀 순서로 보이고, 팀을 만들거나 들어가면 &lsquo;팀 없음&rsquo;이 팀 이름으로 바뀝니다.</p>
+              {data.people.length === 0 && <p className="text-sm text-dim">아직 닉네임을 등록한 사람이 없어요.</p>}
               <ul className="space-y-1 text-sm">
                 {data.people.map((p) => (
                   <li key={p.user_id} className="flex flex-wrap items-center gap-3">
