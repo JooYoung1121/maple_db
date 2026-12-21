@@ -23,6 +23,16 @@ export interface ContestSettings {
   host_label?: string;
   fee_note?: string;
   notice?: string;
+  /** 범용 이벤트(/guild/contests): 규칙(한 줄에 하나) · 기능 스위치 */
+  rules?: string;
+  features?: ContestFeatures;
+}
+
+export interface ContestFeatures {
+  teams: boolean;
+  image: boolean;
+  vote: boolean;
+  fee: boolean;
 }
 
 export interface ContestTeam {
@@ -138,8 +148,8 @@ export class ContestApiError extends Error {
   }
 }
 
-async function call<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE}/api/tree-contest${path}`, { credentials: "same-origin", ...init });
+async function request<T>(url: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(url, { credentials: "same-origin", ...init });
   if (!res.ok) {
     const body = await res.json().catch(() => null);
     throw new ContestApiError(res.status, (body && body.detail) || `요청 실패 (${res.status})`);
@@ -147,50 +157,123 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-function post<T>(path: string, body?: unknown, headers?: Record<string, string>): Promise<T> {
-  return call<T>(path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...headers },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
+/** 같은 참가·투표 엔진을 쓰는 API 묶음. base = "/api/tree-contest" 또는 "/api/guild-contests/{키}" */
+export function makeContestApi(base: string) {
+  const call = <T,>(path: string, init?: RequestInit) => request<T>(`${API_BASE}${base}${path}`, init);
+  const post = <T,>(path: string, body?: unknown, headers?: Record<string, string>) =>
+    call<T>(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...headers },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  return {
+    overview: () => call<ContestOverview>(""),
+    space: () => call<ParticipantSpace>("/space"),
+    registerNickname: (nickname: string) => post<ContestMe>("/nickname", { nickname }),
+    createTeam: (name: string) => post<ContestMe>("/teams", { name }),
+    joinTeam: (code: string) => post<ContestMe>("/teams/join", { code }),
+    leaveTeam: () => post<ContestMe>("/teams/leave"),
+    kick: (nickname: string) => post<ContestMe>("/teams/kick", { nickname }),
+    vote: (teamId: number) => post<ContestMe>("/vote", { team_id: teamId }),
+    addPost: (body: string) => post<{ ok: boolean }>("/posts", { body }),
+    deletePost: (id: number) => call<{ ok: boolean }>(`/posts/${id}`, { method: "DELETE" }),
+    uploadImage: (blob: Blob) =>
+      call<ContestMe>("/teams/image", { method: "POST", headers: { "Content-Type": blob.type || "image/jpeg" }, body: blob }),
+    layout: () => call<TeamLayout>("/layout"),
+    saveLayout: (layout: TreeLayout) =>
+      call<TeamLayout>("/layout", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ layout }),
+      }),
+    imageUrl: (teamId: number, stamp?: string | null) =>
+      `${API_BASE}${base}/teams/${teamId}/image${stamp ? `?v=${encodeURIComponent(stamp)}` : ""}`,
+    admin: {
+      view: (pw: string) => call<AdminView>("/admin", { headers: { "X-Admin-Password": pw } }),
+      settings: (pw: string, settings: Partial<AdminView["settings"]>) =>
+        call<{ settings: AdminView["settings"] }>("/admin/settings", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", "X-Admin-Password": pw },
+          body: JSON.stringify({ settings }),
+        }),
+      team: (pw: string, teamId: number, action: "fee_paid" | "reset_image" | "delete", value?: boolean) =>
+        post<{ ok: boolean }>(`/admin/teams/${teamId}`, { action, value }, { "X-Admin-Password": pw }),
+      removePerson: (pw: string, userId: number) =>
+        call<{ ok: boolean }>(`/admin/people/${userId}`, { method: "DELETE", headers: { "X-Admin-Password": pw } }),
+    },
+  };
 }
 
-export const contestApi = {
-  overview: () => call<ContestOverview>(""),
-  space: () => call<ParticipantSpace>("/space"),
-  registerNickname: (nickname: string) => post<ContestMe>("/nickname", { nickname }),
-  createTeam: (name: string) => post<ContestMe>("/teams", { name }),
-  joinTeam: (code: string) => post<ContestMe>("/teams/join", { code }),
-  leaveTeam: () => post<ContestMe>("/teams/leave"),
-  kick: (nickname: string) => post<ContestMe>("/teams/kick", { nickname }),
-  vote: (teamId: number) => post<ContestMe>("/vote", { team_id: teamId }),
-  addPost: (body: string) => post<{ ok: boolean }>("/posts", { body }),
-  deletePost: (id: number) => call<{ ok: boolean }>(`/posts/${id}`, { method: "DELETE" }),
-  uploadImage: (blob: Blob) =>
-    call<ContestMe>("/teams/image", { method: "POST", headers: { "Content-Type": blob.type || "image/jpeg" }, body: blob }),
-  layout: () => call<TeamLayout>("/layout"),
-  saveLayout: (layout: TreeLayout) =>
-    call<TeamLayout>("/layout", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ layout }),
-    }),
-  imageUrl: (teamId: number, stamp?: string | null) =>
-    `${API_BASE}/api/tree-contest/teams/${teamId}/image${stamp ? `?v=${encodeURIComponent(stamp)}` : ""}`,
+export const contestApi = makeContestApi("/api/tree-contest");
+
+// ── 길드 이벤트 플랫폼(/guild/contests) ─────────────────────
+export type EventStatus = "draft" | "published" | "ended";
+
+export interface EventSummary {
+  key: string;
+  title: string;
+  summary: string;
+  emoji: string;
+  status: EventStatus;
+  href: string;
+  features: ContestFeatures;
+  first_prize: string;
+  submit_deadline: string;
+  vote_close: string;
+  phase: ContestPhase;
+  updated_at: string;
+}
+
+export interface EventOverview extends ContestOverview {
+  event: EventSummary;
+}
+
+export interface EventAdminView extends AdminView {
+  event: EventSummary;
+}
+
+export interface EventMetaPatch {
+  title?: string;
+  summary?: string;
+  emoji?: string;
+  status?: EventStatus;
+  settings?: Partial<AdminView["settings"]>;
+}
+
+const adminHeaders = (pw: string) => ({ "Content-Type": "application/json", "X-Admin-Password": pw });
+const eventsUrl = (path: string) => `${API_BASE}/api/guild-contests${path}`;
+
+export const eventsApi = {
+  list: () => request<{ events: EventSummary[] }>(eventsUrl("")),
+  /** 이벤트 하나의 참가·투표 API (팀 만들기 · 투표 · 이미지 …) */
+  of: (key: string) => {
+    const api = makeContestApi(`/api/guild-contests/${encodeURIComponent(key)}`);
+    return { ...api, overview: () => request<EventOverview>(eventsUrl(`/${encodeURIComponent(key)}`)) };
+  },
   admin: {
-    view: (pw: string) => call<AdminView>("/admin", { headers: { "X-Admin-Password": pw } }),
-    settings: (pw: string, settings: Partial<AdminView["settings"]>) =>
-      call<{ settings: AdminView["settings"] }>("/admin/settings", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json", "X-Admin-Password": pw },
-        body: JSON.stringify({ settings }),
+    list: (pw: string) => request<{ events: EventSummary[] }>(eventsUrl("/admin/list"), { headers: adminHeaders(pw) }),
+    view: (pw: string, key: string) =>
+      request<EventAdminView>(eventsUrl(`/admin/${encodeURIComponent(key)}`), { headers: adminHeaders(pw) }),
+    create: (pw: string, body: { key: string; title: string; summary?: string; emoji?: string; settings?: EventMetaPatch["settings"] }) =>
+      request<EventAdminView>(eventsUrl("/admin"), { method: "POST", headers: adminHeaders(pw), body: JSON.stringify(body) }),
+    update: (pw: string, key: string, patch: EventMetaPatch) =>
+      request<EventAdminView>(eventsUrl(`/admin/${encodeURIComponent(key)}`), {
+        method: "PUT", headers: adminHeaders(pw), body: JSON.stringify(patch),
       }),
-    team: (pw: string, teamId: number, action: "fee_paid" | "reset_image" | "delete", value?: boolean) =>
-      post<{ ok: boolean }>(`/admin/teams/${teamId}`, { action, value }, { "X-Admin-Password": pw }),
-    removePerson: (pw: string, userId: number) =>
-      call<{ ok: boolean }>(`/admin/people/${userId}`, { method: "DELETE", headers: { "X-Admin-Password": pw } }),
+    remove: (pw: string, key: string) =>
+      request<{ ok: boolean }>(eventsUrl(`/admin/${encodeURIComponent(key)}`), { method: "DELETE", headers: adminHeaders(pw) }),
+    team: (pw: string, key: string, teamId: number, action: "fee_paid" | "reset_image" | "delete", value?: boolean) =>
+      request<{ ok: boolean }>(eventsUrl(`/admin/${encodeURIComponent(key)}/teams/${teamId}`), {
+        method: "POST", headers: adminHeaders(pw), body: JSON.stringify({ action, value }),
+      }),
+    removePerson: (pw: string, key: string, userId: number) =>
+      request<{ ok: boolean }>(eventsUrl(`/admin/${encodeURIComponent(key)}/people/${userId}`), {
+        method: "DELETE", headers: adminHeaders(pw),
+      }),
   },
 };
+
+export const STATUS_LABEL: Record<EventStatus, string> = { draft: "임시 저장", published: "진행 중", ended: "종료" };
 
 export const LOGIN_URL = (next: string) => `/api/auth/discord/login?next=${encodeURIComponent(next)}`;
 

@@ -1,0 +1,123 @@
+"""길드 이벤트 플랫폼 테스트 — 관리자 생성·발행·종료, 이벤트별 데이터 분리, 기능 스위치."""
+import sqlite3
+from datetime import datetime
+
+import pytest
+
+from api import guild_contests as gc
+from api import tree_contest as tc
+
+KST = tc.KST
+DURING = datetime(2027, 1, 5, 12, 0, tzinfo=KST)
+AFTER_VOTE = datetime(2027, 1, 20, 0, 0, tzinfo=KST)
+JPEG = b"\xff\xd8\xff\xe0" + b"0" * 100
+SETTINGS = {
+    "team_deadline": "2027-01-08T23:59:59",
+    "submit_deadline": "2027-01-10T23:00:00",
+    "vote_open": "2027-01-01T00:00:00",
+    "vote_close": "2027-01-12T23:59:59",
+    "team_min": 2,
+    "first_prize": "시조 5개",
+    "notice": "새해 이벤트 공지",
+    "rules": "규칙 하나\n규칙 둘",
+}
+
+
+@pytest.fixture
+def conn():
+    c = sqlite3.connect(":memory:")
+    c.row_factory = sqlite3.Row
+    c.execute("CREATE TABLE users (id INTEGER PRIMARY KEY, discord_id TEXT, username TEXT, global_name TEXT, guild_member INTEGER, guild_nick TEXT)")
+    for i in range(1, 8):
+        c.execute("INSERT INTO users VALUES (?, ?, ?, NULL, 1, ?)", (i, str(i), f"u{i}", f"길드{i}"))
+    gc.ensure_tables(c)
+    yield c
+    c.close()
+
+
+def err(fn, *a, **k):
+    with pytest.raises(tc.ContestError) as e:
+        fn(*a, **k)
+    return e.value.status
+
+
+def make(conn, key="newyear-2027", **settings):
+    gc.create_event(conn, key, "새해 스샷 콘테스트", "한 줄 소개", "🎍", {**SETTINGS, **settings})
+    gc.update_event(conn, key, {"status": "published"})
+
+
+def test_tree_contest_listed_and_untouched(conn):
+    events = gc.list_events(conn)
+    assert [e["key"] for e in events] == [tc.CONTEST]
+    assert events[0]["href"] == "/guild/tree-contest"
+    assert err(gc.delete_event, conn, tc.CONTEST) == 409
+    gc.update_event(conn, tc.CONTEST, {"status": "draft"})  # 전용 페이지 이벤트는 상태가 안 바뀐다
+    assert gc.list_events(conn)[0]["status"] == "published"
+
+
+def test_create_validation_and_draft_hidden(conn):
+    assert err(gc.create_event, conn, "Bad Key", "제목") == 400
+    assert err(gc.create_event, conn, "admin", "제목") == 400
+    assert err(gc.create_event, conn, "ok-key", "") == 400
+    gc.create_event(conn, "ok-key", "제목", settings={"first_prize": "상품"})
+    assert err(gc.create_event, conn, "ok-key", "제목") == 409
+    assert "ok-key" not in [e["key"] for e in gc.list_events(conn)]
+    assert "ok-key" in [e["key"] for e in gc.list_events(conn, include_drafts=True)]
+    assert err(gc.event_overview, conn, "ok-key", None) == 404
+    assert err(gc.run_action, conn, "ok-key", tc.register_nickname, 1, "닉") == 404
+    # 새 이벤트 기본값: 참가비 기능 꺼짐, 트리 콘테스트 문구가 섞이지 않음
+    s = gc.admin_event(conn, "ok-key")["settings"]
+    assert s["features"]["fee"] is False and s["host_label"] == "운영진" and s["organizers"] == []
+    gc.delete_event(conn, "ok-key")
+    assert not gc.list_events(conn, include_drafts=True)[1:]
+
+
+def test_events_keep_data_apart(conn):
+    make(conn)
+    ov = gc.event_overview(conn, "newyear-2027", 1, DURING)
+    assert ov["settings"]["notice"] == "새해 이벤트 공지"
+    assert ov["settings"]["rules"] == "규칙 하나\n규칙 둘"
+    assert ov["event"]["title"] == "새해 스샷 콘테스트"
+
+    gc.run_action(conn, "newyear-2027", tc.register_nickname, 1, "닉1")
+    me = gc.run_action(conn, "newyear-2027", tc.create_team, 1, "새해팀", DURING)
+    gc.run_action(conn, "newyear-2027", tc.register_nickname, 2, "닉2")
+    gc.run_action(conn, "newyear-2027", tc.join_team, 2, me["team"]["invite_code"], DURING)
+    gc.run_action(conn, "newyear-2027", tc.submit_image, 1, JPEG, DURING)
+    gc.run_action(conn, "newyear-2027", tc.cast_vote, 3, me["team"]["id"], DURING)
+
+    # 트리 콘테스트 쪽에는 아무것도 없다
+    tree = tc.overview(conn, 1, datetime(2026, 12, 22, tzinfo=KST))
+    assert tree["teams"] == [] and tree["me"]["nickname"] is None and tree["total_votes"] == 0
+    assert tc.get_settings(conn)["first_prize"] == "시조 21개"
+
+    done = gc.event_overview(conn, "newyear-2027", 3, AFTER_VOTE)
+    assert done["results"][0]["votes"] == 1 and done["results"][0]["name"] == "새해팀"
+
+
+def test_feature_switches(conn):
+    make(conn, features={"teams": True, "image": False, "vote": False, "fee": False})
+    gc.run_action(conn, "newyear-2027", tc.register_nickname, 1, "닉1")
+    gc.run_action(conn, "newyear-2027", tc.create_team, 1, "팀", DURING)
+    gc.run_action(conn, "newyear-2027", tc.register_nickname, 2, "닉2")
+    assert err(gc.run_action, conn, "newyear-2027", tc.submit_image, 1, JPEG, DURING) == 403
+    assert err(gc.run_action, conn, "newyear-2027", tc.cast_vote, 2, 1, DURING) == 403
+    assert err(gc.update_event, conn, "newyear-2027", None, {"features": {"bogus": True}}) == 400
+
+
+def test_ended_event_is_read_only(conn):
+    make(conn)
+    gc.update_event(conn, "newyear-2027", {"status": "ended"})
+    assert gc.list_events(conn)[0]["status"] == "ended"
+    assert gc.event_overview(conn, "newyear-2027", None, DURING)["event"]["status"] == "ended"
+    assert err(gc.run_action, conn, "newyear-2027", tc.register_nickname, 1, "닉") == 409
+    assert err(gc.delete_event, conn, "newyear-2027") == 409
+    assert err(gc.update_event, conn, "newyear-2027", {"status": "bogus"}) == 400
+
+
+def test_team_deadline_message_uses_settings(conn):
+    make(conn)
+    gc.run_action(conn, "newyear-2027", tc.register_nickname, 1, "닉1")
+    with pytest.raises(tc.ContestError) as e:
+        gc.run_action(conn, "newyear-2027", tc.create_team, 1, "팀", datetime(2027, 1, 9, tzinfo=KST))
+    assert "1/8 23:59" in e.value.message

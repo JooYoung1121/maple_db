@@ -15,6 +15,21 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.38.0",
+    date: "2026-12-21",
+    type: "minor",
+    title: "길드 이벤트 플랫폼 — 관리자가 화면에서 이벤트 만들기 · 발행 · 편집",
+    pages: ["/guild/contests", "/guild/contests/admin"],
+    features: [
+      { category: "길드", items: [
+        "길드 이벤트 목록(/guild/contests)을 추가했습니다. 진행 중인 이벤트와 지난 이벤트(결과 포함)를 한곳에서 봅니다.",
+        "운영진은 이벤트 관리 화면에서 새 이벤트를 만들고, 제목 · 공지 본문 · 규칙 · 일정 · 상품을 적어 발행 · 종료할 수 있습니다. 배포 없이 바로 반영됩니다.",
+        "이벤트마다 팀 참가(초대 코드), 팀 이미지 제출, 길드원 투표, 참가비 확인 기능을 골라 켭니다. 참가 · 투표 규칙은 트리 콘테스트와 같습니다(디스코드 길드원 인증, 1인 1회, 득표수는 마감 뒤 공개).",
+        "진행 중인 크리스마스 트리 콘테스트는 그대로 두고 목록에서 연결합니다.",
+      ] },
+    ],
+  },
+  {
     version: "4.37.0",
     date: "2026-12-21",
     type: "minor",
