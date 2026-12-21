@@ -230,3 +230,25 @@ def test_admin_editable_texts(conn):
         tc.set_settings(conn, {"notice": "가" * 3001})
     with pytest.raises(tc.ContestError):
         tc.set_settings(conn, {"team_deadline": "12월 22일"})
+
+
+def test_team_board_is_team_only(conn):
+    team_with(conn, 1, [2], "팀A")
+    team_with(conn, 3, [4], "팀B")
+    tc.add_team_post(conn, 1, "왼쪽 위에 별 놓자")
+    tc.add_team_post(conn, 2, "좋아요")
+    a = tc.team_posts(conn, 2)
+    assert a["team"] == "팀A" and [p["body"] for p in a["posts"]] == ["좋아요", "왼쪽 위에 별 놓자"]
+    assert [p["mine"] for p in a["posts"]] == [True, False]
+    assert tc.team_posts(conn, 3)["posts"] == []  # 다른 팀 글은 안 보인다
+    assert err(tc.team_posts, conn, 5) == 403  # 팀 없는 길드원
+    assert err(tc.team_posts, conn, 99) == 403  # 길드 밖
+    assert err(tc.add_team_post, conn, 1, "") == 400
+    post_id = a["posts"][1]["id"]
+    assert err(tc.delete_team_post, conn, 3, post_id) == 404  # 다른 팀 사람은 못 지움
+    assert err(tc.delete_team_post, conn, 2, post_id) == 404  # 남의 글은 못 지움
+    assert len(tc.delete_team_post(conn, 1, post_id)["posts"]) == 1
+    # 팀을 나가면 더 볼 수 없고, 팀이 없어지면 글도 지운다
+    tc.leave_team(conn, 3, DURING)
+    tc.leave_team(conn, 4, DURING)
+    assert conn.execute("SELECT COUNT(*) FROM tree_contest_team_posts").fetchone()[0] == 1

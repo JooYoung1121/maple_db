@@ -13,6 +13,7 @@ import {
   type TreeLayout,
 } from "@/lib/treeContest";
 import { ContestHeader, ErrorText, GuideHint } from "../Shared";
+import { TeamBoard } from "../TeamBoard";
 
 // 트리 배치 미리보기 — 게임에서 아이템을 드롭해 꾸미기 전에 위치를 맞춰 보는 도구.
 // 배치는 이 기기(localStorage)에 자동 저장되고, 팀원이면 팀 공유 배치로 저장·불러오기를 할 수 있다.
@@ -484,6 +485,7 @@ export default function TreePreviewPage() {
               </p>
             )}
           </div>
+          {me?.team && <TeamBoard api={contestApi} compact />}
         </div>
       </div>
     </div>

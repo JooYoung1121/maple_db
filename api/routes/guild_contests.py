@@ -167,6 +167,21 @@ def cast_vote(key: str, body: VoteBody, request: Request):
     return _run(gc.run_action, key, tc.cast_vote, current_user_id(request), body.team_id)
 
 
+@router.get("/guild-contests/{key}/team-posts")
+def team_posts(key: str, request: Request):
+    return _run(gc.run_read, key, tc.team_posts, current_user_id(request))
+
+
+@router.post("/guild-contests/{key}/team-posts")
+def add_team_post(key: str, body: PostBody, request: Request):
+    return _run(gc.run_action, key, tc.add_team_post, current_user_id(request), body.body)
+
+
+@router.delete("/guild-contests/{key}/team-posts/{post_id}")
+def delete_team_post(key: str, post_id: int, request: Request):
+    return _run(gc.run_action, key, tc.delete_team_post, current_user_id(request), post_id)
+
+
 @router.post("/guild-contests/{key}/posts")
 def add_post(key: str, body: PostBody, request: Request):
     _run(gc.run_action, key, tc.add_post, current_user_id(request), body.body)

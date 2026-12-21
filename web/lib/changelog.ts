@@ -15,6 +15,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.40.0",
+    date: "2026-12-21",
+    type: "minor",
+    title: "팀원만 보는 팀 게시판",
+    pages: ["/guild/tree-contest/team", "/guild/tree-contest/preview", "/guild/contests"],
+    features: [
+      { category: "길드", items: [
+        "참가 팀마다 팀원만 보고 쓰는 🔒 팀 게시판을 추가했습니다. 어떻게 꾸밀지, 누가 무엇을 준비할지, 언제 모일지 팀끼리 정할 수 있습니다.",
+        "참가자 공간과 트리 배치 미리보기 화면에 함께 있어서, 배치를 보면서 의견을 남길 수 있습니다. 새 길드 이벤트의 팀에도 똑같이 생깁니다.",
+        "다른 팀 글은 어떤 화면에서도 보이지 않고, 30초마다 새 글을 불러옵니다.",
+      ] },
+    ],
+  },
+  {
     version: "4.39.0",
     date: "2026-12-21",
     type: "minor",

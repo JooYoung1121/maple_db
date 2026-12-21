@@ -13,6 +13,7 @@ import {
 } from "@/lib/treeContest";
 import { AuthGate, ErrorText, NoticeBox } from "../../tree-contest/Shared";
 import { EventRules, EventSchedule, EventsHeader, StatusBadge } from "../EventParts";
+import { TeamBoard } from "../../tree-contest/TeamBoard";
 
 type Api = ReturnType<typeof eventsApi.of>;
 type Act = (fn: () => Promise<unknown>) => Promise<void>;
@@ -89,7 +90,10 @@ export default function GuildEventPage() {
             운영진으로 등록된 닉네임이라 참가할 수 없어요.{f.vote ? " 투표는 아래에서 할 수 있습니다." : ""}
           </div>
         ) : me.team && space ? (
-          <TeamPanel api={api} space={space} me={me} act={act} />
+          <>
+            <TeamPanel api={api} space={space} me={me} act={act} />
+            <div className="mb-4"><TeamBoard api={api} /></div>
+          </>
         ) : (
           <JoinPanel api={api} me={me} teamOpen={!!(phase.team_open ?? phase.submit_open)} submitOpen={phase.submit_open} act={act} />
         )

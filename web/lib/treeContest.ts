@@ -101,6 +101,11 @@ export interface ContestPost {
   mine: boolean;
 }
 
+export interface TeamBoard {
+  team: string;
+  posts: ContestPost[];
+}
+
 export interface ParticipantSpace {
   settings: ContestSettings;
   phase: ContestPhase;
@@ -179,6 +184,9 @@ export function makeContestApi(base: string) {
     deletePost: (id: number) => call<{ ok: boolean }>(`/posts/${id}`, { method: "DELETE" }),
     uploadImage: (blob: Blob) =>
       call<ContestMe>("/teams/image", { method: "POST", headers: { "Content-Type": blob.type || "image/jpeg" }, body: blob }),
+    teamPosts: () => call<TeamBoard>("/team-posts"),
+    addTeamPost: (body: string) => post<TeamBoard>("/team-posts", { body }),
+    deleteTeamPost: (id: number) => call<TeamBoard>(`/team-posts/${id}`, { method: "DELETE" }),
     layout: () => call<TeamLayout>("/layout"),
     saveLayout: (layout: TreeLayout) =>
       call<TeamLayout>("/layout", {

@@ -137,6 +137,12 @@ def ensure_tables(conn: sqlite3.Connection) -> None:
             contest TEXT NOT NULL, user_id INTEGER NOT NULL, body TEXT NOT NULL,
             created_at TEXT DEFAULT (datetime('now'))
         );
+        CREATE TABLE IF NOT EXISTS tree_contest_team_posts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            contest TEXT NOT NULL, team_id INTEGER NOT NULL, user_id INTEGER NOT NULL, body TEXT NOT NULL,
+            created_at TEXT DEFAULT (datetime('now'))
+        );
+        CREATE INDEX IF NOT EXISTS idx_tree_contest_team_posts ON tree_contest_team_posts (contest, team_id, id);
         """
     )
     conn.commit()
@@ -507,6 +513,7 @@ def _remove_member(conn, team, user_id: int) -> None:
     if not rest:
         conn.execute("DELETE FROM tree_contest_teams WHERE id=?", (team["id"],))
         conn.execute("DELETE FROM tree_contest_layouts WHERE contest=? AND team_id=?", (_cur(), team["id"]))
+        conn.execute("DELETE FROM tree_contest_team_posts WHERE contest=? AND team_id=?", (_cur(), team["id"]))
     elif team["leader_user_id"] == user_id:
         conn.execute("UPDATE tree_contest_teams SET leader_user_id=? WHERE id=?", (rest[0]["user_id"], team["id"]))
 
@@ -642,6 +649,59 @@ def delete_post(conn, uid: Optional[int], post_id: int) -> None:
     conn.commit()
 
 
+# ── 팀 게시판(우리 팀원만) ───────────────────────────────
+TEAM_POST_MAX = 1000
+
+
+def team_posts(conn, uid: Optional[int]) -> dict:
+    """우리 팀 게시판 — 지금 그 팀에 속한 사람만 본다. 다른 팀 글은 어떤 API로도 내보내지 않는다."""
+    require_guild_member(conn, uid)
+    team = _team_of(conn, uid)
+    if not team:
+        raise ContestError(403, "팀에 속한 길드원만 팀 게시판을 볼 수 있습니다.")
+    rows = conn.execute(
+        """SELECT p.id, p.body, p.created_at, p.user_id, COALESCE(pp.nickname, '?') AS nickname
+           FROM tree_contest_team_posts p
+           LEFT JOIN tree_contest_people pp ON pp.contest = p.contest AND pp.user_id = p.user_id
+           WHERE p.contest=? AND p.team_id=? ORDER BY p.id DESC LIMIT 200""",
+        (_cur(), team["id"]),
+    ).fetchall()
+    return {
+        "team": team["name"],
+        "posts": [{"id": r["id"], "body": r["body"], "created_at": r["created_at"],
+                   "nickname": r["nickname"], "mine": r["user_id"] == uid} for r in rows],
+    }
+
+
+def add_team_post(conn, uid: Optional[int], body: str) -> dict:
+    require_guild_member(conn, uid)
+    team = _team_of(conn, uid)
+    if not team:
+        raise ContestError(403, "팀에 속한 길드원만 팀 게시판에 쓸 수 있습니다.")
+    text = (body or "").strip()
+    if not 1 <= len(text) <= TEAM_POST_MAX:
+        raise ContestError(400, f"글은 1~{TEAM_POST_MAX}자로 써 주세요.")
+    conn.execute(
+        "INSERT INTO tree_contest_team_posts (contest, team_id, user_id, body, created_at) VALUES (?, ?, ?, ?, ?)",
+        (_cur(), team["id"], uid, text, now_kst().strftime("%Y-%m-%d %H:%M:%S")),
+    )
+    conn.commit()
+    return team_posts(conn, uid)
+
+
+def delete_team_post(conn, uid: Optional[int], post_id: int) -> dict:
+    require_guild_member(conn, uid)
+    team = _team_of(conn, uid)
+    cur = conn.execute(
+        "DELETE FROM tree_contest_team_posts WHERE contest=? AND id=? AND user_id=? AND team_id=?",
+        (_cur(), post_id, uid, team["id"] if team else -1),
+    )
+    if cur.rowcount == 0:
+        raise ContestError(404, "지울 수 있는 글이 없습니다.")
+    conn.commit()
+    return team_posts(conn, uid)
+
+
 # ── 트리 배치 미리보기(팀 공유) ─────────────────────────────
 LAYOUT_MAX_ITEMS = 80
 LAYOUT_BACKGROUNDS = {"tree", "bulb", "plain"}  # tree = 리본 트리
@@ -754,6 +814,7 @@ def admin_team_action(conn, team_id: int, action: str, value=None) -> None:
         conn.execute("DELETE FROM tree_contest_votes WHERE contest=? AND team_id=?", (_cur(), team_id))
         conn.execute("DELETE FROM tree_contest_layouts WHERE contest=? AND team_id=?", (_cur(), team_id))
         conn.execute("DELETE FROM tree_contest_members WHERE contest=? AND team_id=?", (_cur(), team_id))
+        conn.execute("DELETE FROM tree_contest_team_posts WHERE contest=? AND team_id=?", (_cur(), team_id))
         conn.execute("DELETE FROM tree_contest_teams WHERE id=?", (team_id,))
     else:
         raise ContestError(400, f"알 수 없는 작업: {action}")
