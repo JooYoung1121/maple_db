@@ -22,11 +22,30 @@ import json
 import math
 import secrets
 import sqlite3
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 KST = timezone(timedelta(hours=9))
 CONTEST = "xmas-tree-2026"
+# 같은 엔진으로 여러 길드 이벤트를 돌린다(api/guild_contests.py). 테이블의 contest 열이 이벤트 키다.
+_CONTEST: ContextVar[str] = ContextVar("tree_contest_key", default=CONTEST)
+
+
+def _cur() -> str:
+    return _CONTEST.get()
+
+
+@contextmanager
+def use_contest(key: str):
+    """이 블록 안의 모든 조회·저장을 해당 이벤트 키로 한다."""
+    token = _CONTEST.set(key)
+    try:
+        yield
+    finally:
+        _CONTEST.reset(token)
+
 MAX_IMAGE_BYTES = 4 * 1024 * 1024
 IMAGE_SIGNATURES = {
     b"\xff\xd8\xff": "image/jpeg",
@@ -45,14 +64,29 @@ DEFAULT_SETTINGS = {
     "host_label": "안산 삼총사",               # 운영진 이름(1등 상품 준비 · 참가 불가)
     "fee_note": "팀 구성을 마치면 팀장이 슈쇼슈(보마)에게 게임 택배로 참가비 시조 1개와 팀 이름 · 팀 구성을 보내 주세요. 받으면 신청 완료입니다.",
     "notice": "",                              # 공지 본문(투표·참가 방법 페이지 맨 위, 비우면 숨김)
+    "features": {"teams": True, "image": True, "vote": True, "fee": True},
+    "rules": "",                               # 규칙(한 줄에 하나). 트리 콘테스트는 화면에 고정 규칙이 있어 비워 둔다.
 }
-TEXT_LIMITS = {"host_label": 20, "fee_note": 300, "notice": 3000, "first_prize": 40}
+FEATURES = ("teams", "image", "vote", "fee")
+# 관리자 화면에서 새로 만드는 이벤트의 기본값(만들 때 날짜·문구를 함께 받는다).
+GENERIC_DEFAULTS = {
+    **DEFAULT_SETTINGS,
+    "first_prize": "",
+    "entry_fee": 0,
+    "organizers": [],
+    "host_label": "운영진",
+    "fee_note": "",
+    "notice": "",
+    "rules": "",
+    "features": {"teams": True, "image": True, "vote": True, "fee": False},
+}
+TEXT_LIMITS = {"host_label": 20, "fee_note": 300, "notice": 3000, "first_prize": 40, "rules": 3000}
 PUBLIC_SETTINGS = ("team_deadline", "submit_deadline", "vote_open", "vote_close", "team_min",
-                   "first_prize", "entry_fee", "host_label", "fee_note", "notice")
+                   "first_prize", "entry_fee", "host_label", "fee_note", "notice", "features", "rules")
 SETTING_TYPES = {
     "team_deadline": str, "submit_deadline": str, "vote_open": str, "vote_close": str,
     "team_min": int, "entry_fee": int, "first_prize": str, "organizers": list,
-    "host_label": str, "fee_note": str, "notice": str,
+    "host_label": str, "fee_note": str, "notice": str, "rules": str, "features": dict,
 }
 
 
@@ -119,8 +153,9 @@ def _parse(value: str) -> datetime:
 
 
 def get_settings(conn: sqlite3.Connection) -> dict:
-    out = {k: (list(v) if isinstance(v, list) else v) for k, v in DEFAULT_SETTINGS.items()}
-    for row in conn.execute("SELECT key, value FROM tree_contest_settings WHERE contest=?", (CONTEST,)):
+    base = DEFAULT_SETTINGS if _cur() == CONTEST else GENERIC_DEFAULTS
+    out = {k: (list(v) if isinstance(v, list) else dict(v) if isinstance(v, dict) else v) for k, v in base.items()}
+    for row in conn.execute("SELECT key, value FROM tree_contest_settings WHERE contest=?", (_cur(),)):
         if row["key"] in out and row["value"] is not None:
             out[row["key"]] = json.loads(row["value"])
     return out
@@ -135,6 +170,10 @@ def set_settings(conn: sqlite3.Connection, patch: dict) -> dict:
             value = int(value)
             if value < 0:
                 raise ContestError(400, f"{key}는 0 이상이어야 합니다.")
+        elif kind is dict:
+            if not isinstance(value, dict) or set(value) - set(FEATURES):
+                raise ContestError(400, f"{key} 형식이 잘못됐습니다.")
+            value = {f: bool(value.get(f, False)) for f in FEATURES}
         elif kind is list:
             if not isinstance(value, list):
                 raise ContestError(400, f"{key}는 목록이어야 합니다.")
@@ -151,10 +190,15 @@ def set_settings(conn: sqlite3.Connection, patch: dict) -> dict:
         conn.execute(
             "INSERT INTO tree_contest_settings (contest, key, value) VALUES (?, ?, ?) "
             "ON CONFLICT(contest, key) DO UPDATE SET value=excluded.value",
-            (CONTEST, key, json.dumps(value, ensure_ascii=False)),
+            (_cur(), key, json.dumps(value, ensure_ascii=False)),
         )
     conn.commit()
     return get_settings(conn)
+
+
+def _fmt(value: str) -> str:
+    dt = _parse(value)
+    return f"{dt.month}/{dt.day} {dt:%H:%M}"
 
 
 def phase(settings: dict, now: datetime) -> dict:
@@ -169,6 +213,18 @@ def phase(settings: dict, now: datetime) -> dict:
         "vote_ended": vote_ended,
         "now": now.astimezone(KST).strftime("%Y-%m-%dT%H:%M:%S"),
     }
+
+
+FEATURE_OFF = {
+    "teams": "이 이벤트는 팀 참가를 받지 않습니다.",
+    "image": "이 이벤트는 이미지 제출을 받지 않습니다.",
+    "vote": "이 이벤트는 투표를 하지 않습니다.",
+}
+
+
+def require_feature(settings: dict, name: str) -> None:
+    if not settings.get("features", {}).get(name, False):
+        raise ContestError(403, FEATURE_OFF.get(name, "이 이벤트에서 쓰지 않는 기능입니다."))
 
 
 # ── 조회 도우미 ──────────────────────────────────────────
@@ -189,7 +245,7 @@ def require_guild_member(conn, uid: Optional[int]) -> int:
 
 def _nickname(conn, uid: int) -> Optional[str]:
     row = conn.execute(
-        "SELECT nickname FROM tree_contest_people WHERE contest=? AND user_id=?", (CONTEST, uid)
+        "SELECT nickname FROM tree_contest_people WHERE contest=? AND user_id=?", (_cur(), uid)
     ).fetchone()
     return row["nickname"] if row else None
 
@@ -198,7 +254,7 @@ def _team_of(conn, uid: int):
     return conn.execute(
         """SELECT t.* FROM tree_contest_members m JOIN tree_contest_teams t ON t.id = m.team_id
            WHERE m.contest=? AND m.user_id=?""",
-        (CONTEST, uid),
+        (_cur(), uid),
     ).fetchone()
 
 
@@ -208,7 +264,7 @@ def _members(conn, team_id: int) -> list[dict]:
            FROM tree_contest_members m
            LEFT JOIN tree_contest_people p ON p.contest = m.contest AND p.user_id = m.user_id
            WHERE m.contest=? AND m.team_id=? ORDER BY m.joined_at, m.rowid""",
-        (CONTEST, team_id),
+        (_cur(), team_id),
     ).fetchall()
     return [{"user_id": r["user_id"], "nickname": r["nickname"]} for r in rows]
 
@@ -234,7 +290,7 @@ def _team_public(conn, team, settings: dict) -> dict:
 
 def _teams(conn):
     return conn.execute(
-        "SELECT * FROM tree_contest_teams WHERE contest=? ORDER BY id", (CONTEST,)
+        "SELECT * FROM tree_contest_teams WHERE contest=? ORDER BY id", (_cur(),)
     ).fetchall()
 
 
@@ -250,7 +306,7 @@ def my_status(conn, uid: Optional[int]) -> dict:
     nickname = _nickname(conn, uid)
     team = _team_of(conn, uid)
     vote = conn.execute(
-        "SELECT team_id FROM tree_contest_votes WHERE contest=? AND voter_user_id=?", (CONTEST, uid)
+        "SELECT team_id FROM tree_contest_votes WHERE contest=? AND voter_user_id=?", (_cur(), uid)
     ).fetchone()
     my_team = None
     if team:
@@ -294,7 +350,7 @@ def overview(conn, uid: Optional[int], now: Optional[datetime] = None) -> dict:
     ph = phase(settings, now)
     teams = [_team_public(conn, t, settings) for t in _teams(conn) if t["image_at"]]
     total_votes = conn.execute(
-        "SELECT COUNT(*) AS n FROM tree_contest_votes WHERE contest=?", (CONTEST,)
+        "SELECT COUNT(*) AS n FROM tree_contest_votes WHERE contest=?", (_cur(),)
     ).fetchone()["n"]
     for t in teams:
         t.pop("fee_paid", None)
@@ -316,7 +372,7 @@ def results(conn) -> list[dict]:
            LEFT JOIN tree_contest_votes v ON v.contest = t.contest AND v.team_id = t.id
            WHERE t.contest=? AND t.image_at IS NOT NULL
            GROUP BY t.id ORDER BY votes DESC, t.id""",
-        (CONTEST,),
+        (_cur(),),
     ).fetchall()
     out, rank, prev = [], 0, None
     for i, r in enumerate(rows):
@@ -339,7 +395,7 @@ def participant_space(conn, uid: Optional[int], now: Optional[datetime] = None) 
            FROM tree_contest_posts p
            LEFT JOIN tree_contest_people pp ON pp.contest = p.contest AND pp.user_id = p.user_id
            WHERE p.contest=? ORDER BY p.id DESC LIMIT 100""",
-        (CONTEST,),
+        (_cur(),),
     ).fetchall()
     return {
         "settings": {k: settings[k] for k in PUBLIC_SETTINGS},
@@ -355,6 +411,7 @@ def participant_space(conn, uid: Optional[int], now: Optional[datetime] = None) 
 # ── 참가 ────────────────────────────────────────────────
 def register_nickname(conn, uid: Optional[int], nickname: str) -> dict:
     require_guild_member(conn, uid)
+    require_feature(get_settings(conn), "teams")
     nick = (nickname or "").strip()
     if not 2 <= len(nick) <= 12:
         raise ContestError(400, "게임 닉네임은 2~12자로 입력해 주세요.")
@@ -365,14 +422,14 @@ def register_nickname(conn, uid: Optional[int], nickname: str) -> dict:
         raise ContestError(409, "팀에 들어간 뒤에는 닉네임을 바꿀 수 없습니다. 운영진에게 문의해 주세요.")
     taken = conn.execute(
         "SELECT user_id FROM tree_contest_people WHERE contest=? AND nickname=? COLLATE NOCASE",
-        (CONTEST, nick),
+        (_cur(), nick),
     ).fetchone()
     if taken and taken["user_id"] != uid:
         raise ContestError(409, "다른 디스코드 계정에 이미 묶인 닉네임입니다.")
     conn.execute(
         "INSERT INTO tree_contest_people (contest, user_id, nickname) VALUES (?, ?, ?) "
         "ON CONFLICT(contest, user_id) DO UPDATE SET nickname=excluded.nickname",
-        (CONTEST, uid, nick),
+        (_cur(), uid, nick),
     )
     conn.commit()
     return my_status(conn, uid)
@@ -381,6 +438,7 @@ def register_nickname(conn, uid: Optional[int], nickname: str) -> dict:
 def _require_participant_ready(conn, uid: Optional[int], now: datetime) -> tuple[dict, str]:
     require_guild_member(conn, uid)
     settings = get_settings(conn)
+    require_feature(settings, "teams")
     nick = _nickname(conn, uid)
     if not nick:
         raise ContestError(400, "먼저 게임 닉네임을 등록해 주세요.")
@@ -393,7 +451,7 @@ def _require_participant_ready(conn, uid: Optional[int], now: datetime) -> tuple
 
 def _require_team_open(settings: dict, now: datetime) -> None:
     if not phase(settings, now)["team_open"]:
-        raise ContestError(409, "팀 신청 기간(12/22 23:59까지)이 끝났습니다.")
+        raise ContestError(409, f"팀 신청 기간({_fmt(settings['team_deadline'])}까지)이 끝났습니다.")
 
 
 def create_team(conn, uid: Optional[int], name: str, now: Optional[datetime] = None) -> dict:
@@ -406,16 +464,16 @@ def create_team(conn, uid: Optional[int], name: str, now: Optional[datetime] = N
     if not 1 <= len(team_name) <= 20:
         raise ContestError(400, "팀 이름은 1~20자로 입력해 주세요.")
     if conn.execute("SELECT 1 FROM tree_contest_teams WHERE contest=? AND name=? COLLATE NOCASE",
-                    (CONTEST, team_name)).fetchone():
+                    (_cur(), team_name)).fetchone():
         raise ContestError(409, "이미 있는 팀 이름입니다.")
     code = secrets.token_hex(3).upper()
     cur = conn.execute(
         "INSERT INTO tree_contest_teams (contest, name, leader_user_id, invite_code) VALUES (?, ?, ?, ?)",
-        (CONTEST, team_name, uid, code),
+        (_cur(), team_name, uid, code),
     )
     conn.execute(
         "INSERT INTO tree_contest_members (contest, team_id, user_id) VALUES (?, ?, ?)",
-        (CONTEST, cur.lastrowid, uid),
+        (_cur(), cur.lastrowid, uid),
     )
     conn.commit()
     return my_status(conn, uid)
@@ -429,26 +487,26 @@ def join_team(conn, uid: Optional[int], code: str, now: Optional[datetime] = Non
         raise ContestError(409, "이미 팀에 속해 있습니다.")
     team = conn.execute(
         "SELECT * FROM tree_contest_teams WHERE contest=? AND invite_code=?",
-        (CONTEST, (code or "").strip().upper()),
+        (_cur(), (code or "").strip().upper()),
     ).fetchone()
     if not team:
         raise ContestError(404, "초대 코드가 맞지 않습니다.")
     if team["image_at"]:
-        raise ContestError(409, "이미 트리 이미지를 제출한 팀이라 구성원을 바꿀 수 없습니다.")
+        raise ContestError(409, "이미 이미지를 제출한 팀이라 구성원을 바꿀 수 없습니다.")
     conn.execute(
         "INSERT INTO tree_contest_members (contest, team_id, user_id) VALUES (?, ?, ?)",
-        (CONTEST, team["id"], uid),
+        (_cur(), team["id"], uid),
     )
     conn.commit()
     return my_status(conn, uid)
 
 
 def _remove_member(conn, team, user_id: int) -> None:
-    conn.execute("DELETE FROM tree_contest_members WHERE contest=? AND user_id=?", (CONTEST, user_id))
+    conn.execute("DELETE FROM tree_contest_members WHERE contest=? AND user_id=?", (_cur(), user_id))
     rest = _members(conn, team["id"])
     if not rest:
         conn.execute("DELETE FROM tree_contest_teams WHERE id=?", (team["id"],))
-        conn.execute("DELETE FROM tree_contest_layouts WHERE contest=? AND team_id=?", (CONTEST, team["id"]))
+        conn.execute("DELETE FROM tree_contest_layouts WHERE contest=? AND team_id=?", (_cur(), team["id"]))
     elif team["leader_user_id"] == user_id:
         conn.execute("UPDATE tree_contest_teams SET leader_user_id=? WHERE id=?", (rest[0]["user_id"], team["id"]))
 
@@ -460,7 +518,7 @@ def leave_team(conn, uid: Optional[int], now: Optional[datetime] = None) -> dict
     if not team:
         raise ContestError(404, "속한 팀이 없습니다.")
     if team["image_at"]:
-        raise ContestError(409, "트리 이미지를 제출한 뒤에는 팀을 나갈 수 없습니다.")
+        raise ContestError(409, "이미지를 제출한 뒤에는 팀을 나갈 수 없습니다.")
     if not phase(get_settings(conn), now)["submit_open"]:
         raise ContestError(409, "팀 구성 기간이 끝났습니다.")
     _remove_member(conn, team, uid)
@@ -475,7 +533,7 @@ def kick_member(conn, uid: Optional[int], nickname: str, now: Optional[datetime]
     if not team or team["leader_user_id"] != uid:
         raise ContestError(403, "팀장만 구성원을 뺄 수 있습니다.")
     if team["image_at"]:
-        raise ContestError(409, "트리 이미지를 제출한 뒤에는 구성원을 바꿀 수 없습니다.")
+        raise ContestError(409, "이미지를 제출한 뒤에는 구성원을 바꿀 수 없습니다.")
     target = next((m for m in _members(conn, team["id"]) if m["nickname"] == nickname), None)
     if not target or target["user_id"] == uid:
         raise ContestError(404, "뺄 수 있는 구성원이 아닙니다.")
@@ -496,11 +554,12 @@ def detect_mime(data: bytes) -> Optional[str]:
 def submit_image(conn, uid: Optional[int], data: bytes, now: Optional[datetime] = None) -> dict:
     now = now or now_kst()
     settings, _ = _require_participant_ready(conn, uid, now)
+    require_feature(settings, "image")
     team = _team_of(conn, uid)
     if not team:
         raise ContestError(404, "속한 팀이 없습니다.")
     if team["leader_user_id"] != uid:
-        raise ContestError(403, "트리 이미지는 팀장이 제출합니다.")
+        raise ContestError(403, "이미지는 팀장이 제출합니다.")
     if team["image_at"]:
         raise ContestError(409, "팀당 이미지는 1장만 낼 수 있고, 이미 제출했습니다.")
     if len(_members(conn, team["id"])) < settings["team_min"]:
@@ -524,7 +583,7 @@ def team_image(conn, uid: Optional[int], team_id: int) -> tuple[bytes, str]:
     require_guild_member(conn, uid)
     row = conn.execute(
         "SELECT image, image_mime FROM tree_contest_teams WHERE contest=? AND id=? AND image IS NOT NULL",
-        (CONTEST, team_id),
+        (_cur(), team_id),
     ).fetchone()
     if not row:
         raise ContestError(404, "이미지가 없습니다.")
@@ -535,6 +594,7 @@ def cast_vote(conn, uid: Optional[int], team_id: int, now: Optional[datetime] = 
     now = now or now_kst()
     require_guild_member(conn, uid)
     settings = get_settings(conn)
+    require_feature(settings, "vote")
     ph = phase(settings, now)
     if ph["vote_ended"]:
         raise ContestError(409, "투표가 마감됐습니다.")
@@ -542,7 +602,7 @@ def cast_vote(conn, uid: Optional[int], team_id: int, now: Optional[datetime] = 
         raise ContestError(409, "아직 투표 기간이 아닙니다.")
     team = conn.execute(
         "SELECT * FROM tree_contest_teams WHERE contest=? AND id=? AND image_at IS NOT NULL",
-        (CONTEST, team_id),
+        (_cur(), team_id),
     ).fetchone()
     if not team:
         raise ContestError(404, "투표할 수 있는 팀이 아닙니다.")
@@ -552,7 +612,7 @@ def cast_vote(conn, uid: Optional[int], team_id: int, now: Optional[datetime] = 
     try:
         conn.execute(
             "INSERT INTO tree_contest_votes (contest, voter_user_id, team_id) VALUES (?, ?, ?)",
-            (CONTEST, uid, team_id),
+            (_cur(), uid, team_id),
         )
     except sqlite3.IntegrityError:
         raise ContestError(409, "이미 투표했습니다. 투표는 1인 1회입니다.")
@@ -569,14 +629,14 @@ def add_post(conn, uid: Optional[int], body: str) -> None:
         raise ContestError(400, "글은 1~500자로 써 주세요.")
     conn.execute(
         "INSERT INTO tree_contest_posts (contest, user_id, body, created_at) VALUES (?, ?, ?, ?)",
-        (CONTEST, uid, text, now_kst().strftime("%Y-%m-%d %H:%M:%S")),
+        (_cur(), uid, text, now_kst().strftime("%Y-%m-%d %H:%M:%S")),
     )
     conn.commit()
 
 
 def delete_post(conn, uid: Optional[int], post_id: int) -> None:
     require_guild_member(conn, uid)
-    cur = conn.execute("DELETE FROM tree_contest_posts WHERE contest=? AND id=? AND user_id=?", (CONTEST, post_id, uid))
+    cur = conn.execute("DELETE FROM tree_contest_posts WHERE contest=? AND id=? AND user_id=?", (_cur(), post_id, uid))
     if cur.rowcount == 0:
         raise ContestError(404, "지울 수 있는 글이 없습니다.")
     conn.commit()
@@ -630,7 +690,7 @@ def get_layout(conn, uid: Optional[int]) -> dict:
            FROM tree_contest_layouts l
            LEFT JOIN tree_contest_people p ON p.contest = l.contest AND p.user_id = l.updated_by
            WHERE l.contest=? AND l.team_id=?""",
-        (CONTEST, team["id"]),
+        (_cur(), team["id"]),
     ).fetchone()
     if not row:
         return {"team": team["name"], "layout": None, "updated_at": None, "updated_by": None}
@@ -645,7 +705,7 @@ def save_layout(conn, uid: Optional[int], layout) -> dict:
         "INSERT INTO tree_contest_layouts (contest, team_id, layout, updated_by, updated_at) VALUES (?, ?, ?, ?, ?) "
         "ON CONFLICT(contest, team_id) DO UPDATE SET layout=excluded.layout, "
         "updated_by=excluded.updated_by, updated_at=excluded.updated_at",
-        (CONTEST, team["id"], json.dumps(clean, ensure_ascii=False), uid, now_kst().strftime("%Y-%m-%d %H:%M:%S")),
+        (_cur(), team["id"], json.dumps(clean, ensure_ascii=False), uid, now_kst().strftime("%Y-%m-%d %H:%M:%S")),
     )
     conn.commit()
     return get_layout(conn, uid)
@@ -668,7 +728,7 @@ def admin_view(conn, now: Optional[datetime] = None) -> dict:
            LEFT JOIN users u ON u.id = p.user_id
            LEFT JOIN tree_contest_members m ON m.contest = p.contest AND m.user_id = p.user_id
            WHERE p.contest=? ORDER BY p.created_at""",
-        (CONTEST,),
+        (_cur(),),
     ).fetchall()
     return {
         "settings": settings,
@@ -676,24 +736,24 @@ def admin_view(conn, now: Optional[datetime] = None) -> dict:
         "prize": prize_summary(conn, settings),
         "teams": teams,
         "people": [dict(r) for r in people],
-        "total_votes": conn.execute("SELECT COUNT(*) AS n FROM tree_contest_votes WHERE contest=?", (CONTEST,)).fetchone()["n"],
+        "total_votes": conn.execute("SELECT COUNT(*) AS n FROM tree_contest_votes WHERE contest=?", (_cur(),)).fetchone()["n"],
         "results": results(conn) if ph["vote_ended"] else None,
     }
 
 
 def admin_team_action(conn, team_id: int, action: str, value=None) -> None:
-    team = conn.execute("SELECT * FROM tree_contest_teams WHERE contest=? AND id=?", (CONTEST, team_id)).fetchone()
+    team = conn.execute("SELECT * FROM tree_contest_teams WHERE contest=? AND id=?", (_cur(), team_id)).fetchone()
     if not team:
         raise ContestError(404, "팀이 없습니다.")
     if action == "fee_paid":
         conn.execute("UPDATE tree_contest_teams SET fee_paid=? WHERE id=?", (1 if value else 0, team_id))
     elif action == "reset_image":
         conn.execute("UPDATE tree_contest_teams SET image=NULL, image_mime=NULL, image_at=NULL WHERE id=?", (team_id,))
-        conn.execute("DELETE FROM tree_contest_votes WHERE contest=? AND team_id=?", (CONTEST, team_id))
+        conn.execute("DELETE FROM tree_contest_votes WHERE contest=? AND team_id=?", (_cur(), team_id))
     elif action == "delete":
-        conn.execute("DELETE FROM tree_contest_votes WHERE contest=? AND team_id=?", (CONTEST, team_id))
-        conn.execute("DELETE FROM tree_contest_layouts WHERE contest=? AND team_id=?", (CONTEST, team_id))
-        conn.execute("DELETE FROM tree_contest_members WHERE contest=? AND team_id=?", (CONTEST, team_id))
+        conn.execute("DELETE FROM tree_contest_votes WHERE contest=? AND team_id=?", (_cur(), team_id))
+        conn.execute("DELETE FROM tree_contest_layouts WHERE contest=? AND team_id=?", (_cur(), team_id))
+        conn.execute("DELETE FROM tree_contest_members WHERE contest=? AND team_id=?", (_cur(), team_id))
         conn.execute("DELETE FROM tree_contest_teams WHERE id=?", (team_id,))
     else:
         raise ContestError(400, f"알 수 없는 작업: {action}")
@@ -705,5 +765,5 @@ def admin_remove_person(conn, user_id: int) -> None:
     team = _team_of(conn, user_id)
     if team:
         _remove_member(conn, team, user_id)
-    conn.execute("DELETE FROM tree_contest_people WHERE contest=? AND user_id=?", (CONTEST, user_id))
+    conn.execute("DELETE FROM tree_contest_people WHERE contest=? AND user_id=?", (_cur(), user_id))
     conn.commit()
