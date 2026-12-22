@@ -97,6 +97,13 @@ def admin_delete(key: str, request: Request):
     return {"ok": True}
 
 
+@router.get("/guild-contests/admin/{key}/teams/{team_id}/image")
+def admin_team_image(key: str, team_id: int, request: Request):
+    _require_admin(request)
+    data, mime = _run(gc.admin_run, key, tc.admin_team_image, team_id)
+    return Response(content=data, media_type=mime, headers={"Cache-Control": "no-store"})
+
+
 @router.post("/guild-contests/admin/{key}/teams/{team_id}")
 def admin_team_action(key: str, team_id: int, body: TeamActionBody, request: Request):
     _require_admin(request)

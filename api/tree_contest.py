@@ -239,6 +239,8 @@ def phase(settings: dict, now: datetime) -> dict:
         "submit_open": submit_open,
         "vote_open": vote_started and not vote_ended,
         "vote_ended": vote_ended,
+        # 먼저 낸 팀을 따라 하지 못하게, 투표가 있는 이벤트는 투표 시작부터 다른 팀 이미지를 공개한다
+        "images_open": vote_started or vote_ended or not settings.get("features", {}).get("vote", False),
         "now": now.astimezone(KST).strftime("%Y-%m-%dT%H:%M:%S"),
     }
 
@@ -617,8 +619,19 @@ def submit_image(conn, uid: Optional[int], data: bytes, now: Optional[datetime] 
     return my_status(conn, uid)
 
 
-def team_image(conn, uid: Optional[int], team_id: int) -> tuple[bytes, str]:
+def team_image(conn, uid: Optional[int], team_id: int, now: Optional[datetime] = None) -> tuple[bytes, str]:
+    """투표 시작 전에는 우리 팀 이미지만. 주소를 직접 열어도 막힌다."""
     require_guild_member(conn, uid)
+    settings = get_settings(conn)
+    if not phase(settings, now or now_kst())["images_open"]:
+        mine = _team_of(conn, uid)
+        if not mine or mine["id"] != team_id:
+            raise ContestError(403, f"다른 팀 이미지는 투표가 시작되면({_fmt(settings['vote_open'])}) 볼 수 있어요.")
+    return admin_team_image(conn, team_id)
+
+
+def admin_team_image(conn, team_id: int) -> tuple[bytes, str]:
+    """운영진 확인용 — 투표 전에도 본다(라우트에서 관리자 비밀번호 확인)."""
     row = conn.execute(
         "SELECT image, image_mime FROM tree_contest_teams WHERE contest=? AND id=? AND image IS NOT NULL",
         (_cur(), team_id),

@@ -83,7 +83,7 @@ export function RulesBox({ settings }: { settings: ContestSettings }) {
         <li>1등 상품 {settings.first_prize}는 {host(settings)}가 준비합니다.</li>
         <li>팀전으로만 진행합니다. 팀은 {settings.team_min}명 이상이고, 참가비는 팀당 시조 1개입니다. 모인 참가비는 2등 60%, 3등 40%로 나눕니다.</li>
         <li>팀 신청은 {fmtKst(settings.team_deadline)}까지입니다. {settings.fee_note}</li>
-        <li>행복한 마을 트리를 꾸미고 {fmtKst(settings.submit_deadline)}까지 팀이 꾸민 트리 이미지 1장을 올립니다. 추가로 올리거나 바꿀 수 없습니다.</li>
+        <li>행복한 마을 트리를 꾸미고 {fmtKst(settings.submit_deadline)}까지 팀이 꾸민 트리 이미지 1장을 올립니다. 추가로 올리거나 바꿀 수 없습니다. 다른 팀 이미지는 투표가 시작되면 공개됩니다.</li>
         <li>{host(settings)}는 이벤트에 참가하지 않습니다.</li>
         <li>투표는 길드원 모두 1인 1회입니다. 자기 팀에는 투표할 수 없습니다.</li>
         <li>투표는 이 페이지에서 받습니다. 디스코드 로그인한 길드원만 투표할 수 있습니다.</li>

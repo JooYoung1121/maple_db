@@ -8,6 +8,8 @@ export interface ContestPhase {
   vote_ended: boolean;
   team_open?: boolean;
   now: string;
+  /** 다른 팀 이미지 공개 여부 — 투표가 시작되면 true */
+  images_open?: boolean;
 }
 
 export interface ContestSettings {
@@ -359,3 +361,10 @@ export async function shrinkImage(file: File, maxSide = 1920, quality = 0.9): Pr
 }
 
 export const itemIconUrl = (id: number) => `${API_BASE}/api/icon/item/${id}`;
+
+/** 관리자용 팀 이미지 — 투표 시작 전에도 본다. 비밀번호를 헤더로 보내야 해서 주소 링크 대신 받아서 보여 준다. */
+export async function fetchAdminTeamImage(base: string, pw: string, teamId: number): Promise<Blob> {
+  const res = await fetch(`${API_BASE}${base}/teams/${teamId}/image`, { headers: { "X-Admin-Password": pw }, cache: "no-store" });
+  if (!res.ok) throw new ContestApiError(res.status, "이미지를 불러오지 못했어요.");
+  return res.blob();
+}
