@@ -140,7 +140,7 @@
 
 *분류: memory · 관리자 API 인증 패턴 — _require_admin(request) + X-Admin-Password 헤더*
 
-관리자 보호 엔드포인트는 핸들러에 `request: Request` 인자를 받고 `_require_admin(request)`를 호출해야 한다 (`api/routes/admin.py`). 비번은 `X-Admin-Password` 헤더로 전달, 기본값 `GAME_ADMIN_PASSWORD`(미설정 시 "<레거시 기본값>", 운영에선 환경변수 필수).
+관리자 보호 엔드포인트는 핸들러에 `request: Request` 인자를 받고 `_require_admin(request)`를 호출해야 한다 (`api/routes/admin.py`). 비번은 `X-Admin-Password` 헤더로 전달한다. 확인은 모두 `api/admin_auth.py`의 `require_admin`/`is_admin`을 거친다(기본값 없음, 주소당 서로 다른 틀린 값 10개면 15분 차단, 12자 미만이면 사이트 전체 한도도 적용). 새 라우트에서 환경변수를 직접 비교하지 않는다.
 
 프론트는 `web/lib/api.ts`의 admin 함수에 비밀번호를 첫 인자로 넘겨 헤더로 실어보낸다. 새 admin 엔드포인트 추가 시 백엔드 인증 + 프론트 헤더 전달을 **함께** 해야 깨지지 않음 (2026-06-23 admin/mobs GET·PATCH·DELETE 인증 누락분 보강 사례).
 
@@ -609,6 +609,8 @@ v4.10.0·v4.10.1 모두 머지·태그·릴리즈·배포 검증 완료 (2026-10
 - `/guild/tree-contest/guide`: 참가 방법. 캡처는 `web/public/guide/tree-contest/*.webp`이고, 목업 API(임시 DB)와 `next dev`로 모바일 375px에서 찍었습니다. 화면이 바뀌면 다시 찍어야 합니다. 일정 문구는 API 설정값을 씁니다.
 - `/guild/tree-contest/preview`: 트리 배치 미리보기. 장식 목록을 지어내지 않으려고 사이트 아이템 검색(`/api/items?q=`)으로 아이콘을 고릅니다. 아이콘은 같은 도메인 프록시 `/api/icon/item/{id}`를 써서 PNG 내보내기(canvas)가 됩니다. 배치는 localStorage에 자동 저장되고, 팀원이면 `tree_contest_layouts`(팀당 1행, 마지막 저장이 이김)로 팀 공유합니다. 다른 팀 배치는 API로 내보내지 않습니다. 내 스크린샷 배경은 서버에 올리지 않습니다.
 - 추천 검색어는 실제 결과가 있는 단어만 넣었습니다(양말·산타·썰매는 0건).
+- v4.45.0: 일정 순서(팀 마감 ≤ 제출 마감 ≤ 투표 시작 < 투표 마감)를 서버가 확인하고, 표가 있는데 결과가 공개된 투표는 다시 열지 않는다. 관리자는 참가자 게시판만 보고 지운다(팀 게시판은 관리자 API에도 싣지 않음). 길드원 여부는 이벤트를 쓸 때 6시간(투표는 10분)마다 디스코드에 다시 묻고, 조회가 실패하면 기존 값을 유지한다. 사진 업로드는 권한을 먼저 보고 4MB에서 읽기를 멈춘다. 미리보기 '글자' 탭은 원작 설치 아이템 3990000~3991051로, 도감 화이트리스트에는 넣지 않았다(메랜 것과 같은지 미확인).
+- 유저 데이터 백업: `crawler/user_backup.py`. 배포 직전(start.sh)과 6시간마다 볼륨 `/data/backups`에 저장하고 최근 4개 + 14일치를 남긴다. 확인은 `/api/health`의 `backup_age_hours`. 복구는 `railway ssh`에서 `python -m crawler.user_backup restore <파일> --table <표>`(미리 보기) → `--apply`. 없는 행만 되살리고 지금 있는 행은 덮어쓰지 않는다. 같은 볼륨이라 볼륨이 사라지는 사고는 못 막는다(Railway 볼륨 백업 필요).
 - v4.44.0 (12/22 사용자 결정): 투표 시작(`vote_open`) 전에는 다른 팀 이미지를 숨긴다. `phase.images_open` + `tc.team_image`가 서버에서 막고(403), 우리 팀 것만 보인다. 투표 기능이 꺼진 이벤트는 바로 공개. 운영진은 `/admin/.../teams/{id}/image`(X-Admin-Password)로 본다.
 - v4.43.0 버그 수정: 관리자가 '종료'한 이벤트는 일정과 상관없이 참가·투표를 닫고 결과를 공개한다(`tc.use_contest(key, ended=True)` → `tc.phase`). 기능 스위치는 이미지·참가비가 팀에, 투표가 이미지에 딸린다(`set_settings`가 맞춤). 팀이 사라지면 받은 표도 지운다. 관리자 화면은 저장할 때만 입력칸을 다시 채운다.
 - v4.41.0 사진: `tree_contest_photos`(contest·scope notice/board/team·team_id·post_id·user_id·caption·mime·data BLOB). 게시판 사진은 `tc.upload_photo`로 먼저 올려 id를 받고 글 쓸 때 `photo_ids`로 붙임(글당 3장, 1인 60장, 글에 안 붙은 사진은 하루 뒤 정리). 열람 `tc.get_photo`: notice=누구나, board=참가 팀 소속, team=그 팀, 미첨부=올린 사람. 공지 사진은 관리자 `/admin/notice-photos`(최대 20장) — overview/space/admin 응답의 `notice_photos`. 글·팀·임시 이벤트 삭제 시 사진도 삭제. 이벤트 사진 GET은 임시 저장 미리보기 때문에 `gc.admin_run`(존재만 확인). 프론트 `web/app/guild/tree-contest/Photos.tsx`.

@@ -8,12 +8,12 @@
 import base64
 import binascii
 import json
-import os
 
 from fastapi import APIRouter, Query, HTTPException, Request
 from pydantic import BaseModel
 from typing import Optional
 
+from api.admin_auth import require_admin
 from crawler.db import get_connection
 from crawler.excel_render import parse_excel
 from crawler.hwp_render import parse_hwp, is_hwp
@@ -27,8 +27,6 @@ def parse_upload(data: bytes, filename: Optional[str] = None):
     return parse_excel(data)
 
 router = APIRouter()
-
-ADMIN_PW = os.environ.get("GAME_ADMIN_PASSWORD", "1004")
 
 MAX_EXCEL_BYTES = 8 * 1024 * 1024  # 8MB
 
@@ -189,8 +187,7 @@ def get_post(post_id: int, sort: str = Query(default="newest", pattern="^(newest
 # ── 글 삭제 (Admin) ──────────────────────────────────────
 @router.delete("/guild/info/posts/{post_id}")
 def delete_post(post_id: int, request: Request):
-    if request.headers.get("X-Admin-Password", "") != ADMIN_PW:
-        raise HTTPException(status_code=403, detail="비밀번호가 틀립니다.")
+    require_admin(request, "비밀번호가 틀립니다.")
     try:
         conn = get_connection()
         conn.execute(
@@ -215,8 +212,7 @@ class PostUpdate(BaseModel):
 
 @router.patch("/guild/info/posts/{post_id}")
 def update_post(post_id: int, body: PostUpdate, request: Request):
-    if request.headers.get("X-Admin-Password", "") != ADMIN_PW:
-        raise HTTPException(status_code=403, detail="비밀번호가 틀립니다.")
+    require_admin(request, "비밀번호가 틀립니다.")
     if body.title is None and body.content is None:
         raise HTTPException(status_code=400, detail="수정할 내용이 없습니다.")
     try:
@@ -301,8 +297,7 @@ def create_comment(post_id: int, body: CommentCreate):
 # ── 댓글 삭제 (Admin) ────────────────────────────────────
 @router.delete("/guild/info/comments/{comment_id}")
 def delete_comment(comment_id: int, request: Request):
-    if request.headers.get("X-Admin-Password", "") != ADMIN_PW:
-        raise HTTPException(status_code=403, detail="비밀번호가 틀립니다.")
+    require_admin(request, "비밀번호가 틀립니다.")
     try:
         conn = get_connection()
         conn.execute("DELETE FROM info_comment_votes WHERE comment_id = ?", [comment_id])

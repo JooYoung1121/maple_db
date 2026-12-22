@@ -303,7 +303,7 @@ Railway 대시보드 → Variables:
 | 변수 | 설명 |
 |------|------|
 | `NEXT_PUBLIC_API_URL` | (빈 값) — Railway 자동 라우팅 사용 |
-| `GAME_ADMIN_PASSWORD` | 게임 기록 삭제 비밀번호 (기본값: `1004`) |
+| `GAME_ADMIN_PASSWORD` | 관리자 비밀번호. 12자 이상 권장, 기본값 없음(비우면 관리자 기능 잠김) |
 | `GEMINI_API_KEY` | 운세 AI, 공지 요약, N방컷 AI 분석에 사용하는 Gemini 키 |
 | `GOOGLE_API_KEY` | 선택 사항. `GEMINI_API_KEY` 대신 있어도 Gemini 기능에 사용됨 |
 | `GEMINI_CHAT_MODEL` | 선택 사항. 디스코드 대화·인터넷 검색 모델. 기본값: `gemini-2.5-flash` |

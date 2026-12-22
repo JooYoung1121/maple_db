@@ -11,6 +11,8 @@ echo "=== DB Sync ==="
 
 if [ -d "/data" ]; then
   if [ -f "$VOLUME_DB" ]; then
+    # 레퍼런스 교체 전에 유저 데이터를 따로 떠 둔다(실패해도 배포는 계속)
+    USER_BACKUP_DIR="/data/backups" timeout 120 python -m crawler.user_backup backup --reason deploy --db "$VOLUME_DB" 2>&1 || echo "User backup failed"
     echo "Volume DB exists. Replacing reference tables from seed..."
 
     # 레퍼런스 테이블만 시드 DB 기준으로 완전 교체 (DROP+CREATE)

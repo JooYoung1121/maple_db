@@ -158,16 +158,23 @@ def create_event(conn, key: str, title: str, summary: str = "", emoji: str = "�
     return admin_event(conn, key)
 
 
-def update_event(conn, key: str, meta: Optional[dict] = None, settings: Optional[dict] = None) -> dict:
+def update_event(conn, key: str, meta: Optional[dict] = None, settings: Optional[dict] = None,
+                 now: Optional[datetime] = None) -> dict:
     row = _row(conn, key)
     if not row:
         raise tc.ContestError(404, "없는 이벤트입니다.")
     clean = _clean_meta(**(meta or {}))
     if key in LEGACY:
         clean.pop("status", None)  # 전용 페이지 이벤트는 상태를 바꾸지 않는다
+    if row["status"] == "ended" and clean.get("status", "ended") != "ended":
+        # 종료하면서 결과가 공개됐다. 표가 있는데 투표 기간이 남아 있으면 다시 열지 않는다
+        with tc.use_contest(key):
+            after = {**tc.get_settings(conn), **tc.clean_settings(settings or {})}
+            if tc.vote_count(conn) and not tc.phase(after, now or tc.now_kst())["vote_ended"]:
+                raise tc.ContestError(409, tc.REOPEN_BLOCKED)
     if settings:
         with tc.use_contest(key):
-            tc.set_settings(conn, settings)
+            tc.set_settings(conn, settings, now)
     if clean:
         sets = ", ".join(f"{k}=?" for k in clean)
         conn.execute(f"UPDATE guild_contests SET {sets}, updated_at=datetime('now') WHERE key=?",

@@ -1,11 +1,11 @@
 """보스 클리어 기록 + 구인 API"""
-import os
 import json
 from datetime import datetime, timezone, timedelta
 from fastapi import APIRouter, Query, HTTPException, Request
 from pydantic import BaseModel
 from typing import Optional
 
+from api.admin_auth import require_admin
 from crawler.db import get_connection
 
 router = APIRouter()
@@ -13,9 +13,7 @@ KST = timezone(timedelta(hours=9))
 
 
 def _check_admin(request: Request):
-    admin_pw = os.environ.get("GAME_ADMIN_PASSWORD", "")
-    if request.headers.get("X-Admin-Password", "") != admin_pw:
-        raise HTTPException(status_code=403, detail="비밀번호가 틀렸습니다.")
+    require_admin(request, "비밀번호가 틀렸습니다.")
 
 
 # ── 보스 클리어 기록 ──

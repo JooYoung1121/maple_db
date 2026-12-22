@@ -9,6 +9,7 @@ from typing import Optional
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
+from api.admin_auth import is_admin
 from crawler.db import get_connection
 from crawler.field_bosses import FIELD_BOSSES
 
@@ -191,8 +192,6 @@ def create_report(body: ReportCreate, request: Request):
 @router.delete("/field-boss/reports/{report_id}")
 def delete_report(report_id: int, request: Request):
     """본인(로그인) 또는 관리자(X-Admin-Password)만 삭제. 익명 오기록은 새 제보로 덮으면 된다."""
-    import os
-
     from api.routes.auth import current_user_id
 
     conn = get_connection()
@@ -203,9 +202,8 @@ def delete_report(report_id: int, request: Request):
         if not row:
             raise HTTPException(status_code=404, detail="제보를 찾을 수 없습니다.")
         uid = current_user_id(request)
-        pw = request.headers.get("X-Admin-Password", "")
-        is_admin = bool(pw) and pw == os.environ.get("GAME_ADMIN_PASSWORD", "")
-        if not is_admin and (uid is None or row["user_id"] != uid):
+        by_admin = is_admin(request)
+        if not by_admin and (uid is None or row["user_id"] != uid):
             raise HTTPException(status_code=403, detail="본인 제보만 삭제할 수 있습니다.")
         conn.execute("DELETE FROM field_boss_reports WHERE id=?", (report_id,))
         conn.commit()

@@ -1,13 +1,12 @@
 """Excel export routes"""
 import io
-import os
-import secrets
 from fastapi import APIRouter, Query, HTTPException, Request
 from fastapi.responses import StreamingResponse
 
 import openpyxl
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 
+from api.admin_auth import is_strong, require_admin
 from crawler.db import get_connection
 
 router = APIRouter()
@@ -26,10 +25,10 @@ VALID_TYPES = set(EXPORT_QUERIES.keys())
 
 def _check_admin(request: Request):
     """Verify admin password without exposing it in URLs or server access logs."""
-    supplied = request.headers.get("X-Admin-Password", "")
-    admin_pw = os.environ.get("GAME_ADMIN_PASSWORD", "").strip()
-    if not admin_pw or admin_pw == "1004" or not secrets.compare_digest(supplied, admin_pw):
-        raise HTTPException(status_code=403, detail="비밀번호가 틀립니다.")
+    # 전체 데이터를 내려받는 기능이라 짧은 비밀번호로는 열지 않는다
+    if not is_strong():
+        raise HTTPException(status_code=403, detail="관리자 비밀번호를 12자 이상으로 바꾼 뒤 쓸 수 있습니다.")
+    require_admin(request)
 
 
 def _style_header(ws):
