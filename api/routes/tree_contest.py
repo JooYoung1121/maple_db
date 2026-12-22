@@ -223,6 +223,13 @@ def admin_settings(body: SettingsBody, request: Request):
     return {"settings": _run(tc.set_settings, body.settings)}
 
 
+@router.get("/tree-contest/admin/teams/{team_id}/image")
+def admin_team_image(team_id: int, request: Request):
+    _require_admin(request)
+    data, mime = _run(tc.admin_team_image, team_id)
+    return Response(content=data, media_type=mime, headers={"Cache-Control": "no-store"})
+
+
 @router.post("/tree-contest/admin/teams/{team_id}")
 def admin_team_action(team_id: int, body: TeamActionBody, request: Request):
     _require_admin(request)

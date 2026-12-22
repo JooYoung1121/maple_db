@@ -13,7 +13,7 @@ import {
 } from "@/lib/treeContest";
 import { ErrorText } from "../../tree-contest/Shared";
 import { EventsHeader, StatusBadge } from "../EventParts";
-import { NoticePhotoAdmin } from "../../tree-contest/Photos";
+import { AdminTeamImage, NoticePhotoAdmin } from "../../tree-contest/Photos";
 import { DateTimeField, ScheduleWarnings, scheduleWarnings } from "../../tree-contest/DateTimeField";
 
 const PW_KEY = "guild_contests_admin_pw";
@@ -421,7 +421,7 @@ function Editor({ pw, eventKey, onChanged, onDeleted }: { pw: string; eventKey: 
                   )}
                   {f.image && (t.has_image ? (
                     <>
-                      <a href={eventsApi.of(eventKey).imageUrl(t.id, t.image_at)} target="_blank" rel="noreferrer" className="text-xs text-maple underline">이미지 보기</a>
+                      <AdminTeamImage base={`/api/guild-contests/admin/${encodeURIComponent(eventKey)}`} pw={pw} teamId={t.id} name={t.name} />
                       <button
                         onClick={() => window.confirm(`${t.name} 팀 이미지를 초기화할까요? 받은 표도 지워집니다.`) && run(() => eventsApi.admin.team(pw, eventKey, t.id, "reset_image"))}
                         className="text-xs text-dim hover:text-red-500 underline"

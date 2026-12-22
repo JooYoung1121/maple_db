@@ -348,7 +348,11 @@ function Gallery({ api, data, act }: { api: Api; data: EventOverview; act: Act }
             const own = t.id === me.team?.id;
             return (
               <div key={t.id} className="pixel-card overflow-hidden flex flex-col">
-                {canSee ? (
+                {canSee && !own && phase.images_open === false ? (
+                  <div className="bg-surface aspect-[4/3] flex items-center justify-center text-xs text-dim p-4 text-center">
+                    🔒 제출 완료<br />{fmtKst(settings.vote_open)} 투표가 시작되면 공개돼요
+                  </div>
+                ) : canSee ? (
                   <button type="button" onClick={() => setZoom(t)} className="block bg-surface aspect-[4/3] overflow-hidden">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={api.imageUrl(t.id, t.image_at)} alt={`${t.name} 팀 작품`} className="w-full h-full object-contain" loading="lazy" />

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { contestApi, fmtKst, type AdminView } from "@/lib/treeContest";
 import { ContestHeader, ErrorText } from "../Shared";
-import { NoticePhotoAdmin } from "../Photos";
+import { AdminTeamImage, NoticePhotoAdmin } from "../Photos";
 import { DateTimeField, ScheduleWarnings, scheduleWarnings } from "../DateTimeField";
 
 const DATE_FIELDS = [
@@ -201,7 +201,7 @@ export default function TreeContestAdminPage() {
                   </label>
                   {t.has_image ? (
                     <>
-                      <a href={contestApi.imageUrl(t.id, t.image_at)} target="_blank" rel="noreferrer" className="text-xs text-maple underline">이미지 보기</a>
+                      <AdminTeamImage base="/api/tree-contest/admin" pw={pw} teamId={t.id} name={t.name} />
                       <button
                         onClick={() => window.confirm(`${t.name} 팀 이미지를 초기화할까요? 받은 표도 지워집니다.`) && run(() => contestApi.admin.team(pw, t.id, "reset_image"))}
                         className="text-xs text-dim hover:text-red-500 underline"

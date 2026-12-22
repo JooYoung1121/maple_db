@@ -305,3 +305,18 @@ def test_notice_photos_admin_only_and_public(conn):
         assert err(tc.get_photo, conn, None, pid) == 404
     assert tc.admin_delete_notice_photo(conn, pid) == []
     assert err(tc.admin_delete_notice_photo, conn, pid) == 404
+
+
+def test_other_teams_images_hidden_until_vote_opens(conn):
+    tc.set_settings(conn, {"vote_open": "2026-12-25T00:00:00"})
+    team_with(conn, 1, [2, 3])
+    tc.submit_image(conn, 1, JPEG, DURING)
+    team_with(conn, 4, [], "다른팀")
+    assert tc.overview(conn, 4, DURING)["phase"]["images_open"] is False
+    assert tc.team_image(conn, 2, 1, DURING) == (JPEG, "image/jpeg")  # 우리 팀
+    assert err(tc.team_image, conn, 4, 1, DURING) == 403              # 다른 팀
+    assert err(tc.team_image, conn, 5, 1, DURING) == 403              # 팀 없는 길드원
+    assert tc.admin_team_image(conn, 1) == (JPEG, "image/jpeg")
+    assert tc.team_image(conn, 5, 1, datetime(2026, 12, 25, 0, 0, tzinfo=KST)) == (JPEG, "image/jpeg")
+    tc.set_settings(conn, {"features": {"teams": True, "image": True, "vote": False, "fee": False}})
+    assert tc.team_image(conn, 5, 1, DURING) == (JPEG, "image/jpeg")  # 투표가 없으면 바로 공개

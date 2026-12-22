@@ -15,6 +15,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.44.0",
+    date: "2026-12-22",
+    type: "minor",
+    title: "다른 팀 출품작은 투표가 시작되면 공개",
+    pages: ["/guild/tree-contest", "/guild/contests"],
+    features: [
+      { category: "길드", items: [
+        "투표가 시작되기 전에는 다른 팀이 낸 이미지가 보이지 않습니다. 팀 이름과 제출 여부는 보이고, 우리 팀 이미지는 그대로 볼 수 있습니다.",
+        "운영진은 관리자 화면에서 투표 전에도 이미지를 확인할 수 있습니다.",
+      ] },
+    ],
+  },
+  {
     version: "4.43.0",
     date: "2026-12-22",
     type: "minor",
