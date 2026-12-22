@@ -97,6 +97,7 @@ def list_items(
     mapleland_only: bool = Query(default=True),
     equipment_only: bool = Query(default=False),
     include_common: bool = Query(default=True),
+    with_mapleland: bool = Query(default=False, description="각 아이템에 메랜 현행 수치(병합 결과 요약)를 붙인다 — 장비 세팅 시뮬레이터용"),
     inv: Optional[str] = Query(default=None, description="인벤토리 탭: equip · use · setup · etc · cash (아이템 ID 앞자리)"),
 ):
     offset = (page - 1) * per_page
@@ -210,6 +211,8 @@ def list_items(
             item["drop_count"] = len(drops)
             item["drop_sources"] = drops[:3]
             item["catalog_notes"] = equipment_notes().get(str(item["id"]))
+            if with_mapleland:
+                item["mapleland_stats"] = _mapleland_flat(conn, item)
             results.append(item)
     except Exception as exc:
         raise HTTPException(status_code=503, detail="Search unavailable") from exc
@@ -253,6 +256,25 @@ def _mapleland_block(conn, item: dict) -> dict | None:
     resolved["override_note"] = note or None
     resolved["fetched_at"] = {s: records[s].get("fetched_at") for s in resolved["sources_used"] if records[s].get("fetched_at")}
     return resolved
+
+
+def _mapleland_flat(conn, item: dict) -> dict | None:
+    """목록용 요약: 병합된 옵션 + 요구 스탯을 items.stats 와 같은 키(incSTR · reqSTR …)로. 출처가 없으면 None."""
+    block = _mapleland_block(conn, item)
+    if not block or block.get("resolved", True) is None:
+        return None
+    try:
+        original = json.loads(item.get("stats") or "{}")
+    except Exception:
+        original = {}
+    req = block.get("req") or {}
+    stats = {line["key"]: line["value"] for line in block["stats"]}
+    # 요구 스탯은 출처가 주면 그 값, 아니면 원작 값
+    for key in ("STR", "DEX", "INT", "LUK", "POP"):
+        value = req.get(key) if req else original.get(f"req{key}")
+        if value:
+            stats[f"req{key}"] = value
+    return {"stats": stats, "level": block.get("level"), "tuc": block.get("tuc")}
 
 
 @router.get("/items/{item_id}")

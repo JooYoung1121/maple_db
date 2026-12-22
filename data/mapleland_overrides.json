@@ -1115,6 +1115,39 @@
       "level_req": 51,
       "job_req": "",
       "upgrade_slots": 1
+    },
+    "1112585": {
+      "stats": {
+        "incPAD": 5,
+        "incMAD": 10
+      },
+      "level_req": 30,
+      "job_req": "",
+      "upgrade_slots": 0,
+      "updated_at": "2026-12-22",
+      "source_note": "공식 공지(무릉도장 랭킹 보상)의 공격력·마력 상승 수치: https://maple.land/board/notices/ze975xgn5g5p18nra6i1a6wf · 요구 레벨은 원작 값"
+    },
+    "1112586": {
+      "stats": {
+        "incPAD": 10,
+        "incMAD": 20
+      },
+      "level_req": 70,
+      "job_req": "",
+      "upgrade_slots": 0,
+      "updated_at": "2026-12-22",
+      "source_note": "공식 공지(무릉도장 랭킹 보상)의 공격력·마력 상승 수치: https://maple.land/board/notices/ze975xgn5g5p18nra6i1a6wf · 요구 레벨은 원작 값"
+    },
+    "1112663": {
+      "stats": {
+        "incPAD": 15,
+        "incMAD": 30
+      },
+      "level_req": 90,
+      "job_req": "",
+      "upgrade_slots": 0,
+      "updated_at": "2026-12-22",
+      "source_note": "공식 공지(무릉도장 랭킹 보상)의 공격력·마력 상승 수치: https://maple.land/board/notices/ze975xgn5g5p18nra6i1a6wf · 요구 레벨은 원작 값"
     }
   },
   "quests": {},

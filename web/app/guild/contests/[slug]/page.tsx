@@ -16,7 +16,7 @@ import { EventRules, EventSchedule, EventsHeader, StatusBadge } from "../EventPa
 import { TeamBoard } from "../../tree-contest/TeamBoard";
 
 type Api = ReturnType<typeof eventsApi.of>;
-type Act = (fn: () => Promise<unknown>) => Promise<void>;
+type Act = (fn: () => Promise<unknown>) => Promise<boolean>;
 
 export default function GuildEventPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -43,8 +43,12 @@ export default function GuildEventPage() {
     try {
       await fn();
       await load();
+      return true;
     } catch (e) {
+      // 그사이 마감·팀 변경이 있었을 수 있어 화면도 최신으로 맞춘다
+      if ((e as { status?: number }).status === 409) await load();
       setError(String((e as Error).message));
+      return false;
     }
   }, [load]);
 
@@ -195,9 +199,9 @@ function TeamPanel({ api, space, me, act }: { api: Api; space: ParticipantSpace;
   const upload = async () => {
     if (!preview || !window.confirm("팀당 이미지는 1장만 낼 수 있고, 제출하면 바꿀 수 없어요. 제출할까요?")) return;
     setUploading(true);
-    await act(() => api.uploadImage(preview.blob));
+    const ok = await act(() => api.uploadImage(preview.blob));
     setUploading(false);
-    setPreview(null);
+    if (ok) setPreview(null); // 실패하면 고른 사진을 그대로 두어 바로 다시 낼 수 있게
   };
   const copyCode = () => {
     navigator.clipboard?.writeText(team.invite_code).then(() => {

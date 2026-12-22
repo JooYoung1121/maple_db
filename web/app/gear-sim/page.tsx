@@ -6,12 +6,14 @@ import { GEAR_SIM_GUIDE } from "@/lib/pageGuides";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
 import { getItems } from "@/lib/api";
+import { expandGearVariants } from "@/lib/gearVariants";
 import type { Item } from "@/lib/types";
 import { WEAPON_MULTIPLIERS } from "@/lib/damageFormula";
 
 /* 무기 배율은 web/lib/damageFormula.ts 공유 정본 사용 (/nhit·/hp-exp와 동일 값 보장) */
 
-/* ── 무기 종류 (DB subcategory → 표기/배율 키) ── */
+/* ── 무기 종류 (DB subcategory → 표기/배율 키) ──
+   스태프는 한손 무기(원작 분류 One-Handed Weapon, 장착 칸도 무기 칸만 차지)라 방패를 같이 낄 수 있다. */
 const WEAPON_TYPES: { sub: string; label: string; multKey: string | null; twoHanded: boolean }[] = [
   { sub: "One-Handed Sword", label: "한손검", multKey: "한손검", twoHanded: false },
   { sub: "Two-Handed Sword", label: "두손검", multKey: "두손검", twoHanded: true },
@@ -28,7 +30,7 @@ const WEAPON_TYPES: { sub: string; label: string; multKey: string | null; twoHan
   { sub: "Knuckle", label: "너클", multKey: "너클", twoHanded: true },
   { sub: "Gun", label: "건", multKey: "건", twoHanded: true },
   { sub: "Wand", label: "완드", multKey: null, twoHanded: false },
-  { sub: "Staff", label: "스태프", multKey: null, twoHanded: true },
+  { sub: "Staff", label: "스태프", multKey: null, twoHanded: false },
 ];
 
 /* ── 방어구·장신구 슬롯 ── */
@@ -36,7 +38,7 @@ const ARMOR_SLOTS: { key: string; label: string; sub: string; icon: string }[] =
   { key: "hat", label: "모자", sub: "Hat", icon: "🎩" },
   { key: "top", label: "상의", sub: "Top", icon: "👕" },
   { key: "bottom", label: "하의", sub: "Bottom", icon: "👖" },
-  { key: "overall", label: "전신", sub: "Overall", icon: "🥋" },
+  { key: "overall", label: "전신", sub: "Overall", icon: "👗" },
   { key: "shoes", label: "신발", sub: "Shoes", icon: "👟" },
   { key: "glove", label: "장갑", sub: "Glove", icon: "🧤" },
   { key: "cape", label: "망토", sub: "Cape", icon: "🧣" },
@@ -45,6 +47,13 @@ const ARMOR_SLOTS: { key: string; label: string; sub: string; icon: string }[] =
   { key: "face", label: "얼굴장식", sub: "Face Accessory", icon: "😎" },
   { key: "eye", label: "눈장식", sub: "Eye Decoration", icon: "👓" },
   { key: "pendant", label: "펜던트", sub: "Pendant", icon: "📿" },
+  { key: "belt", label: "벨트", sub: "Belt", icon: "🥋" },
+  { key: "medal", label: "훈장", sub: "Medal", icon: "🎖️" },
+  { key: "shoulder", label: "어깨장식(견장)", sub: "Shoulder Accessory", icon: "🎗️" },
+  { key: "ring1", label: "반지 1", sub: "Ring", icon: "💍" },
+  { key: "ring2", label: "반지 2", sub: "Ring", icon: "💍" },
+  { key: "ring3", label: "반지 3", sub: "Ring", icon: "💍" },
+  { key: "ring4", label: "반지 4", sub: "Ring", icon: "💍" },
 ];
 
 const JOBS = ["전사", "마법사", "궁수", "도적", "해적"] as const;
@@ -58,7 +67,7 @@ const INC_LABELS: Record<string, string> = {
   incSTR: "힘", incDEX: "민첩", incINT: "지능", incLUK: "행운",
   incPAD: "공격력", incMAD: "마력", incPDD: "물리방어", incMDD: "마법방어",
   incACC: "명중", incEVA: "회피", incSpeed: "이동속도", incJump: "점프력",
-  incMHP: "HP", incMMP: "MP",
+  incMHP: "HP", incMMP: "MP", incMHPr: "HP%", incMMPr: "MP%",
 };
 
 interface EquippedItem {
@@ -70,9 +79,10 @@ type Equipped = Record<string, EquippedItem | null>; // key: "weapon" | armor sl
 
 const PRESET_KEY = "gear_sim_presets_v1";
 
+/** 메랜 현행 수치(출처 병합)가 있으면 그 값, 없으면 원작 값 */
 function parseStats(item: Item): Record<string, number> {
   try {
-    const raw = item.stats ? JSON.parse(item.stats) : {};
+    const raw = item.mapleland_stats?.stats ?? (item.stats ? JSON.parse(item.stats) : {});
     const out: Record<string, number> = {};
     for (const [k, v] of Object.entries(raw)) {
       const n = Number(v);
@@ -84,17 +94,16 @@ function parseStats(item: Item): Record<string, number> {
   }
 }
 
+const itemLevel = (item: Item) => item.mapleland_stats?.level ?? item.level_req ?? 0;
+
 function statSummary(stats: Record<string, number>): string {
   return Object.entries(stats)
     .filter(([k]) => k.startsWith("inc"))
-    .map(([k, v]) => `${INC_LABELS[k] ?? k}+${v}`)
+    .map(([k, v]) => (k === "incMHPr" || k === "incMMPr" ? `${INC_LABELS[k].slice(0, 2)}+${v}%` : `${INC_LABELS[k] ?? k}+${v}`))
     .join(" ");
 }
 
-function jobMatches(item: Item, job: Job): boolean {
-  if (!item.job_req || item.job_req === "공용") return true;
-  return item.job_req.includes(job);
-}
+const PICKER_PAGE = 100;
 
 /* ── 아이템 선택 패널 ── */
 function ItemPicker({
@@ -109,31 +118,42 @@ function ItemPicker({
 }) {
   const [q, setQ] = useState("");
   const [results, setResults] = useState<Item[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [jobOnly, setJobOnly] = useState(true);
   const [levelCap, setLevelCap] = useState(true);
 
+  // 조건이 바뀌면 첫 쪽부터. 직업은 서버에서 걸러야 100개 제한에 걸려 빠지는 장비가 없다.
+  useEffect(() => { setPage(1); }, [q, subcategory, level, levelCap, jobOnly, job]);
   useEffect(() => {
+    let alive = true; // 늦게 온 옛 검색 결과가 새 결과를 덮지 않게
     setLoading(true);
     const t = setTimeout(() => {
       getItems({
         subcategory,
         q: q || undefined,
+        job: jobOnly ? job : undefined,
         level_max: levelCap ? level : undefined,
-        per_page: 100,
+        page,
+        per_page: PICKER_PAGE,
         sort: "level_desc",
+        with_mapleland: true,
       })
-        .then((d) => setResults(d.items))
-        .catch(() => setResults([]))
-        .finally(() => setLoading(false));
+        .then((d) => {
+          if (!alive) return;
+          setFailed(false);
+          setTotal(d.total);
+          setResults((prev) => (page === 1 ? d.items : [...prev, ...d.items]));
+        })
+        .catch(() => { if (alive) { setFailed(true); if (page === 1) { setResults([]); setTotal(0); } } })
+        .finally(() => { if (alive) setLoading(false); });
     }, 250);
-    return () => clearTimeout(t);
-  }, [q, subcategory, level, levelCap]);
+    return () => { alive = false; clearTimeout(t); };
+  }, [q, subcategory, level, levelCap, jobOnly, job, page]);
 
-  const filtered = useMemo(
-    () => (jobOnly ? results.filter((it) => jobMatches(it, job)) : results),
-    [results, jobOnly, job]
-  );
+  const shown = useMemo(() => expandGearVariants(results), [results]);
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" onClick={onClose}>
@@ -167,16 +187,25 @@ function ItemPicker({
           </div>
         </div>
         <div className="flex-1 overflow-y-auto">
-          {loading ? (
+          {loading && page === 1 ? (
             <div className="text-center py-8 text-dim text-sm">검색 중...</div>
-          ) : filtered.length === 0 ? (
-            <div className="text-center py-8 text-dim text-sm">결과 없음</div>
+          ) : shown.length === 0 ? (
+            <div className="text-center py-8 text-dim text-sm px-4">
+              {failed ? "목록을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요." : (
+                <>
+                  조건에 맞는 장비가 없어요.
+                  {levelCap && (
+                    <button onClick={() => setLevelCap(false)} className="block mx-auto mt-2 text-maple underline">레벨 제한 없이 보기</button>
+                  )}
+                </>
+              )}
+            </div>
           ) : (
-            filtered.map((it) => {
+            shown.map((it) => {
               const stats = parseStats(it);
               return (
                 <button
-                  key={it.id}
+                  key={`${it.id}-${it.variant ?? ""}`}
                   onClick={() => onPick(it)}
                   className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-[color-mix(in_srgb,var(--c-maple)_10%,transparent)] border-b border-edge/40"
                 >
@@ -184,13 +213,23 @@ function ItemPicker({
                   <div className="min-w-0">
                     <p className="text-sm font-medium truncate">
                       {it.name_kr || it.name}
-                      <span className="text-dim font-normal ml-1.5 text-xs">Lv.{it.level_req}</span>
+                      <span className="text-dim font-normal ml-1.5 text-xs">Lv.{itemLevel(it)}</span>
                     </p>
                     <p className="text-[11px] text-dim truncate">{statSummary(stats) || "옵션 없음"}</p>
+                    {it.variant_note && <p className="text-[10px] text-dim">{it.variant_note}</p>}
                   </div>
                 </button>
               );
             })
+          )}
+          {results.length > 0 && results.length < total && (
+            <button
+              onClick={() => setPage((p) => p + 1)}
+              disabled={loading}
+              className="w-full py-3 text-sm text-maple hover:underline disabled:opacity-50"
+            >
+              {loading ? "불러오는 중..." : `더 보기 (${results.length}/${total})`}
+            </button>
           )}
         </div>
       </div>
@@ -274,13 +313,13 @@ export default function GearSimPage() {
       STR: baseStats.STR + bonus.STR, DEX: baseStats.DEX + bonus.DEX,
       INT: baseStats.INT + bonus.INT, LUK: baseStats.LUK + bonus.LUK,
       atk: bonus.atk, matk: bonus.matk,
-      acc: 0, eva: 0, speed: 0, jump: 0, hp: 0, mp: 0, pdd: 0, mdd: 0,
+      acc: 0, eva: 0, speed: 0, jump: 0, hp: 0, mp: 0, hpPct: 0, mpPct: 0, pdd: 0, mdd: 0,
     };
     const map: Record<string, string> = {
       incSTR: "STR", incDEX: "DEX", incINT: "INT", incLUK: "LUK",
       incPAD: "atk", incMAD: "matk", incACC: "acc", incEVA: "eva",
       incSpeed: "speed", incJump: "jump", incMHP: "hp", incMMP: "mp",
-      incPDD: "pdd", incMDD: "mdd",
+      incPDD: "pdd", incMDD: "mdd", incMHPr: "hpPct", incMMPr: "mpPct",
     };
     for (const eq of Object.values(equipped)) {
       if (!eq) continue;
@@ -311,7 +350,7 @@ export default function GearSimPage() {
     for (const [key, eq] of Object.entries(equipped)) {
       if (!eq) continue;
       const req = eq.stats;
-      if (eq.item.level_req > level) { unmet.push(key); continue; }
+      if (itemLevel(eq.item) > level) { unmet.push(key); continue; }
       if (
         (req.reqSTR ?? 0) > totals.STR || (req.reqDEX ?? 0) > totals.DEX ||
         (req.reqINT ?? 0) > totals.INT || (req.reqLUK ?? 0) > totals.LUK
@@ -356,6 +395,13 @@ export default function GearSimPage() {
     { key: "weapon", label: `무기 (${weaponType.label})`, sub: weaponType.sub, icon: "⚔️" },
     ...ARMOR_SLOTS,
   ];
+  /* 슬롯이 막힌 이유 — 버튼이 왜 안 눌리는지 그 자리에서 알려 준다 */
+  const blockedReason = (key: string): string | null => {
+    if (key === "shield" && weaponType.twoHanded) return `두손 무기(${weaponType.label})라 방패를 못 껴요`;
+    if (key === "overall" && (equipped.top || equipped.bottom)) return "상의·하의를 벗으면 낄 수 있어요";
+    if ((key === "top" || key === "bottom") && equipped.overall) return "전신 옷을 벗으면 낄 수 있어요";
+    return null;
+  };
 
   return (
     <div className="max-w-6xl mx-auto">
@@ -470,17 +516,15 @@ export default function GearSimPage() {
             <div className="space-y-1.5">
               {allSlots.map((slot) => {
                 const eq = equipped[slot.key];
-                const disabled =
-                  (slot.key === "shield" && weaponType.twoHanded) ||
-                  (slot.key === "overall" && (!!equipped.top || !!equipped.bottom)) ||
-                  ((slot.key === "top" || slot.key === "bottom") && !!equipped.overall);
+                const reason = blockedReason(slot.key);
+                const disabled = reason !== null;
                 const unmet = unmetSlots.includes(slot.key);
                 return (
                   <div
                     key={slot.key}
                     className={`flex items-center gap-2 border-2 px-2.5 py-2 ${
                       unmet ? "border-red-400" : "border-edge"
-                    } ${disabled ? "opacity-40" : ""}`}
+                    } ${disabled ? "opacity-60" : ""}`}
                   >
                     <span className="text-base w-6 text-center shrink-0">{slot.icon}</span>
                     <div className="flex-1 min-w-0">
@@ -494,7 +538,10 @@ export default function GearSimPage() {
                           <p className="text-[10px] text-dim truncate">{statSummary(eq.stats) || "옵션 없음"}</p>
                         </>
                       ) : (
-                        <p className="text-xs text-dim">{slot.label}</p>
+                        <p className="text-xs text-dim">
+                          {slot.label}
+                          {reason && <span className="block text-[10px]">🔒 {reason}</span>}
+                        </p>
                       )}
                     </div>
                     <button
@@ -516,7 +563,7 @@ export default function GearSimPage() {
               })}
             </div>
             {weaponType.twoHanded && (
-              <p className="text-[11px] text-dim mt-2">두손 무기 선택 중 — 방패 슬롯이 비활성화됩니다</p>
+              <p className="text-[11px] text-dim mt-2">방패를 끼려면 위에서 무기 종류를 한손 무기(한손검 · 한손도끼 · 한손둔기 · 단검 · 완드 · 스태프)로 바꿔 주세요.</p>
             )}
           </div>
         </div>
@@ -545,11 +592,11 @@ export default function GearSimPage() {
                 <span className="text-dim">마력</span>
                 <span className="font-mono font-bold text-blue-500">{totals.matk}</span>
               </div>
-              {([["acc", "명중"], ["eva", "회피"], ["speed", "이동속도"], ["jump", "점프력"], ["pdd", "물리방어"], ["mdd", "마법방어"], ["hp", "HP"], ["mp", "MP"]] as const).map(([k, label]) =>
+              {([["acc", "명중"], ["eva", "회피"], ["speed", "이동속도"], ["jump", "점프력"], ["pdd", "물리방어"], ["mdd", "마법방어"], ["hp", "HP"], ["mp", "MP"], ["hpPct", "HP %"], ["mpPct", "MP %"]] as const).map(([k, label]) =>
                 totals[k] !== 0 ? (
                   <div key={k} className="flex justify-between">
                     <span className="text-dim">{label}</span>
-                    <span className="font-mono">{totals[k] > 0 ? `+${totals[k]}` : totals[k]}</span>
+                    <span className="font-mono">{totals[k] > 0 ? `+${totals[k]}` : totals[k]}{k === "hpPct" || k === "mpPct" ? "%" : ""}</span>
                   </div>
                 ) : null
               )}
@@ -608,6 +655,14 @@ export default function GearSimPage() {
           <li className="text-sm text-dim flex gap-2">
             <span className="text-maple flex-shrink-0">-</span>
             아이템 옵션은 기본(무작) 수치입니다. 작 결과는 좌측 &quot;추가 보정&quot;에 합산해서 입력하세요.
+          </li>
+          <li className="text-sm text-dim flex gap-2">
+            <span className="text-maple flex-shrink-0">-</span>
+            &lsquo;혼테일의 목걸이 (알 적용)&rsquo;은 펜던트 목록에 있습니다. 기본 목걸이에 드래곤의 돌(알) 옵션을 더한 값입니다.
+          </li>
+          <li className="text-sm text-dim flex gap-2">
+            <span className="text-maple flex-shrink-0">-</span>
+            옵션은 메팁 · 로그지지 등 메랜 자료를 합친 값이고, 자료가 없는 장비만 원작 값입니다. 아이템 상세에서 출처를 볼 수 있어요.
           </li>
           <li className="text-sm text-dim flex gap-2">
             <span className="text-maple flex-shrink-0">-</span>

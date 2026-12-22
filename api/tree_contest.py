@@ -31,6 +31,8 @@ KST = timezone(timedelta(hours=9))
 CONTEST = "xmas-tree-2026"
 # 같은 엔진으로 여러 길드 이벤트를 돌린다(api/guild_contests.py). 테이블의 contest 열이 이벤트 키다.
 _CONTEST: ContextVar[str] = ContextVar("tree_contest_key", default=CONTEST)
+# 관리자가 '종료'한 이벤트 — 일정이 남아 있어도 참가·투표를 닫고 결과를 공개한다.
+_ENDED: ContextVar[bool] = ContextVar("tree_contest_ended", default=False)
 
 
 def _cur() -> str:
@@ -38,12 +40,14 @@ def _cur() -> str:
 
 
 @contextmanager
-def use_contest(key: str):
+def use_contest(key: str, ended: bool = False):
     """이 블록 안의 모든 조회·저장을 해당 이벤트 키로 한다."""
     token = _CONTEST.set(key)
+    ended_token = _ENDED.set(ended)
     try:
         yield
     finally:
+        _ENDED.reset(ended_token)
         _CONTEST.reset(token)
 
 MAX_IMAGE_BYTES = 4 * 1024 * 1024
@@ -183,13 +187,20 @@ def set_settings(conn: sqlite3.Connection, patch: dict) -> dict:
             raise ContestError(400, f"알 수 없는 설정: {key}")
         kind = SETTING_TYPES[key]
         if kind is int:
-            value = int(value)
+            try:
+                value = int(value)
+            except (TypeError, ValueError):
+                raise ContestError(400, f"{key}는 숫자로 입력해 주세요.")
             if value < 0:
                 raise ContestError(400, f"{key}는 0 이상이어야 합니다.")
         elif kind is dict:
             if not isinstance(value, dict) or set(value) - set(FEATURES):
                 raise ContestError(400, f"{key} 형식이 잘못됐습니다.")
             value = {f: bool(value.get(f, False)) for f in FEATURES}
+            # 이미지·참가비는 팀이, 투표는 이미지가 있어야 동작한다(혼자 켜면 투표할 대상이 없는 화면이 된다).
+            value["image"] = value["image"] and value["teams"]
+            value["fee"] = value["fee"] and value["teams"]
+            value["vote"] = value["vote"] and value["image"]
         elif kind is list:
             if not isinstance(value, list):
                 raise ContestError(400, f"{key}는 목록이어야 합니다.")
@@ -218,10 +229,11 @@ def _fmt(value: str) -> str:
 
 
 def phase(settings: dict, now: datetime) -> dict:
-    submit_open = now <= _parse(settings["submit_deadline"])
+    ended = _ENDED.get()
+    submit_open = not ended and now <= _parse(settings["submit_deadline"])
     team_open = submit_open and now <= _parse(settings["team_deadline"])
     vote_started = now >= _parse(settings["vote_open"])
-    vote_ended = now > _parse(settings["vote_close"])
+    vote_ended = ended or now > _parse(settings["vote_close"])
     return {
         "team_open": team_open,
         "submit_open": submit_open,
@@ -525,6 +537,8 @@ def _remove_member(conn, team, user_id: int) -> None:
     conn.execute("DELETE FROM tree_contest_members WHERE contest=? AND user_id=?", (_cur(), user_id))
     rest = _members(conn, team["id"])
     if not rest:
+        # 이미지를 낸 팀이 사라지면 받은 표도 지운다(남기면 그 길드원은 다시 투표할 수 없다)
+        conn.execute("DELETE FROM tree_contest_votes WHERE contest=? AND team_id=?", (_cur(), team["id"]))
         conn.execute("DELETE FROM tree_contest_teams WHERE id=?", (team["id"],))
         conn.execute("DELETE FROM tree_contest_layouts WHERE contest=? AND team_id=?", (_cur(), team["id"]))
         conn.execute("DELETE FROM tree_contest_team_posts WHERE contest=? AND team_id=?", (_cur(), team["id"]))
@@ -556,6 +570,8 @@ def kick_member(conn, uid: Optional[int], nickname: str, now: Optional[datetime]
         raise ContestError(403, "팀장만 구성원을 뺄 수 있습니다.")
     if team["image_at"]:
         raise ContestError(409, "이미지를 제출한 뒤에는 구성원을 바꿀 수 없습니다.")
+    if not phase(get_settings(conn), now)["submit_open"]:
+        raise ContestError(409, "팀 구성 기간이 끝났습니다.")
     target = next((m for m in _members(conn, team["id"]) if m["nickname"] == nickname), None)
     if not target or target["user_id"] == uid:
         raise ContestError(404, "뺄 수 있는 구성원이 아닙니다.")

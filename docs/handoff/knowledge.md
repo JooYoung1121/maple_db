@@ -34,6 +34,7 @@
 - [project_neo_tokyo](#project-neo-tokyo) — 네오도쿄(KMS 미출시) 데이터 출처 — 로컬 wz_data_v62(대만판) Mob_info가 디시 '테섭 기준' 수치와 일치, CMS/148은 빅뱅 후 수치
 - [project_monster_carnival2](#project-monster-carnival2) — 몬스터 카니발 2(11/13 출시) 반영 상태 — 슈혼목 업횟 1(원작 3), 소환몹 미등록 이유, 출처 이미지
 - [project_tree_contest](#project-tree-contest) — 추억길드 크리스마스 트리 꾸미기 콘테스트(/guild/tree-contest, v4.35.0) — 운영진 규칙, 사용자 결정, 비밀투표·이미지 1회 제출 설계
+- [project_gear_sim_accessories](#project-gear-sim-accessories) — 장비 세팅 시뮬레이터 데이터 흐름, 메랜 전용 장신구 추가 절차, 유저 시뮬 출처 규칙
 - [feedback_check_pr_merged](#feedback-check-pr-merged) — 열린 PR에 후속 커밋을 push하기 전 gh pr view로 머지 여부 확인 — 이미 머지됐으면 새 브랜치·새 패치 버전
 
 ---
@@ -608,6 +609,7 @@ v4.10.0·v4.10.1 모두 머지·태그·릴리즈·배포 검증 완료 (2026-10
 - `/guild/tree-contest/guide`: 참가 방법. 캡처는 `web/public/guide/tree-contest/*.webp`이고, 목업 API(임시 DB)와 `next dev`로 모바일 375px에서 찍었습니다. 화면이 바뀌면 다시 찍어야 합니다. 일정 문구는 API 설정값을 씁니다.
 - `/guild/tree-contest/preview`: 트리 배치 미리보기. 장식 목록을 지어내지 않으려고 사이트 아이템 검색(`/api/items?q=`)으로 아이콘을 고릅니다. 아이콘은 같은 도메인 프록시 `/api/icon/item/{id}`를 써서 PNG 내보내기(canvas)가 됩니다. 배치는 localStorage에 자동 저장되고, 팀원이면 `tree_contest_layouts`(팀당 1행, 마지막 저장이 이김)로 팀 공유합니다. 다른 팀 배치는 API로 내보내지 않습니다. 내 스크린샷 배경은 서버에 올리지 않습니다.
 - 추천 검색어는 실제 결과가 있는 단어만 넣었습니다(양말·산타·썰매는 0건).
+- v4.43.0 버그 수정: 관리자가 '종료'한 이벤트는 일정과 상관없이 참가·투표를 닫고 결과를 공개한다(`tc.use_contest(key, ended=True)` → `tc.phase`). 기능 스위치는 이미지·참가비가 팀에, 투표가 이미지에 딸린다(`set_settings`가 맞춤). 팀이 사라지면 받은 표도 지운다. 관리자 화면은 저장할 때만 입력칸을 다시 채운다.
 - v4.41.0 사진: `tree_contest_photos`(contest·scope notice/board/team·team_id·post_id·user_id·caption·mime·data BLOB). 게시판 사진은 `tc.upload_photo`로 먼저 올려 id를 받고 글 쓸 때 `photo_ids`로 붙임(글당 3장, 1인 60장, 글에 안 붙은 사진은 하루 뒤 정리). 열람 `tc.get_photo`: notice=누구나, board=참가 팀 소속, team=그 팀, 미첨부=올린 사람. 공지 사진은 관리자 `/admin/notice-photos`(최대 20장) — overview/space/admin 응답의 `notice_photos`. 글·팀·임시 이벤트 삭제 시 사진도 삭제. 이벤트 사진 GET은 임시 저장 미리보기 때문에 `gc.admin_run`(존재만 확인). 프론트 `web/app/guild/tree-contest/Photos.tsx`.
 - v4.40.0 팀 게시판: `tree_contest_team_posts`(contest·team_id·user_id·body) — `tc.team_posts/add_team_post/delete_team_post`, 지금 그 팀 소속만 조회·작성, 팀 삭제·마지막 팀원 이탈 시 함께 삭제. 라우트 `/api/tree-contest/team-posts`, `/api/guild-contests/{key}/team-posts`. 프론트 `web/app/guild/tree-contest/TeamBoard.tsx`(참가자 공간 · 미리보기 · 이벤트 상세). 기존 참가자 게시판(`tree_contest_posts`)은 모든 참가 팀 공용.
 - v4.38.0 길드 이벤트 플랫폼: `api/guild_contests.py`(목록 `guild_contests` 테이블: key·title·summary·emoji·status draft/published/ended) + `api/routes/guild_contests.py`(`/api/guild-contests`, 관리 `/admin/*`는 X-Admin-Password). 참가·팀·이미지·투표는 `api/tree_contest.py` 엔진을 `use_contest(key)`로 재사용하고 설정은 `tree_contest_settings`에 contest=key로 저장. 기능 스위치 `features`(teams/image/vote/fee). 트리 콘테스트(xmas-tree-2026)는 목록에만 올리고 전용 페이지 유지. 프론트 `/guild/contests`, `/guild/contests/[slug]`, `/guild/contests/admin`. 유저 데이터 테이블이라 SEED_TABLES에 넣지 않음.
@@ -617,3 +619,17 @@ v4.10.0·v4.10.1 모두 머지·태그·릴리즈·배포 검증 완료 (2026-10
 **데이터**: `tree_contest_settings / people / teams / members / votes / posts / layouts`. 모두 유저 데이터라 SEED_TABLES에 넣지 않고, 삭제·덮어쓰기도 하지 않습니다. 대회 키는 `xmas-tree-2026`(`api/tree_contest.py`의 `CONTEST`)입니다. 내년에 재사용하려면 키와 기본 일정을 바꿉니다.
 
 **How to apply:** 규칙을 바꿀 때는 `api/tree_contest.py`를 고치고 `tests/test_tree_contest.py`에 케이스를 추가합니다(FastAPI 없이 돌아감). 일정·운영진 명단은 코드가 아니라 `/guild/tree-contest/admin`에서 바꿉니다. 관련: `project_discord_auth`, `project_admin_auth`, `feedback_never_touch_user_data`
+
+---
+
+## project_gear_sim_accessories
+
+*분류: memory · 장비 세팅 시뮬레이터(/gear-sim)와 메랜 전용 장신구 등록 규칙 (v4.43.0, 2026-12-22)*
+
+- 시뮬레이터는 `/api/items?with_mapleland=true`의 `mapleland_stats`(출처 병합값)를 쓴다. 없으면 원작 `stats`.
+- 도감에 한 줄인데 옵션이 갈리는 장비(혼테일의 목걸이 알 적용, 루돌프의 빨간코 6종)는 `web/lib/gearVariants.ts`에 둔다. 도감에는 따로 안 만든다.
+- 스태프는 한손(방패 가능). 아대+방패 가능 여부는 확인하지 못해 예전처럼 막지 않는다.
+- 장신구를 더할 때는 세 곳이 모두 맞아야 보인다: `items` 행(`is_hidden=0`) · 화이트리스트 JSON 두 개 · 한글 이름. 선례는 `scripts/patch_20261222_accessories.py`.
+- 출처 `mlsetting`(유저 제작 메랜 세팅 시뮬레이터 v2)은 공식 값이 아니다. 메팁이 원작 수치만 가진 메랜 전용 장신구에만 수기로 넣는다. 공식 값이나 실측이 나오면 overrides로 올린다.
+- 아이디: 얼음결정 페이스페인팅 `1019901`, 크리스마스 견장 LUK `1159999`는 로그지지의 임시 번호다(게임 코드 미확인).
+- 넣지 않은 것: 월묘 견장 · 황금 송편 목걸이(기간 만료), 메이플 펜던트 · 이올렛 벨트/견장 · 렉스의 이어링 · 카오스 혼테일의 목걸이(메랜 출시 근거 없음).

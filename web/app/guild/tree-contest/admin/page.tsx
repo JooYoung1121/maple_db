@@ -21,12 +21,13 @@ export default function TreeContestAdminPage() {
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({ team_deadline: "", submit_deadline: "", vote_open: "", vote_close: "", team_min: "3", first_prize: "", organizers: "", host_label: "", fee_note: "", notice: "" });
 
-  const load = useCallback(async (password: string) => {
+  // 팀·참가비 버튼을 눌러도 저장 전에 쓰던 설정은 그대로 둔다
+  const load = useCallback(async (password: string, resetForm = true) => {
     setError(null);
     try {
       const d = await contestApi.admin.view(password);
       setData(d);
-      setForm({
+      if (resetForm) setForm({
         team_deadline: d.settings.team_deadline,
         submit_deadline: d.settings.submit_deadline,
         vote_open: d.settings.vote_open,
@@ -51,11 +52,11 @@ export default function TreeContestAdminPage() {
     if (saved) { setPw(saved); load(saved); }
   }, [load]);
 
-  const run = async (fn: () => Promise<unknown>) => {
+  const run = async (fn: () => Promise<unknown>, resetForm = false) => {
     setError(null);
     try {
       await fn();
-      await load(pw);
+      await load(pw, resetForm);
     } catch (e) {
       setError(String((e as Error).message));
     }
@@ -75,6 +76,7 @@ export default function TreeContestAdminPage() {
         fee_note: form.fee_note.trim(),
         notice: form.notice.trim(),
       }),
+      true,
     );
 
   return (
