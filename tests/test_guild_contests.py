@@ -143,3 +143,60 @@ def test_event_photos(conn):
     board = gc.run_action(conn, "newyear-2027", tc.add_team_post, 1, "진행 사진", [t])
     assert board["posts"][0]["photos"] == [t]
     assert tc.overview(conn, None, DURING)["notice_photos"] == []  # 트리 콘테스트와 섞이지 않는다
+
+
+def _team(conn, key, uids, name, submit=True):
+    for u in uids:
+        gc.run_action(conn, key, tc.register_nickname, u, f"닉네임{u}")
+    code = gc.run_action(conn, key, tc.create_team, uids[0], name, now=DURING)["team"]["invite_code"]
+    for u in uids[1:]:
+        gc.run_action(conn, key, tc.join_team, u, code, now=DURING)
+    if submit:
+        gc.run_action(conn, key, tc.submit_image, uids[0], JPEG, now=DURING)
+    return gc.event_overview(conn, key, uids[0], DURING)["me"]["team"]["id"]
+
+
+def test_bad_settings_leave_no_half_made_event(conn):
+    assert err(gc.create_event, conn, "newyear-2027", "제목", settings={"team_deadline": "내일"}) == 400
+    gc.create_event(conn, "newyear-2027", "제목", settings=SETTINGS)  # 고쳐서 다시 만들 수 있다
+    assert err(gc.update_event, conn, "newyear-2027", {}, {"team_min": None}) == 400
+    assert err(gc.create_event, conn, "list", "제목") == 400  # 관리자 목록 주소와 겹침
+
+
+def test_features_need_their_base(conn):
+    make(conn, features={"teams": False, "image": True, "vote": True, "fee": True})
+    f = gc.event_overview(conn, "newyear-2027", None, DURING)["settings"]["features"]
+    assert f == {"teams": False, "image": False, "vote": False, "fee": False}
+
+
+def test_closing_early_publishes_results(conn):
+    make(conn)
+    key = "newyear-2027"
+    a = _team(conn, key, [1, 2], "가팀")
+    gc.run_action(conn, key, tc.cast_vote, 3, a, now=DURING)
+    assert gc.event_overview(conn, key, 3, DURING)["results"] is None
+    gc.update_event(conn, key, {"status": "ended"})
+    ov = gc.event_overview(conn, key, 3, DURING)  # 투표 마감 시각 전이라도
+    assert ov["phase"]["vote_ended"] and not ov["phase"]["vote_open"] and not ov["phase"]["submit_open"]
+    assert [r["votes"] for r in ov["results"]] == [1]
+    assert gc.admin_event(conn, key, DURING)["results"][0]["votes"] == 1
+    # 다른 이벤트에는 번지지 않는다
+    assert not gc.event_overview(conn, tc.CONTEST, None, datetime(2026, 12, 23, tzinfo=KST))["phase"]["vote_ended"]
+
+
+def test_removed_team_gives_votes_back(conn):
+    make(conn, team_min=1)
+    key = "newyear-2027"
+    a, b = _team(conn, key, [1], "가팀"), _team(conn, key, [2], "나팀")
+    gc.run_action(conn, key, tc.cast_vote, 3, a, now=DURING)
+    gc.admin_run(conn, key, tc.admin_remove_person, 1)
+    ov = gc.event_overview(conn, key, 3, DURING)
+    assert ov["total_votes"] == 0 and ov["me"]["voted_team_id"] is None
+    gc.run_action(conn, key, tc.cast_vote, 3, b, now=DURING)
+
+
+def test_kick_closes_with_team_period(conn):
+    make(conn)
+    key = "newyear-2027"
+    _team(conn, key, [1, 2], "가팀", submit=False)
+    assert err(gc.run_action, conn, key, tc.kick_member, 1, "닉네임2", now=AFTER_VOTE) == 409

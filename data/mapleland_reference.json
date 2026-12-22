@@ -5831,7 +5831,7 @@
     },
     "items": {
       "source_url": "https://mapledb.kr/item.php",
-      "total": 4409,
+      "total": 4439,
       "page_total": 3956,
       "records": [
         {
@@ -32511,6 +32511,224 @@
           "id": 2330007,
           "name_kr": "아머 피어싱 불릿",
           "source_url": "https://maple.land/board/notices/wm95k26ks5hjzyl47uzfpnwl"
+        },
+        {
+          "id": 1019901,
+          "name_kr": "얼음결정 페이스페인팅",
+          "level": 90,
+          "jobs": null,
+          "source": "maplelog"
+        },
+        {
+          "id": 1152053,
+          "name_kr": "크리스마스 견장 (STR)",
+          "level": 0,
+          "jobs": null,
+          "source": "maplelog"
+        },
+        {
+          "id": 1152054,
+          "name_kr": "크리스마스 견장 (DEX)",
+          "level": 0,
+          "jobs": null,
+          "source": "maplelog"
+        },
+        {
+          "id": 1152055,
+          "name_kr": "크리스마스 견장 (INT)",
+          "level": 0,
+          "jobs": null,
+          "source": "maplelog"
+        },
+        {
+          "id": 1159999,
+          "name_kr": "크리스마스 견장 (LUK)",
+          "level": 0,
+          "jobs": null,
+          "source": "maplelog"
+        },
+        {
+          "id": 1152057,
+          "name_kr": "크리스마스 견장 (공격력)",
+          "level": 0,
+          "jobs": null,
+          "source": "maplelog"
+        },
+        {
+          "id": 1152058,
+          "name_kr": "크리스마스 견장 (마력)",
+          "level": 0,
+          "jobs": null,
+          "source": "maplelog"
+        },
+        {
+          "id": 1112585,
+          "name_kr": "엔젤릭 블레스",
+          "level": 30,
+          "jobs": null,
+          "source": "override"
+        },
+        {
+          "id": 1112586,
+          "name_kr": "다크 엔젤릭 블레스",
+          "level": 70,
+          "jobs": null,
+          "source": "override"
+        },
+        {
+          "id": 1112663,
+          "name_kr": "화이트 엔젤릭 블레스",
+          "level": 90,
+          "jobs": null,
+          "source": "override"
+        },
+        {
+          "id": 1112670,
+          "name_kr": "메이플 링",
+          "level": 10,
+          "jobs": null,
+          "source": "mlsetting"
+        },
+        {
+          "id": 1142386,
+          "name_kr": "소공의 후계자",
+          "level": 80,
+          "jobs": null,
+          "source": "mlsetting"
+        },
+        {
+          "id": 1022123,
+          "name_kr": "돌고래의 물안경",
+          "level": 0,
+          "jobs": null,
+          "source": "mlsetting"
+        },
+        {
+          "id": 1142166,
+          "name_kr": "2026 루돌프의 훈장",
+          "level": 13,
+          "jobs": null,
+          "source": "mlsetting"
+        },
+        {
+          "id": 1092040,
+          "name_kr": "눈꽃 방패",
+          "level": 30,
+          "jobs": null,
+          "source": "mlsetting"
+        },
+        {
+          "id": 1142068,
+          "name_kr": "상급기사의 훈장",
+          "level": 70,
+          "jobs": null,
+          "source": "mlsetting"
+        },
+        {
+          "id": 1142069,
+          "name_kr": "기사단장의 훈장",
+          "level": 120,
+          "jobs": null,
+          "source": "mlsetting"
+        },
+        {
+          "id": 1142002,
+          "name_kr": "퀘스트 스페셜리스트의 훈장",
+          "level": 0,
+          "jobs": null,
+          "source": "maplelog"
+        },
+        {
+          "id": 1132010,
+          "name_kr": "황금돼지 허리띠",
+          "level": 0,
+          "jobs": null,
+          "source": "mlsetting"
+        },
+        {
+          "id": 1142009,
+          "name_kr": "투신의 훈장",
+          "level": 200,
+          "jobs": [
+            "전사"
+          ],
+          "source": "mlsetting"
+        },
+        {
+          "id": 1142010,
+          "name_kr": "현자의 훈장",
+          "level": 200,
+          "jobs": [
+            "마법사"
+          ],
+          "source": "mlsetting"
+        },
+        {
+          "id": 1142011,
+          "name_kr": "스나이퍼 로드의 훈장",
+          "level": 200,
+          "jobs": [
+            "궁수"
+          ],
+          "source": "mlsetting"
+        },
+        {
+          "id": 1142012,
+          "name_kr": "레전더리 시프의 훈장",
+          "level": 200,
+          "jobs": [
+            "도적"
+          ],
+          "source": "mlsetting"
+        },
+        {
+          "id": 1142065,
+          "name_kr": "노블레스의 훈장",
+          "level": 0,
+          "jobs": null,
+          "source": "mlsetting"
+        },
+        {
+          "id": 1142066,
+          "name_kr": "수련기사의 훈장",
+          "level": 10,
+          "jobs": null,
+          "source": "mlsetting"
+        },
+        {
+          "id": 1142067,
+          "name_kr": "정식기사의 훈장",
+          "level": 30,
+          "jobs": null,
+          "source": "mlsetting"
+        },
+        {
+          "id": 1142111,
+          "name_kr": "정상에 서본 자의 훈장",
+          "level": 20,
+          "jobs": null,
+          "source": "mlsetting"
+        },
+        {
+          "id": 1132001,
+          "name_kr": "노란색 허리띠",
+          "level": 35,
+          "jobs": null,
+          "source": "maplelog"
+        },
+        {
+          "id": 1132003,
+          "name_kr": "빨간색 허리띠",
+          "level": 60,
+          "jobs": null,
+          "source": "maplelog"
+        },
+        {
+          "id": 1142157,
+          "name_kr": "드래곤 마스터",
+          "level": 100,
+          "jobs": null,
+          "source": "maplelog"
         }
       ]
     },

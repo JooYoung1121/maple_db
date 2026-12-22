@@ -29,6 +29,7 @@ export default function TreeContestVotePage() {
       await contestApi.vote(team.id);
       load();
     } catch (e) {
+      load(); // 마감됐거나 이미 투표했을 수 있어 화면도 최신으로
       setError(String((e as Error).message));
     } finally {
       setBusy(false);

@@ -20,11 +20,14 @@ export function TeamBoard({ api, compact = false }: { api: BoardApi; compact?: b
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null); // 자동 새로고침 오류 — 다음에 성공하면 사라진다
   const upload = useCallback((blob: Blob) => api.uploadPhoto("team", blob), [api]);
   const picker = usePhotoPicker(upload);
 
   const load = useCallback(() => {
-    api.teamPosts().then(setBoard).catch((e) => setError(String(e.message)));
+    api.teamPosts()
+      .then((b) => { setBoard(b); setLoadError(null); })
+      .catch((e) => setLoadError(String(e.message)));
   }, [api]);
   useEffect(() => {
     load();
@@ -83,7 +86,7 @@ export function TeamBoard({ api, compact = false }: { api: BoardApi; compact?: b
           <span className="text-[11px] text-dim">Ctrl/⌘ + Enter로도 올라가요 · 사진은 우리 팀만 봐요</span>
         </div>
       </div>
-      {error && <p className="text-sm text-red-500 mb-2">{error}</p>}
+      {(error || loadError) && <p className="text-sm text-red-500 mb-2">{error || loadError}</p>}
       {!board ? (
         <p className="text-sm text-dim">불러오는 중…</p>
       ) : board.posts.length === 0 ? (

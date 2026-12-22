@@ -3,6 +3,7 @@
 - 목록·상세: 누구나(임시 저장 이벤트는 숨김). 참여·투표·이미지 열람은 디스코드 로그인 + 길드 서버 멤버만.
 - 관리: X-Admin-Password (GAME_ADMIN_PASSWORD)
 """
+import sqlite3
 from typing import Any, Optional
 
 from fastapi import APIRouter, HTTPException, Request, Response
@@ -40,6 +41,9 @@ def _run(fn, *args, **kwargs):
         return fn(conn, *args, **kwargs)
     except tc.ContestError as e:
         raise HTTPException(status_code=e.status, detail=e.message)
+    except sqlite3.IntegrityError:
+        # 같은 요청이 거의 동시에 두 번 온 경우(버튼 연타) — 먼저 온 것만 저장된다
+        raise HTTPException(status_code=409, detail="이미 처리됐습니다. 새로고침해 주세요.")
     finally:
         conn.close()
 
