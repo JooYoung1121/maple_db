@@ -15,6 +15,7 @@ import { ErrorText } from "../../tree-contest/Shared";
 import { EventsHeader, StatusBadge } from "../EventParts";
 import { AdminTeamImage, NoticePhotoAdmin } from "../../tree-contest/Photos";
 import { DateTimeField, ScheduleWarnings, scheduleWarnings } from "../../tree-contest/DateTimeField";
+import { AdminBoard } from "../../tree-contest/AdminBoard";
 
 const PW_KEY = "guild_contests_admin_pw";
 const TREE_KEY = "xmas-tree-2026";
@@ -283,7 +284,7 @@ function Editor({ pw, eventKey, onChanged, onDeleted }: { pw: string; eventKey: 
             <button onClick={() => window.confirm("발행하면 길드원 모두에게 보이고 참가를 받습니다. 발행할까요?") && save("published")} className="pixel-btn px-3 py-1.5 text-sm">🚀 저장하고 발행</button>
           )}
           {status === "published" && (
-            <button onClick={() => window.confirm("종료하면 참가·투표가 바로 막히고, 투표 결과가 공개되고, '지난 이벤트'로 옮겨집니다. 종료할까요?") && save("ended")} className="pixel-btn px-3 py-1.5 text-sm">🏁 종료</button>
+            <button onClick={() => window.confirm("종료하면 참가·투표가 바로 막히고, 투표 결과가 공개되고, '지난 이벤트'로 옮겨집니다. 받은 표가 있으면 결과가 공개된 뒤라 투표를 다시 열 수 없습니다. 종료할까요?") && save("ended")} className="pixel-btn px-3 py-1.5 text-sm">🏁 종료</button>
           )}
           {status === "published" && (
             <button onClick={() => window.confirm("임시 저장으로 돌리면 목록에서 숨겨집니다. 계속할까요?") && save("draft")} className="text-xs text-dim underline">발행 취소</button>
@@ -463,6 +464,10 @@ function Editor({ pw, eventKey, onChanged, onDeleted }: { pw: string; eventKey: 
             </>
           )}
         </div>
+      )}
+
+      {f.teams && (
+        <AdminBoard posts={data.posts} base={`/api/guild-contests/admin/${encodeURIComponent(eventKey)}`} pw={pw} onChanged={() => load(false)} />
       )}
 
       {data.results && f.vote && (

@@ -288,11 +288,25 @@ async def _weekly_reminder_job():
         await asyncio.sleep(max((target - now).total_seconds(), 60))
 
 
+async def _user_backup_job():
+    """유저 데이터 백업 — 마지막 백업이 6시간 넘었으면 새로 뜬다(crawler/user_backup.py)."""
+    from crawler import user_backup
+    while True:
+        try:
+            age = user_backup.latest_age_hours()
+            if user_backup.backup_dir() and (age is None or age >= 6):
+                made = await asyncio.to_thread(user_backup.make_backup, "scheduled")
+                print(f"[backup] 유저 데이터 백업 완료: {made}")
+        except Exception as e:
+            print(f"[backup] 유저 데이터 백업 실패: {e}")
+        await asyncio.sleep(30 * 60)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    admin_password = os.environ.get("GAME_ADMIN_PASSWORD", "").strip()
-    if admin_password == "1004":
-        print("[startup] WARNING: rotate the legacy GAME_ADMIN_PASSWORD value")
+    from api.admin_auth import is_strong
+    if not is_strong():
+        print("[startup] WARNING: GAME_ADMIN_PASSWORD is shorter than 12 characters; rotate it")
     # Startup: ensure DB and tables exist
     try:
         init_db().close()
@@ -357,7 +371,9 @@ async def lifespan(app: FastAPI):
     else:
         print("[scheduler] channel video crawler disabled")
     bot_task = asyncio.create_task(start_bot())
+    backup_task = asyncio.create_task(_user_backup_job())
     yield
+    backup_task.cancel()
     if crawl_task:
         crawl_task.cancel()
     if community_task:
@@ -451,7 +467,10 @@ def health():
         for table in ('mobs', 'skills', 'quests'):
             if not conn.execute(f'SELECT 1 FROM {table} LIMIT 1').fetchone():
                 raise RuntimeError('Reference data not ready')
-        return {"status": "ok", "database": "ready"}
+        from crawler.user_backup import latest_age_hours
+        age = latest_age_hours()
+        return {"status": "ok", "database": "ready",
+                "backup_age_hours": None if age is None else round(age, 1)}
     except Exception:
         raise HTTPException(status_code=503, detail='Database not ready')
     finally:

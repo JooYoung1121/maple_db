@@ -8,13 +8,13 @@ from typing import Any, Optional
 
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel
+from starlette.concurrency import run_in_threadpool
 
 from api import guild_contests as gc
 from api import tree_contest as tc
-from api.routes.auth import current_user_id
 from api.routes.tree_contest import (
     CaptionBody, JoinBody, KickBody, NicknameBody, PostBody, TeamActionBody, TeamBody, VoteBody, _require_admin,
-    photo_response, read_image,
+    VOTE_MEMBER_MAX_AGE, member_id, photo_response, read_image,
 )
 from crawler.db import get_connection
 
@@ -137,6 +137,18 @@ def admin_delete_notice_photo(key: str, photo_id: int, request: Request):
     return {"notice_photos": _run(gc.admin_run, key, tc.admin_delete_notice_photo, photo_id)}
 
 
+@router.delete("/guild-contests/admin/{key}/posts/{post_id}")
+def admin_delete_post(key: str, post_id: int, request: Request):
+    _require_admin(request)
+    return {"posts": _run(gc.admin_run, key, tc.admin_delete_post, post_id)}
+
+
+@router.get("/guild-contests/admin/{key}/board-photos/{photo_id}")
+def admin_board_photo(key: str, photo_id: int, request: Request):
+    _require_admin(request)
+    return photo_response(*_run(gc.admin_run, key, tc.admin_board_photo, photo_id))
+
+
 # ── 공개 ────────────────────────────────────────────────
 @router.get("/guild-contests")
 def list_events():
@@ -145,93 +157,94 @@ def list_events():
 
 @router.get("/guild-contests/{key}")
 def overview(key: str, request: Request):
-    return _run(gc.event_overview, key, current_user_id(request))
+    return _run(gc.event_overview, key, member_id(request))
 
 
 @router.get("/guild-contests/{key}/space")
 def participant_space(key: str, request: Request):
-    return _run(gc.run_read, key, tc.participant_space, current_user_id(request))
+    return _run(gc.run_read, key, tc.participant_space, member_id(request))
 
 
 @router.post("/guild-contests/{key}/nickname")
 def register_nickname(key: str, body: NicknameBody, request: Request):
-    return _run(gc.run_action, key, tc.register_nickname, current_user_id(request), body.nickname)
+    return _run(gc.run_action, key, tc.register_nickname, member_id(request), body.nickname)
 
 
 @router.post("/guild-contests/{key}/teams")
 def create_team(key: str, body: TeamBody, request: Request):
-    return _run(gc.run_action, key, tc.create_team, current_user_id(request), body.name)
+    return _run(gc.run_action, key, tc.create_team, member_id(request), body.name)
 
 
 @router.post("/guild-contests/{key}/teams/join")
 def join_team(key: str, body: JoinBody, request: Request):
-    return _run(gc.run_action, key, tc.join_team, current_user_id(request), body.code)
+    return _run(gc.run_action, key, tc.join_team, member_id(request), body.code)
 
 
 @router.post("/guild-contests/{key}/teams/leave")
 def leave_team(key: str, request: Request):
-    return _run(gc.run_action, key, tc.leave_team, current_user_id(request))
+    return _run(gc.run_action, key, tc.leave_team, member_id(request))
 
 
 @router.post("/guild-contests/{key}/teams/kick")
 def kick_member(key: str, body: KickBody, request: Request):
-    return _run(gc.run_action, key, tc.kick_member, current_user_id(request), body.nickname)
+    return _run(gc.run_action, key, tc.kick_member, member_id(request), body.nickname)
 
 
 @router.post("/guild-contests/{key}/teams/image")
 async def submit_image(key: str, request: Request):
-    length = int(request.headers.get("content-length") or 0)
-    if length > tc.MAX_IMAGE_BYTES:
-        raise HTTPException(status_code=413, detail="이미지는 4MB 이하로 올려 주세요.")
-    data = await request.body()
-    return _run(gc.run_action, key, tc.submit_image, current_user_id(request), data)
+    uid = await run_in_threadpool(member_id, request)
+    await run_in_threadpool(_run, gc.run_action, key, tc.check_can_submit, uid)
+    data = await read_image(request, "이미지")
+    return await run_in_threadpool(_run, gc.run_action, key, tc.submit_image, uid, data)
 
 
 @router.get("/guild-contests/{key}/teams/{team_id}/image")
 def team_image(key: str, team_id: int, request: Request):
-    data, mime = _run(gc.run_read, key, tc.team_image, current_user_id(request), team_id)
+    data, mime = _run(gc.run_read, key, tc.team_image, member_id(request), team_id)
     return Response(content=data, media_type=mime, headers={"Cache-Control": "private, max-age=300"})
 
 
 @router.post("/guild-contests/{key}/vote")
 def cast_vote(key: str, body: VoteBody, request: Request):
-    return _run(gc.run_action, key, tc.cast_vote, current_user_id(request), body.team_id)
+    return _run(gc.run_action, key, tc.cast_vote, member_id(request, VOTE_MEMBER_MAX_AGE), body.team_id)
 
 
 @router.get("/guild-contests/{key}/team-posts")
 def team_posts(key: str, request: Request):
-    return _run(gc.run_read, key, tc.team_posts, current_user_id(request))
+    return _run(gc.run_read, key, tc.team_posts, member_id(request))
 
 
 @router.post("/guild-contests/{key}/team-posts")
 def add_team_post(key: str, body: PostBody, request: Request):
-    return _run(gc.run_action, key, tc.add_team_post, current_user_id(request), body.body, body.photo_ids)
+    return _run(gc.run_action, key, tc.add_team_post, member_id(request), body.body, body.photo_ids)
 
 
 @router.delete("/guild-contests/{key}/team-posts/{post_id}")
 def delete_team_post(key: str, post_id: int, request: Request):
-    return _run(gc.run_action, key, tc.delete_team_post, current_user_id(request), post_id)
+    return _run(gc.run_action, key, tc.delete_team_post, member_id(request), post_id)
 
 
 @router.post("/guild-contests/{key}/posts")
 def add_post(key: str, body: PostBody, request: Request):
-    _run(gc.run_action, key, tc.add_post, current_user_id(request), body.body, body.photo_ids)
+    _run(gc.run_action, key, tc.add_post, member_id(request), body.body, body.photo_ids)
     return {"ok": True}
 
 
 @router.delete("/guild-contests/{key}/posts/{post_id}")
 def delete_post(key: str, post_id: int, request: Request):
-    _run(gc.run_action, key, tc.delete_post, current_user_id(request), post_id)
+    _run(gc.run_action, key, tc.delete_post, member_id(request), post_id)
     return {"ok": True}
 
 
 @router.post("/guild-contests/{key}/photos")
 async def upload_photo(key: str, request: Request, scope: str = "board"):
+    uid = await run_in_threadpool(member_id, request)
+    await run_in_threadpool(_run, gc.run_action, key, tc.require_team_member, uid)
     data = await read_image(request)
-    return _run(gc.run_action, key, tc.upload_photo, current_user_id(request), scope, data)
+    return await run_in_threadpool(_run, gc.run_action, key, tc.upload_photo, uid, scope, data)
 
 
 @router.get("/guild-contests/{key}/photos/{photo_id}")
 def get_photo(key: str, photo_id: int, request: Request):
     # 임시 저장 이벤트의 공지 사진도 관리자 화면 미리보기에서 보이도록 상태는 따지지 않는다(이벤트 존재만 확인)
-    return photo_response(*_run(gc.admin_run, key, tc.get_photo, current_user_id(request), photo_id))
+    return photo_response(*_run(gc.admin_run, key, tc.get_photo, member_id(request), photo_id))

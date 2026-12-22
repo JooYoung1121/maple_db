@@ -181,7 +181,52 @@ def get_settings(conn: sqlite3.Connection) -> dict:
     return out
 
 
-def set_settings(conn: sqlite3.Connection, patch: dict) -> dict:
+DATE_KEYS = ("team_deadline", "submit_deadline", "vote_open", "vote_close")
+
+
+def _check_schedule(before: dict, after: dict) -> None:
+    """일정 순서 확인 — 날짜나 기능이 바뀔 때만 본다(예전에 저장된 일정 때문에 공지 수정까지 막히지 않게)."""
+    if all(before[k] == after[k] for k in (*DATE_KEYS, "features")):
+        return
+    f = after["features"]
+    t = {k: _parse(after[k]) for k in DATE_KEYS}
+    if f["teams"] and t["team_deadline"] > t["submit_deadline"]:
+        raise ContestError(400, "팀 신청 마감은 이미지 제출 · 팀 구성 마감과 같거나 더 일러야 합니다.")
+    if f["vote"]:
+        if t["vote_open"] >= t["vote_close"]:
+            raise ContestError(400, "투표 마감은 투표 시작보다 늦어야 합니다.")
+        if t["submit_deadline"] > t["vote_open"]:
+            raise ContestError(400, "투표 시작은 이미지 제출 마감과 같거나 더 늦어야 합니다. 먼저 시작하면 다른 팀 작품을 보고 낼 수 있어요.")
+
+
+def vote_count(conn: sqlite3.Connection) -> int:
+    return conn.execute("SELECT COUNT(*) AS n FROM tree_contest_votes WHERE contest=?", (_cur(),)).fetchone()["n"]
+
+
+REOPEN_BLOCKED = "이미 투표 결과가 공개돼서 투표를 다시 열 수 없습니다. 결과를 보고 투표하게 되기 때문이에요."
+
+
+def set_settings(conn: sqlite3.Connection, patch: dict, now: Optional[datetime] = None) -> dict:
+    now = now or now_kst()
+    before = get_settings(conn)
+    clean = clean_settings(patch)
+    after = {**before, **clean}
+    _check_schedule(before, after)
+    if vote_count(conn) and phase(before, now)["vote_ended"] and not phase(after, now)["vote_ended"]:
+        raise ContestError(409, REOPEN_BLOCKED)
+    for key, value in clean.items():
+        conn.execute(
+            "INSERT INTO tree_contest_settings (contest, key, value) VALUES (?, ?, ?) "
+            "ON CONFLICT(contest, key) DO UPDATE SET value=excluded.value",
+            (_cur(), key, json.dumps(value, ensure_ascii=False)),
+        )
+    conn.commit()
+    return get_settings(conn)
+
+
+def clean_settings(patch: dict) -> dict:
+    """받은 설정을 검사하고 저장할 모양으로 고친다."""
+    out = {}
     for key, value in patch.items():
         if key not in SETTING_TYPES:
             raise ContestError(400, f"알 수 없는 설정: {key}")
@@ -209,18 +254,13 @@ def set_settings(conn: sqlite3.Connection, patch: dict) -> dict:
             value = str(value).strip()
             if key in TEXT_LIMITS and len(value) > TEXT_LIMITS[key]:
                 raise ContestError(400, f"{key}는 {TEXT_LIMITS[key]}자 이내로 입력해 주세요.")
-            if key in ("team_deadline", "submit_deadline", "vote_open", "vote_close"):
+            if key in DATE_KEYS:
                 try:
                     _parse(value)
                 except ValueError:
                     raise ContestError(400, f"{key} 형식이 잘못됐습니다(예: 2026-12-24T23:00:00).")
-        conn.execute(
-            "INSERT INTO tree_contest_settings (contest, key, value) VALUES (?, ?, ?) "
-            "ON CONFLICT(contest, key) DO UPDATE SET value=excluded.value",
-            (_cur(), key, json.dumps(value, ensure_ascii=False)),
-        )
-    conn.commit()
-    return get_settings(conn)
+        out[key] = value
+    return out
 
 
 def _fmt(value: str) -> str:
@@ -271,6 +311,13 @@ def require_guild_member(conn, uid: Optional[int]) -> int:
     if row["guild_member"] != 1:
         raise ContestError(403, "추억길드 디스코드 서버 멤버만 참여할 수 있습니다.")
     return uid
+
+
+def require_team_member(conn, uid: Optional[int]) -> None:
+    """사진을 받기 전에 먼저 확인한다(권한 없는 사람이 보낸 큰 파일을 읽지 않게)."""
+    require_guild_member(conn, uid)
+    if not _team_of(conn, uid):
+        raise ContestError(403, "참가 팀에 속한 길드원만 사진을 올릴 수 있습니다.")
 
 
 def _nickname(conn, uid: int) -> Optional[str]:
@@ -591,7 +638,8 @@ def detect_mime(data: bytes) -> Optional[str]:
     return None
 
 
-def submit_image(conn, uid: Optional[int], data: bytes, now: Optional[datetime] = None) -> dict:
+def check_can_submit(conn, uid: Optional[int], now: Optional[datetime] = None):
+    """이미지를 낼 수 있는 팀장인지 확인하고 팀을 돌려준다."""
     now = now or now_kst()
     settings, _ = _require_participant_ready(conn, uid, now)
     require_feature(settings, "image")
@@ -604,6 +652,12 @@ def submit_image(conn, uid: Optional[int], data: bytes, now: Optional[datetime] 
         raise ContestError(409, "팀당 이미지는 1장만 낼 수 있고, 이미 제출했습니다.")
     if len(_members(conn, team["id"])) < settings["team_min"]:
         raise ContestError(409, f"팀원이 {settings['team_min']}명 이상이어야 제출할 수 있습니다.")
+    return team
+
+
+def submit_image(conn, uid: Optional[int], data: bytes, now: Optional[datetime] = None) -> dict:
+    now = now or now_kst()
+    team = check_can_submit(conn, uid, now)
     if not data:
         raise ContestError(400, "이미지가 비어 있습니다.")
     if len(data) > MAX_IMAGE_BYTES:
@@ -848,7 +902,42 @@ def admin_view(conn, now: Optional[datetime] = None) -> dict:
         "total_votes": conn.execute("SELECT COUNT(*) AS n FROM tree_contest_votes WHERE contest=?", (_cur(),)).fetchone()["n"],
         "results": results(conn) if ph["vote_ended"] else None,
         "notice_photos": notice_photos(conn),
+        "posts": admin_posts(conn),
     }
+
+
+def admin_posts(conn) -> list[dict]:
+    """운영진이 보는 참가자 게시판. 팀 게시판은 팀원만 본다는 약속이라 여기에도 싣지 않는다."""
+    rows = conn.execute(
+        """SELECT p.id, p.body, p.created_at, COALESCE(pp.nickname, '?') AS nickname
+           FROM tree_contest_posts p
+           LEFT JOIN tree_contest_people pp ON pp.contest = p.contest AND pp.user_id = p.user_id
+           WHERE p.contest=? ORDER BY p.id DESC LIMIT 100""",
+        (_cur(),),
+    ).fetchall()
+    posts = [dict(r) for r in rows]
+    _attach_photos(conn, "board", posts)
+    return posts
+
+
+def admin_delete_post(conn, post_id: int) -> list[dict]:
+    """운영진이 참가자 게시판 글을 지운다(붙은 사진도 함께)."""
+    cur = conn.execute("DELETE FROM tree_contest_posts WHERE contest=? AND id=?", (_cur(), post_id))
+    if cur.rowcount == 0:
+        raise ContestError(404, "이미 지워졌거나 없는 글입니다.")
+    conn.execute("DELETE FROM tree_contest_photos WHERE contest=? AND scope='board' AND post_id=?", (_cur(), post_id))
+    conn.commit()
+    return admin_posts(conn)
+
+
+def admin_board_photo(conn, photo_id: int) -> tuple[bytes, str]:
+    row = conn.execute(
+        "SELECT data, mime FROM tree_contest_photos WHERE contest=? AND id=? AND scope='board' AND post_id IS NOT NULL",
+        (_cur(), photo_id),
+    ).fetchone()
+    if not row:
+        raise ContestError(404, "사진이 없습니다.")
+    return bytes(row["data"]), row["mime"]
 
 
 def admin_team_action(conn, team_id: int, action: str, value=None) -> None:

@@ -1,10 +1,10 @@
 """비매유저 박제 게시판 API"""
-import os
 import time
 from fastapi import APIRouter, Query, HTTPException, Request
 from pydantic import BaseModel, Field
 from typing import Optional
 
+from api.admin_auth import is_admin
 from crawler.db import get_connection
 from api.routes.auth import current_user_id
 
@@ -180,8 +180,7 @@ def vote_bimae(post_id: int, vote: BimaeVote, request: Request):
 @router.delete("/bimae/{post_id}")
 def delete_bimae(post_id: int, request: Request):
     """관리자(X-Admin-Password) 또는 작성자 본인만 삭제."""
-    admin_pw = os.environ.get("GAME_ADMIN_PASSWORD", "")
-    is_admin = bool(admin_pw) and request.headers.get("X-Admin-Password", "") == admin_pw
+    by_admin = is_admin(request)
     uid = current_user_id(request)
     try:
         conn = get_connection()
@@ -192,7 +191,7 @@ def delete_bimae(post_id: int, request: Request):
         row = conn.execute("SELECT id, user_id FROM bimae_posts WHERE id = ?", [post_id]).fetchone()
         if not row:
             raise HTTPException(status_code=404, detail="게시글을 찾을 수 없습니다")
-        if not is_admin and (uid is None or row["user_id"] != uid):
+        if not by_admin and (uid is None or row["user_id"] != uid):
             raise HTTPException(status_code=403, detail="작성자 또는 관리자만 삭제할 수 있습니다.")
         conn.execute("DELETE FROM bimae_posts WHERE id = ?", [post_id])
         conn.commit()

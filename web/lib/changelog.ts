@@ -15,6 +15,26 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.45.0",
+    date: "2026-12-23",
+    type: "minor",
+    title: "트리 미리보기에 알파벳 · 숫자, 이벤트 규칙과 보안 보강",
+    pages: ["/guild/tree-contest/preview", "/guild/tree-contest", "/guild/contests"],
+    features: [
+      { category: "길드", items: [
+        "트리 배치 미리보기에 '글자' 탭을 추가했습니다. 빨간색 · 초록색 알파벳 A~Z와 숫자를 놓을 수 있습니다.",
+        "이벤트 투표는 이미지 제출이 끝난 뒤에만 시작하도록 일정을 확인합니다. 결과가 공개된 투표는 다시 열 수 없습니다.",
+        "운영진이 관리자 화면에서 참가자 게시판 글을 지울 수 있습니다. 팀 게시판은 그대로 팀원만 봅니다.",
+        "길드 서버에 새로 들어왔거나 나간 사람을 다시 로그인하지 않아도 확인합니다.",
+      ] },
+      { category: "보안", items: [
+        "관리자 비밀번호를 여러 번 틀리면 잠시 막습니다.",
+        "로그인한 뒤 다른 사이트로 넘어갈 수 있던 문제를 고쳤습니다.",
+        "글 · 투표 · 이벤트 기록을 자동으로 백업합니다.",
+      ] },
+    ],
+  },
+  {
     version: "4.44.0",
     date: "2026-12-22",
     type: "minor",

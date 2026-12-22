@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { contestApi, fmtKst, type AdminView } from "@/lib/treeContest";
 import { ContestHeader, ErrorText } from "../Shared";
 import { AdminTeamImage, NoticePhotoAdmin } from "../Photos";
+import { AdminBoard } from "../AdminBoard";
 import { DateTimeField, ScheduleWarnings, scheduleWarnings } from "../DateTimeField";
 
 const DATE_FIELDS = [
@@ -243,6 +244,8 @@ export default function TreeContestAdminPage() {
               ))}
             </ul>
           </div>
+
+          <AdminBoard posts={data.posts} base="/api/tree-contest/admin" pw={pw} onChanged={() => load(pw, false)} />
 
           {data.results && (
             <div className="pixel-panel p-4">

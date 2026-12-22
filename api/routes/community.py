@@ -1,11 +1,11 @@
 """커뮤니티 기능 API — 투표(poll) + 사용자 선택지 추가/복수투표/마감일"""
 import json
-import os
 from datetime import datetime, timezone, timedelta
 from fastapi import APIRouter, Query, HTTPException, Request
 from pydantic import BaseModel
 from typing import Optional
 
+from api.admin_auth import require_admin
 from crawler.db import get_connection
 
 router = APIRouter()
@@ -241,9 +241,7 @@ def add_poll_option(poll_id: int, body: PollAddOption):
 
 @router.delete("/polls/{poll_id}")
 def delete_poll(poll_id: int, request: Request):
-    admin_pw = os.environ.get("GAME_ADMIN_PASSWORD", "")
-    if request.headers.get("X-Admin-Password", "") != admin_pw:
-        raise HTTPException(status_code=403, detail="비밀번호가 틀립니다.")
+    require_admin(request, "비밀번호가 틀립니다.")
 
     try:
         conn = get_connection()

@@ -98,7 +98,7 @@ export function DateTimeField({ label, value, onChange, hint }: {
 
 type Schedule = { team_deadline?: string; submit_deadline?: string; vote_open?: string; vote_close?: string };
 
-/** 일정 순서가 이상하면 알려 준다(저장은 막지 않음) */
+/** 일정 순서가 이상하면 알려 준다(서버도 같은 순서를 확인해 저장을 막는다) */
 export function scheduleWarnings(s: Schedule, use: { teams: boolean; vote: boolean } = { teams: true, vote: true }): string[] {
   const t = (v?: string) => (v ? Date.parse(`${v}+09:00`) : NaN);
   const out: string[] = [];
@@ -108,8 +108,8 @@ export function scheduleWarnings(s: Schedule, use: { teams: boolean; vote: boole
   if (use.vote && t(s.vote_open) >= t(s.vote_close)) {
     out.push("투표 시작이 투표 마감보다 늦거나 같아요.");
   }
-  if (use.teams && use.vote && t(s.vote_close) < t(s.submit_deadline)) {
-    out.push("투표 마감이 이미지 제출 마감보다 빨라요. 제출이 끝난 뒤에도 투표할 시간이 있어야 합니다.");
+  if (use.teams && use.vote && t(s.submit_deadline) > t(s.vote_open)) {
+    out.push("투표가 이미지 제출 마감보다 먼저 시작돼요. 다른 팀 작품을 보고 낼 수 있어서 저장되지 않습니다.");
   }
   return out;
 }

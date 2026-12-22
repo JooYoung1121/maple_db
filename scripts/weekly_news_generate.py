@@ -85,7 +85,10 @@ def _api_base() -> str | None:
 
 
 def _admin_password() -> str:
-    return os.environ.get("GAME_ADMIN_PASSWORD", "1004")
+    password = os.environ.get("GAME_ADMIN_PASSWORD", "").strip()
+    if not password:
+        sys.exit("GAME_ADMIN_PASSWORD가 없습니다. 루트 .env에 Railway와 같은 값을 넣어 주세요.")
+    return password
 
 
 def _collect_local(week_start: str) -> dict:
