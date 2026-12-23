@@ -15,6 +15,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.46.1",
+    date: "2026-12-23",
+    type: "patch",
+    title: "크리스마스 이벤트 정리 — 눈덩이굴리기 변경 추가",
+    pages: ["/events"],
+    features: [
+      { category: "이벤트", items: [
+        "12/18 패치부터 눈덩이굴리기 이벤트 맵에서 하향 점프를 할 수 없다는 공식 변경을 추가했습니다.",
+        "스노우보드 드롭 근거에 몬스터북 제보 글을 추가했습니다.",
+      ] },
+    ],
+  },
+  {
     version: "4.46.0",
     date: "2026-12-23",
     type: "minor",

@@ -168,6 +168,7 @@ CONTENT = {
                 "근거: https://gall.dcinside.com/mgallery/board/view/?id=mapleland&no=4146719 · https://gall.dcinside.com/mgallery/board/view/?id=mapleland&no=4146754 · https://gall.dcinside.com/mgallery/board/view/?id=mapleland&no=4145059 · https://gall.dcinside.com/mgallery/board/view/?id=mapleland&no=4145034 · https://gall.dcinside.com/mgallery/board/view/?id=mapleland&no=4146730 · https://gall.dcinside.com/mgallery/board/view/?id=mapleland&no=4146095 · https://arca.live/b/mapleland/192003942 · https://arca.live/b/mapleland/192023412 . "
                 "'레벨 범위 몬스터'는 캐릭터 레벨 ±10, Lv.80 이상이면 Lv.70 이상 몬스터 전부입니다(공지). "
                 "토르는 어디에?는 12/18(금) 무중단 패치부터 '퀘스트 완료를 위해 필요한 신비한 가루의 개수가 절반으로 감소'합니다(공식 패치노트). 공지에 바뀌기 전후 개수는 없습니다. 이전 개수 30번은 영상 기준이라, 바뀐 정확한 개수(15번 안팎)는 실측이 필요합니다. "
+                "같은 패치로 눈덩이굴리기 이벤트 맵에서는 하향 점프를 할 수 없습니다(공식 패치노트). "
                 "근거: https://maple.land/board/notices/anm97wv2oacm6l63ilxfxz6s"
             ),
         },
@@ -260,6 +261,7 @@ CONTENT = {
         {"label": "디시 퀘스트 재료 정리 (12/10)", "url": "https://gall.dcinside.com/mgallery/board/view/?id=mapleland&no=4141112"},
         {"label": "아카라이브 퀘스트 재료 합계 (12/10)", "url": "https://arca.live/b/mapleland/191767401"},
         {"label": "아카라이브 스노우보드 드롭처 제보 (12/11~12/16)", "url": "https://arca.live/b/mapleland/191866929"},
+        {"label": "아카라이브 몬스터북으로 본 스노우보드 (12/11, 제보)", "url": "https://arca.live/b/mapleland/191879412"},
         {"label": "메랜 세팅 시뮬레이터 크리스마스 아이템 수치 (12/10, 제보)", "url": "https://github.com/kyhong222/mapleland-setting-v2/pull/198"},
         {"label": "아카라이브 레벨별 소다 알약 (12/12, 제보)", "url": "https://arca.live/b/mapleland/191958183"},
     ],
