@@ -253,6 +253,9 @@ def _mapleland_block(conn, item: dict) -> dict | None:
     resolved = resolve(records, original)
     if resolved is None:
         return None
+    # 수치(stats) 없이 공격속도만 공식 공지로 확정된 항목
+    if entry and entry.get("attack_speed"):
+        resolved["attack_speed"] = str(entry["attack_speed"])
     resolved["override_note"] = note or None
     resolved["fetched_at"] = {s: records[s].get("fetched_at") for s in resolved["sources_used"] if records[s].get("fetched_at")}
     return resolved
