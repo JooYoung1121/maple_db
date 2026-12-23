@@ -4,7 +4,7 @@ from typing import Optional
 import json
 
 from crawler.db import get_connection
-from api.routes.mapleland_reference import id_filter_sql, require_mapleland_id, mapleland_name_kr_map
+from api.routes.mapleland_reference import id_filter_sql, npc_records, require_mapleland_id, mapleland_name_kr_map
 
 router = APIRouter()
 
@@ -112,6 +112,11 @@ def get_npc(npc_id: int):
                 *[row for row in npc["names_en"] if row.get("source") != "mapleland-current"],
                 {"name_en": live_name_kr, "source": "mapleland-current"},
             ]
+
+        record = npc_records().get(npc_id, {})
+        map_names = mapleland_name_kr_map("maps")
+        npc["locations"] = [{"map_id": m, "name": map_names[m]} for m in record.get("map_ids", ()) if m in map_names]
+        npc["description"] = npc.get("description") or record.get("note")
 
         # Related quests
         related_quests_raw = npc.get("related_quests")

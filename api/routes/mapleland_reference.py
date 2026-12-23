@@ -102,3 +102,14 @@ def search_entity_filter_sql(entity_column: str, id_column: str) -> str | None:
             clauses.append(f"{entity_column} = '{entity_type}'")
     clauses.append(f"{entity_column} NOT IN ('item','mob','map','npc')")
     return "(" + " OR ".join(clauses) + ")"
+
+
+@lru_cache(maxsize=1)
+def npc_records() -> dict[int, dict]:
+    """서 있는 맵(map_ids)이나 안내(note)가 확인된 NPC만. {npc_id: record}"""
+    records = _reference().get("entities", {}).get("npcs", {}).get("records", [])
+    return {int(r["id"]): r for r in records if r.get("map_ids") or r.get("note")}
+
+
+def npc_ids_on_map(map_id: int) -> list[int]:
+    return [nid for nid, r in npc_records().items() if map_id in r.get("map_ids", ())]

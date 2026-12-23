@@ -93,12 +93,12 @@ def all_maps():
     return {mid: (region, name, url) for (region, url), rows in MAPS.items() for mid, name in rows.items()}
 
 
-def fetch(ids, cache: Path | None):
+def fetch(ids, cache: Path | None, api: str = API):
     def one(mid):
         path = cache / f"{mid}.json" if cache else None
         if path and path.exists():
             return mid, json.loads(path.read_text(encoding="utf-8"))
-        req = urllib.request.Request(f"{API}/{mid}", headers={"User-Agent": "MapleDataCollector/1.0"})
+        req = urllib.request.Request(f"{api}/{mid}", headers={"User-Agent": "MapleDataCollector/1.0"})
         with urllib.request.urlopen(req, timeout=60) as r:
             raw = r.read()
         if path:

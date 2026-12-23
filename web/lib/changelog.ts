@@ -15,6 +15,27 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.48.0",
+    date: "2026-12-23",
+    type: "minor",
+    title: "헌티드하우스 · 크림슨우드 성채 공략 맵, 마스테리아 NPC와 길찾기",
+    pages: ["/maps", "/mobs", "/npcs", "/route"],
+    features: [
+      { category: "맵", items: [
+        "헌티드하우스 내부 33곳과 파티퀘스트 <크림슨우드 성채 공략> 15곳을 공지의 이름으로 추가했습니다. 지형과 마릿수는 원작 기준 참고값입니다.",
+      ] },
+      { category: "몬스터", items: [
+        "폭식 구울 · 사이코 잭 · 나이트메어 · 소필리아 인형 · 부두 · 후두 등 헌티드하우스 몬스터 8종을 추가했습니다.",
+      ] },
+      { category: "NPC", items: [
+        "아이스버드 슬림 · 존 바리케이드 · 루칸 등 마스테리아 NPC 39명을 추가했습니다. NPC가 있는 맵과 맵 상세가 서로 이어집니다.",
+      ] },
+      { category: "길찾기", items: [
+        "커닝시티 지하철과 NLC 택시로 마스테리아까지 길을 찾습니다. 지역이 늘면서 오늘의 길찾기 문제도 일부 바뀝니다.",
+      ] },
+    ],
+  },
+  {
     version: "4.47.0",
     date: "2026-12-23",
     type: "minor",
