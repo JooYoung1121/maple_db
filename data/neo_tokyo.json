@@ -1101,6 +1101,96 @@
     "12/1 추가 검수: 커뮤니티 글의 첨부 화면까지 대조했습니다. 해외판 영상, 그림으로 된 제작 인증, 강화보석 적용 옵션을 본섭 기본 수치로 사용하지 않습니다."
   ],
   "hotfix_source": "https://maple.land/board/notices/c6ij46r05jhkodl4clt47khw",
+  "boss_elements": {
+    "note": "원작 대만판(v62) 데이터와 나무위키 메이플랜드 보스 문서(12/22 수정)를 대조한 값입니다. 메이플랜드가 공식으로 밝힌 속성은 아닙니다. 네 보스 모두 성 속성은 약점도 반감도 없습니다.",
+    "source": "https://namu.wiki/w/Mapleland/%EB%B3%B4%EC%8A%A4%20%EB%AA%AC%EC%8A%A4%ED%84%B0",
+    "source_label": "나무위키 메이플랜드 보스 문서",
+    "rows": [
+      {
+        "id": 9400263,
+        "boss": "베르가모트",
+        "phase": "1페이즈",
+        "weak": [
+          "얼음",
+          "전기"
+        ],
+        "half": [
+          "불"
+        ],
+        "immune": [
+          "독"
+        ],
+        "note": null
+      },
+      {
+        "id": 9400263,
+        "boss": "베르가모트",
+        "phase": "2페이즈",
+        "weak": [
+          "불"
+        ],
+        "half": [
+          "얼음",
+          "전기"
+        ],
+        "immune": [
+          "독"
+        ],
+        "note": null
+      },
+      {
+        "id": 9400263,
+        "boss": "베르가모트",
+        "phase": "3페이즈",
+        "weak": [],
+        "half": [],
+        "immune": [
+          "독"
+        ],
+        "note": null
+      },
+      {
+        "id": 9400270,
+        "boss": "듀나스",
+        "phase": null,
+        "weak": [],
+        "half": [],
+        "immune": [
+          "독"
+        ],
+        "note": "듀나스의 독 무효는 원작 데이터에만 있고 나무위키에는 '반감 없음'으로 적혀 있어 게임에서 확인이 필요합니다."
+      },
+      {
+        "id": 9400271,
+        "boss": "니벨룽겐",
+        "phase": "1~3페이즈",
+        "weak": [
+          "얼음",
+          "전기"
+        ],
+        "half": [
+          "불"
+        ],
+        "immune": [
+          "독"
+        ],
+        "note": null
+      },
+      {
+        "id": 9400266,
+        "boss": "이름없는 마수",
+        "phase": null,
+        "weak": [
+          "전기"
+        ],
+        "half": [
+          "얼음"
+        ],
+        "immune": [],
+        "note": null
+      }
+    ]
+  },
   "boss_guides": [
     {
       "id": 9400263,
@@ -1176,7 +1266,7 @@
           "source": "https://maple.land/board/notices/wm95k26ks5hjzyl47uzfpnwl"
         }
       ],
-      "pending": "최소 HP·직업별 스펙·속성 약점·드롭을 본섭 기준으로 추가 검증해야 합니다."
+      "pending": "최소 HP·직업별 스펙·드롭을 본섭 기준으로 추가 검증해야 합니다."
     }
   ],
   "item_reports": [
