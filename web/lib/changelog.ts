@@ -15,6 +15,18 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.50.0",
+    date: "2026-12-23",
+    type: "minor",
+    title: "네오도쿄 보스 4마리 속성 약점",
+    pages: ["/neo-tokyo"],
+    features: [
+      { category: "네오도쿄", items: [
+        "베르가모트 · 듀나스 · 니벨룽겐 · 이름없는 마수의 속성 약점 · 반감 · 무효를 페이즈별 표로 추가했습니다. 원작 데이터와 유저 문서를 대조한 값이며 공식 발표는 아닙니다.",
+      ] },
+    ],
+  },
+  {
     version: "4.49.0",
     date: "2026-12-23",
     type: "minor",

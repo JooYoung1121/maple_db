@@ -82,6 +82,22 @@ class NeoTokyoTests(unittest.TestCase):
         self.assertIn('기본', shield['note'])
         self.assertNotIn('stats', shield)
 
+    def test_boss_elements_match_original_attributes(self):
+        # 원작 v62 elemAttr: 1 무효 · 2 반감 · 3 약점 (F 불, L 전기, I 얼음, S 독)
+        original = {
+            ('베르가모트', '1페이즈'): 'F2L3I3S1', ('베르가모트', '2페이즈'): 'F3L2I2S1', ('베르가모트', '3페이즈'): 'S1',
+            ('듀나스', None): 'S1', ('니벨룽겐', '1~3페이즈'): 'F2L3I3S1', ('이름없는 마수', None): 'I2L3',
+        }
+        names = {'F': '불', 'L': '전기', 'I': '얼음', 'S': '독'}
+        rows = self.data['boss_elements']['rows']
+        self.assertEqual({(r['boss'], r['phase']) for r in rows}, set(original))
+        bosses = {m['id']: m['name'] for m in self.data['monsters'] if m['boss']}
+        for r in rows:
+            self.assertEqual(bosses[r['id']], r['boss'])
+            attr = original[(r['boss'], r['phase'])]
+            for key, code in (('immune', '1'), ('half', '2'), ('weak', '3')):
+                self.assertEqual(set(r[key]), {names[a] for a, c in zip(attr[::2], attr[1::2]) if c == code})
+
 
 if __name__=='__main__':
     unittest.main()

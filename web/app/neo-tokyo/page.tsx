@@ -33,7 +33,7 @@ export default function NeoTokyoPage() {
       <div className="flex flex-wrap gap-2 text-xs"><span className="pixel-card px-3 py-2">Part. 1 출시</span><span className="pixel-card px-3 py-2">Lv. {data.min_level} 이상</span><span className="pixel-card px-3 py-2">일반 몬스터 8종 · 보스 4종</span></div>
       <p className="text-xs text-dim"><Source href={data.source}>공식 패치노트</Source> · <Source href={data.official_image}>입장·지역 안내 이미지</Source></p>
     </header>
-    <nav aria-label="네오도쿄 목차" className="flex flex-wrap gap-2">{[...(data.latest_patch ? [["latest","최신 패치"]] : []),["entry","입장"],["maps","사냥터·지역"],["monsters","몬스터"],["bosses","보스·공략"],["drops","드롭"],["crafting","제작·크리스탈 일비"],["quests","길뚫·퀘스트"],["patch","후속 패치"]].map(([id,label]) => <a key={id} href={`#${id}`} className="pixel-card px-3 py-2 text-sm hover:text-maple">{label}</a>)}</nav>
+    <nav aria-label="네오도쿄 목차" className="flex flex-wrap gap-2">{[...(data.latest_patch ? [["latest","최신 패치"]] : []),["entry","입장"],["maps","사냥터·지역"],["monsters","몬스터"],["elements","보스 약점"],["bosses","보스·공략"],["drops","드롭"],["crafting","제작·크리스탈 일비"],["quests","길뚫·퀘스트"],["patch","후속 패치"]].map(([id,label]) => <a key={id} href={`#${id}`} className="pixel-card px-3 py-2 text-sm hover:text-maple">{label}</a>)}</nav>
     {data.latest_patch && <section id="latest" className="pixel-panel p-5 scroll-mt-24 border-maple/60">
       <h2 className="font-pixel text-lg text-maple">{data.latest_patch.title}</h2>
       <ul className="list-disc pl-5 mt-4 space-y-2 text-sm leading-6">{data.latest_patch.changes.map(s => <li key={s}>{s}</li>)}</ul>
@@ -66,6 +66,19 @@ export default function NeoTokyoPage() {
     <section id="bosses" className="scroll-mt-24 space-y-3">
       <h2 className="font-pixel text-lg">보스 길뚫과 전투 주의점</h2>
       <p className="text-sm text-dim">공식 입장 흐름과 이용자의 전투 경험을 구분했습니다. 솔로 성공 사례만으로 난이도 순위나 최소 스펙을 정하지 않습니다.</p>
+      <div id="elements" className="pixel-panel p-4 sm:p-5 space-y-3 scroll-mt-24">
+        <h3 className="font-bold text-maple">보스 속성 약점</h3>
+        <table className="w-full text-left text-sm">
+          <thead><tr className="border-b-2 border-edge text-xs text-dim"><th scope="col" className="py-2 pr-2">보스</th><th scope="col" className="py-2 pr-2">약점</th><th scope="col" className="py-2 pr-2">반감</th><th scope="col" className="py-2">무효</th></tr></thead>
+          <tbody>{data.boss_elements.rows.map(r => <tr key={`${r.id}-${r.phase}`} className="border-b border-edge align-top">
+            <th scope="row" className="py-2 pr-2 font-bold">{r.boss}{r.phase && <span className="block text-xs font-normal text-dim">{r.phase}</span>}</th>
+            <td className={`py-2 pr-2 ${r.weak.length ? "font-bold text-maple" : "text-dim"}`}>{r.weak.join(" · ") || "없음"}</td>
+            <td className="py-2 pr-2 text-dim">{r.half.join(" · ") || "없음"}</td>
+            <td className="py-2 text-dim">{r.immune.join(" · ") || "없음"}{r.note && " (확인 필요)"}</td>
+          </tr>)}</tbody>
+        </table>
+        <p className="text-xs leading-5 text-dim">{data.boss_elements.note} {data.boss_elements.rows.flatMap(r => r.note ?? []).join(" ")} <Source href={data.boss_elements.source}>{data.boss_elements.source_label}</Source></p>
+      </div>
       <div className="grid md:grid-cols-2 gap-4">{data.boss_guides.map(b => <article className="pixel-panel p-5 space-y-3" key={b.id}>
         <h3 className="font-bold text-maple"><Link href={`/mobs/${b.id}`}>{b.name} →</Link></h3>
         <p className="text-sm font-bold">{b.difficulty}</p>
