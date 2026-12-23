@@ -24,7 +24,7 @@ export default function SkillDetailPage() {
   if (!skill) return <div className="text-center py-12 text-dim">스킬을 찾을 수 없습니다</div>;
 
   const [legacyDescription, currentDescription] = (skill.description || "").split("[메이플랜드 9/7 조정]");
-  const historical = skill.job_class === "배틀메이지" || Boolean(currentDescription);
+  const historical = ["배틀메이지", "아란"].includes(skill.job_class) || Boolean(currentDescription);
 
   let levelData: { level: number; effect: string }[] | null = null;
   if (skill.level_data_parsed) {

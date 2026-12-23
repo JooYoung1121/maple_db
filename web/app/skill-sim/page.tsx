@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { getSkillSimData, type SimJob, type SimSkill } from "@/lib/api";
 
 /* ── 상수 ── */
@@ -8,16 +9,22 @@ const JOB_CLASSES = ["전사", "마법사", "궁수", "도적", "해적"] as con
 const FACTIONS = [
   { key: "adventurer", label: "모험가" },
   { key: "cygnus", label: "시그너스" },
+  { key: "aran", label: "아란" },
 ] as const;
+const ARAN = "아란"; // 계열이 하나뿐이라 진영을 고르면 직업도 정해진다
+const FACTION_CODES: Record<string, string> = { adventurer: "a", cygnus: "c", aran: "r" };
 const BRANCH_LABELS: Record<number, string> = { 1: "1차", 2: "2차", 3: "3차", 4: "4차" };
 
 // v1.2.x 기준 SP 규칙: 1차 전직 시 SP+1, 이후 레벨당 SP+3, 2·3차 전직(30/70) 시 SP+1, 4차 전직(120) 시 SP+3
-// 마법사는 8레벨 1차 전직. 시그너스는 3차(70)까지.
+// 마법사는 8레벨 1차 전직. 시그너스는 3차(70)까지. 아란은 4차까지 있고 전직 레벨이 모험가 전사와 같다.
 function firstJobLevel(jobClass: string, faction: string): number {
   return faction === "adventurer" && jobClass === "마법사" ? 8 : 10;
 }
 function branchUnlocks(faction: string): Record<number, number> {
-  return faction === "adventurer" ? { 2: 30, 3: 70, 4: 120 } : { 2: 30, 3: 70 };
+  return faction === "cygnus" ? { 2: 30, 3: 70 } : { 2: 30, 3: 70, 4: 120 };
+}
+function levelCap(faction: string): number {
+  return faction === "cygnus" ? 120 : 200;
 }
 
 // 전직 보너스 SP: 2·3차 +1, 4차 +3
@@ -45,13 +52,14 @@ function encodeBuild(
     .map(([id, v]) => `${id}.${v}`)
     .join("_");
   const l = targetLevel !== null ? `&l=${targetLevel}` : "";
-  return `f=${faction === "cygnus" ? "c" : "a"}&j=${encodeURIComponent(jobClass)}&p=${path2 ?? ""}&s=${lv}${l}`;
+  return `f=${FACTION_CODES[faction] ?? "a"}&j=${encodeURIComponent(jobClass)}&p=${path2 ?? ""}&s=${lv}${l}`;
 }
 function decodeBuild(hash: string) {
   const sp = new URLSearchParams(hash.replace(/^#/, ""));
   const jobClass = sp.get("j") ? decodeURIComponent(sp.get("j")!) : null;
-  if (!jobClass || !(JOB_CLASSES as readonly string[]).includes(jobClass)) return null;
-  const faction = sp.get("f") === "c" ? "cygnus" : "adventurer";
+  const faction = Object.keys(FACTION_CODES).find((key) => FACTION_CODES[key] === sp.get("f")) ?? "adventurer";
+  const validJob = faction === "aran" ? jobClass === ARAN : (JOB_CLASSES as readonly string[]).includes(jobClass ?? "");
+  if (!jobClass || !validJob) return null;
   const path2 = sp.get("p") ? Number(sp.get("p")) : null;
   const targetLevel = sp.get("l") ? Number(sp.get("l")) : null;
   const levels: Record<number, number> = {};
@@ -90,8 +98,8 @@ function SkillRow({
           className={`w-8 h-8 object-contain shrink-0 [image-rendering:pixelated] ${level === 0 ? "grayscale opacity-40" : ""}`}
         />
         <button onClick={onToggle} className="flex-1 min-w-0 text-left">
-          <div className="flex items-center gap-2">
-            <span className={`text-sm font-medium truncate ${level > 0 ? "text-ink" : "text-dim"}`}>{skill.name}</span>
+          <div className="flex flex-wrap items-center gap-x-2">
+            <span className={`text-sm font-medium ${level > 0 ? "text-ink" : "text-dim"}`}>{skill.name}</span>
             {!reqMet && <span className="font-pixel text-[10px] text-red-500 shrink-0">선행 필요</span>}
           </div>
           {props && (
@@ -265,15 +273,14 @@ export default function SkillSimPage() {
     for (const [b, u] of Object.entries(unlocks)) {
       if ((invested.byBranch[Number(b)] ?? 0) > 0) L = Math.max(L, u);
     }
-    const maxL = faction === "adventurer" ? 200 : 120;
-    while (totalSP(L) < invested.total && L < maxL) L++;
+    while (totalSP(L) < invested.total && L < levelCap(faction)) L++;
     return L;
   }, [invested, first, unlocks, faction, totalSP]);
 
   const remainingSP = requiredLevel !== null ? totalSP(requiredLevel) - invested.total : 0;
 
   // 목표 레벨 모드: SP 예산과 잔여, 차수 잠금
-  const maxLevel = faction === "adventurer" ? 200 : 120;
+  const maxLevel = levelCap(faction);
   const budget = mode === "target" ? totalSP(Math.min(Math.max(targetLevel, 1), maxLevel)) : null;
   const budgetRemaining = budget !== null ? budget - invested.total : null;
   const isBranchLocked = useCallback(
@@ -346,6 +353,7 @@ export default function SkillSimPage() {
   const switchFaction = (f: string) => {
     if (f === faction) return;
     setFaction(f);
+    setJobClass(f === "aran" ? ARAN : jobClass === ARAN ? "전사" : jobClass);
     setPath2(null);
     setLevels({});
     setExpandedId(null);
@@ -373,7 +381,7 @@ export default function SkillSimPage() {
           ))}
         </div>
         <div className="flex gap-2 flex-wrap">
-          {JOB_CLASSES.map((cls) => (
+          {faction !== "aran" && JOB_CLASSES.map((cls) => (
             <button
               key={cls}
               onClick={() => switchClass(cls)}
@@ -384,6 +392,13 @@ export default function SkillSimPage() {
           ))}
         </div>
       </div>
+
+      {faction === "aran" && (
+        <p className="pixel-card mb-4 p-3 text-xs leading-relaxed text-dim">
+          아란 스킬 수치는 원작(GMS v83) 참고값입니다. 메이플랜드 패치노트가 나오면 고칩니다. SP 규칙은 모험가와 같다고 보고 계산합니다.{" "}
+          <Link href="/aran" className="text-maple hover:underline">아란 가이드 →</Link>
+        </p>
+      )}
 
       {/* 2차 전직 경로 선택 */}
       {branch2Jobs.length > 1 && (
@@ -409,7 +424,7 @@ export default function SkillSimPage() {
       ) : error ? (
         <div className="pixel-panel p-8 text-center text-dim">{error}</div>
       ) : (
-        <div className="grid lg:grid-cols-[1fr_280px] gap-4 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] gap-4 items-start">
           {/* 스킬북 (차수별) */}
           <div className="space-y-4">
             {chainSkills.map(({ job, list }) => {

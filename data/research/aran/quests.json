@@ -1,0 +1,3908 @@
+[
+ {
+  "id": 21000,
+  "name": "아이를 구해주세요1",
+  "level": 0,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Find the Missing Kid 1",
+  "start_npc": [
+   1209000,
+   "헬레나"
+  ],
+  "end_npc": [
+   1209006,
+   "길 잃은 아이"
+  ],
+  "prereq": [],
+  "jobs": [
+   2000
+  ],
+  "level_v83": 0,
+  "mobs": [],
+  "items": [],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21001,
+  "name": "아이를 구해주세요2",
+  "level": 0,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Find the Missing Kid 2",
+  "start_npc": [
+   1209006,
+   "길 잃은 아이"
+  ],
+  "end_npc": [
+   1209007,
+   "헬레나"
+  ],
+  "prereq": [
+   21000
+  ],
+  "jobs": [
+   2000
+  ],
+  "level_v83": 0,
+  "mobs": [],
+  "items": [
+   [
+    4001271,
+    "길 잃은 아이",
+    1
+   ]
+  ],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [
+   [
+    4001271,
+    "길 잃은 아이",
+    1
+   ]
+  ],
+  "skills": []
+ },
+ {
+  "id": 21010,
+  "name": "영웅의 귀환",
+  "level": 0,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "The Return of the Hero",
+  "start_npc": [
+   1202001,
+   "푸카"
+  ],
+  "end_npc": [
+   1202001,
+   "푸카"
+  ],
+  "prereq": [
+   21001
+  ],
+  "jobs": [
+   2000
+  ],
+  "level_v83": 0,
+  "mobs": [],
+  "items": [
+   [
+    2000022,
+    "리엔 특제 빨간 포션",
+    1
+   ]
+  ],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21011,
+  "name": "사라진 무기",
+  "level": 0,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "The Missing Weapon",
+  "start_npc": [
+   1202002,
+   "푸엔"
+  ],
+  "end_npc": [
+   1202003,
+   "푸이르"
+  ],
+  "prereq": [
+   21010
+  ],
+  "jobs": [
+   2000
+  ],
+  "level_v83": 0,
+  "mobs": [],
+  "items": [],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21012,
+  "name": "사라진 능력",
+  "level": 0,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Abilities Lost",
+  "start_npc": [
+   1202004,
+   "푸룬"
+  ],
+  "end_npc": [
+   1202004,
+   "푸룬"
+  ],
+  "prereq": [
+   21011
+  ],
+  "jobs": [
+   2000
+  ],
+  "level_v83": 0,
+  "mobs": [
+   [
+    9300383,
+    "튜토리얼 무루",
+    3
+   ]
+  ],
+  "items": [],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21013,
+  "name": "영웅을 위한 선물",
+  "level": 0,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "A Gift for the Hero",
+  "start_npc": [
+   1202005,
+   "푸츠키"
+  ],
+  "end_npc": [
+   1202005,
+   "푸츠키"
+  ],
+  "prereq": [
+   21012
+  ],
+  "jobs": [
+   2000
+  ],
+  "level_v83": 0,
+  "mobs": [],
+  "items": [
+   [
+    4032309,
+    "대나무 한 단",
+    1
+   ],
+   [
+    4032310,
+    "목재",
+    1
+   ]
+  ],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21014,
+  "name": "리린의 이야기",
+  "level": 0,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Lilin's Account",
+  "start_npc": [
+   1201000,
+   "리린"
+  ],
+  "end_npc": [
+   1201000,
+   "리린"
+  ],
+  "prereq": [],
+  "jobs": [
+   2000
+  ],
+  "level_v83": 5,
+  "mobs": [],
+  "items": [],
+  "exp": 140,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21015,
+  "name": "기초 체력 단련1",
+  "level": 0,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Basic Fitness Training 1",
+  "start_npc": [
+   1201000,
+   "리린"
+  ],
+  "end_npc": [
+   1201000,
+   "리린"
+  ],
+  "prereq": [
+   21014
+  ],
+  "jobs": [
+   2000
+  ],
+  "level_v83": 0,
+  "mobs": [
+   [
+    100131,
+    "무루파",
+    10
+   ]
+  ],
+  "items": [],
+  "exp": 320,
+  "meso": 0,
+  "rewards": [
+   [
+    2000022,
+    "리엔 특제 빨간 포션",
+    15
+   ],
+   [
+    2000023,
+    "리엔 특제 파란 포션",
+    15
+   ]
+  ],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21016,
+  "name": "기초 체력 단련2",
+  "level": 0,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Basic Fitness Training 2",
+  "start_npc": [
+   1201000,
+   "리린"
+  ],
+  "end_npc": [
+   1201000,
+   "리린"
+  ],
+  "prereq": [
+   21015
+  ],
+  "jobs": [
+   2000
+  ],
+  "level_v83": 0,
+  "mobs": [
+   [
+    100132,
+    "무루피아",
+    15
+   ]
+  ],
+  "items": [],
+  "exp": 450,
+  "meso": 0,
+  "rewards": [
+   [
+    2000022,
+    "리엔 특제 빨간 포션",
+    20
+   ],
+   [
+    2000023,
+    "리엔 특제 파란 포션",
+    20
+   ]
+  ],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21017,
+  "name": "기초 체력 단련3",
+  "level": 0,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Basic Fitness Training 3",
+  "start_npc": [
+   1201000,
+   "리린"
+  ],
+  "end_npc": [
+   1201000,
+   "리린"
+  ],
+  "prereq": [
+   21016
+  ],
+  "jobs": [
+   2000
+  ],
+  "level_v83": 0,
+  "mobs": [
+   [
+    100133,
+    "무루무루",
+    20
+   ]
+  ],
+  "items": [],
+  "exp": 550,
+  "meso": 0,
+  "rewards": [
+   [
+    2000022,
+    "리엔 특제 빨간 포션",
+    25
+   ],
+   [
+    2000023,
+    "리엔 특제 파란 포션",
+    25
+   ]
+  ],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21018,
+  "name": "기초 체력 테스트",
+  "level": 0,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Basic Fitness Test",
+  "start_npc": [
+   1201000,
+   "리린"
+  ],
+  "end_npc": [
+   1201000,
+   "리린"
+  ],
+  "prereq": [
+   21017
+  ],
+  "jobs": [
+   2000
+  ],
+  "level_v83": 0,
+  "mobs": [
+   [
+    100134,
+    "무루쿤",
+    5
+   ]
+  ],
+  "items": [],
+  "exp": 1200,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21100,
+  "name": "다섯 명의 영웅",
+  "level": 10,
+  "name_source": "KMS 퀘스트 데이터(이름) · GMS v83(레벨)",
+  "detail": true,
+  "name_en": "The Five Heroes",
+  "start_npc": [
+   1201000,
+   "리린"
+  ],
+  "end_npc": [
+   1201000,
+   "리린"
+  ],
+  "prereq": [],
+  "jobs": [
+   2000
+  ],
+  "level_v83": 10,
+  "mobs": [],
+  "items": [],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21101,
+  "name": "폴암을 사용하던 영웅",
+  "level": 10,
+  "name_source": "KMS 퀘스트 데이터(이름) · GMS v83(레벨)",
+  "detail": true,
+  "name_en": "The Polearm-Wielding Hero",
+  "start_npc": [
+   1201001,
+   "거대한 폴암"
+  ],
+  "end_npc": [
+   1201001,
+   "거대한 폴암"
+  ],
+  "prereq": [
+   21100
+  ],
+  "jobs": [
+   2000
+  ],
+  "level_v83": 10,
+  "mobs": [],
+  "items": [],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21200,
+  "name": "무기는 주인을 기다린다",
+  "level": 30,
+  "name_source": "KMS 퀘스트 데이터(이름) · GMS v83(레벨)",
+  "detail": true,
+  "name_en": "In Search of Its Rightful Owner",
+  "start_npc": [
+   1201000,
+   "리린"
+  ],
+  "end_npc": [
+   1201002,
+   "마하"
+  ],
+  "prereq": [],
+  "jobs": [
+   2100
+  ],
+  "level_v83": 30,
+  "mobs": [],
+  "items": [],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21201,
+  "name": "염원의 거울",
+  "level": 30,
+  "name_source": "KMS 퀘스트 데이터(이름) · GMS v83(레벨)",
+  "detail": true,
+  "name_en": "The Mirror of Desire",
+  "start_npc": [
+   1201000,
+   "리린"
+  ],
+  "end_npc": [
+   1201002,
+   "마하"
+  ],
+  "prereq": [
+   21200
+  ],
+  "jobs": [
+   2100
+  ],
+  "level_v83": 30,
+  "mobs": [],
+  "items": [],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21202,
+  "name": "최고의 무기를 찾아",
+  "level": 30,
+  "name_source": "KMS 퀘스트 데이터(이름) · GMS v83(레벨)",
+  "detail": true,
+  "name_en": "In Search of the Ultimate Weapon",
+  "start_npc": [
+   1203000,
+   "대장옹"
+  ],
+  "end_npc": [
+   1203000,
+   "대장옹"
+  ],
+  "prereq": [
+   21201
+  ],
+  "jobs": [
+   2100
+  ],
+  "level_v83": 30,
+  "mobs": [],
+  "items": [
+   [
+    4032311,
+    "자격의 증표",
+    30
+   ]
+  ],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21300,
+  "name": "무기는 주인을 귀찮게 한다",
+  "level": 70,
+  "name_source": "KMS 퀘스트 데이터(이름) · GMS v83(레벨)",
+  "detail": true,
+  "name_en": "A Weapon Never Leaves Its Owner",
+  "start_npc": [
+   1201000,
+   "리린"
+  ],
+  "end_npc": [
+   1201002,
+   "마하"
+  ],
+  "prereq": [],
+  "jobs": [
+   2110
+  ],
+  "level_v83": 70,
+  "mobs": [],
+  "items": [],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21301,
+  "name": "도둑을 잡아라!",
+  "level": 70,
+  "name_source": "KMS 퀘스트 데이터(이름) · GMS v83(레벨)",
+  "detail": true,
+  "name_en": "Catch that Thief!",
+  "start_npc": [
+   1201002,
+   "마하"
+  ],
+  "end_npc": [
+   1201002,
+   "마하"
+  ],
+  "prereq": [
+   21300
+  ],
+  "jobs": [
+   2110
+  ],
+  "level_v83": 70,
+  "mobs": [
+   [
+    9001013,
+    "도둑까마귀",
+    1
+   ]
+  ],
+  "items": [],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21302,
+  "name": "홍주옥 만들기",
+  "level": 70,
+  "name_source": "KMS 퀘스트 데이터(이름) · GMS v83(레벨)",
+  "detail": true,
+  "name_en": "Making Red Jade",
+  "start_npc": [
+   1201000,
+   "리린"
+  ],
+  "end_npc": [
+   1201002,
+   "마하"
+  ],
+  "prereq": [
+   21301
+  ],
+  "jobs": [
+   2110
+  ],
+  "level_v83": 70,
+  "mobs": [],
+  "items": [
+   [
+    4032312,
+    "홍주옥",
+    1
+   ]
+  ],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21303,
+  "name": "예티와의 우정",
+  "level": 70,
+  "name_source": "KMS 퀘스트 데이터(이름) · GMS v83(레벨)",
+  "detail": true,
+  "name_en": "Friendship with Yeti",
+  "start_npc": [
+   1203001,
+   "티티티"
+  ],
+  "end_npc": [
+   1203001,
+   "티티티"
+  ],
+  "prereq": [
+   21302
+  ],
+  "jobs": [
+   2110
+  ],
+  "level_v83": 70,
+  "mobs": [
+   [
+    9001013,
+    "도둑까마귀",
+    1
+   ]
+  ],
+  "items": [
+   [
+    4032339,
+    "홍주옥",
+    1
+   ]
+  ],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21400,
+  "name": "무기는 주인에게 싸움을 건다?",
+  "level": 120,
+  "name_source": "KMS 퀘스트 데이터(이름) · GMS v83(레벨)",
+  "detail": true,
+  "name_en": "Weapon Starts a Fight… with His Owner?",
+  "start_npc": [
+   1201000,
+   "리린"
+  ],
+  "end_npc": [
+   1201002,
+   "마하"
+  ],
+  "prereq": [],
+  "jobs": [
+   2111
+  ],
+  "level_v83": 120,
+  "mobs": [],
+  "items": [],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21401,
+  "name": "폭주 폴암 잠재우기",
+  "level": 120,
+  "name_source": "KMS 퀘스트 데이터(이름) · GMS v83(레벨)",
+  "detail": true,
+  "name_en": "Taming the Polearm",
+  "start_npc": [
+   1201002,
+   "마하"
+  ],
+  "end_npc": [
+   1201002,
+   "마하"
+  ],
+  "prereq": [
+   21400
+  ],
+  "jobs": [
+   2111
+  ],
+  "level_v83": 120,
+  "mobs": [
+   [
+    9001014,
+    "폭주한 마하",
+    1
+   ]
+  ],
+  "items": [],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21500,
+  "name": "무기는 주인을 인정한다",
+  "level": 200,
+  "name_source": "KMS 퀘스트 데이터(이름) · GMS v83(레벨)",
+  "detail": true,
+  "name_en": "Weapon Acknowledges Its Owner",
+  "start_npc": [
+   1201002,
+   "마하"
+  ],
+  "end_npc": [
+   1201002,
+   "마하"
+  ],
+  "prereq": [],
+  "jobs": [
+   2112
+  ],
+  "level_v83": 200,
+  "mobs": [],
+  "items": [],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [
+   [
+    1142133,
+    "영웅 아란",
+    1
+   ]
+  ],
+  "start_items": [],
+  "skills": [
+   20001005
+  ]
+ },
+ {
+  "id": 21600,
+  "name": "푸니의 부탁",
+  "level": 50,
+  "name_source": "KMS 퀘스트 데이터(이름) · GMS v83(레벨)",
+  "detail": true,
+  "name_en": "Pucci's Request",
+  "start_npc": [
+   1202007,
+   "푸니"
+  ],
+  "end_npc": [
+   2060000,
+   "나누크"
+  ],
+  "prereq": [],
+  "jobs": [
+   2000,
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 50,
+  "mobs": [],
+  "items": [],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21601,
+  "name": "아기 늑대를 위한 영양식",
+  "level": 50,
+  "name_source": "KMS 퀘스트 데이터(이름) · GMS v83(레벨)",
+  "detail": true,
+  "name_en": "Formula for Your Wolf Pup",
+  "start_npc": [
+   2060000,
+   "나누크"
+  ],
+  "end_npc": [
+   2060000,
+   "나누크"
+  ],
+  "prereq": [
+   21600
+  ],
+  "jobs": [
+   2000,
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 50,
+  "mobs": [],
+  "items": [
+   [
+    4000157,
+    "물개고기",
+    50
+   ],
+   [
+    4032331,
+    "아기 늑대용 영양제",
+    1
+   ]
+  ],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21602,
+  "name": "켄타의 아기 늑대용 영양제",
+  "level": 50,
+  "name_source": "KMS 퀘스트 데이터(이름) · GMS v83(레벨)",
+  "detail": true,
+  "name_en": "Kenta's Wolf Pup Formula",
+  "start_npc": [
+   2060005,
+   "켄타"
+  ],
+  "end_npc": [
+   2060005,
+   "켄타"
+  ],
+  "prereq": [
+   21601
+  ],
+  "jobs": [
+   2000,
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 50,
+  "mobs": [],
+  "items": [],
+  "exp": 0,
+  "meso": -10000000,
+  "rewards": [
+   [
+    4032331,
+    "아기 늑대용 영양제",
+    1
+   ]
+  ],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21603,
+  "name": "아기 늑대의 이름은 류호",
+  "level": 50,
+  "name_source": "KMS 퀘스트 데이터(이름) · GMS v83(레벨)",
+  "detail": true,
+  "name_en": "Ryko the Wolf Pup",
+  "start_npc": [
+   2060000,
+   "나누크"
+  ],
+  "end_npc": [
+   1202007,
+   "푸니"
+  ],
+  "prereq": [
+   21601
+  ],
+  "jobs": [
+   2000,
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 50,
+  "mobs": [],
+  "items": [
+   [
+    4032332,
+    "아기 늑대용 영양식",
+    1
+   ]
+  ],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [
+   [
+    1902015,
+    "류호",
+    1
+   ]
+  ],
+  "start_items": [
+   [
+    4032332,
+    "아기 늑대용 영양식",
+    1
+   ]
+  ],
+  "skills": []
+ },
+ {
+  "id": 21604,
+  "name": "늑대 라이딩",
+  "level": 0,
+  "name_source": "KMS 퀘스트 데이터(이름) · GMS v83(레벨)",
+  "detail": true,
+  "name_en": "Wolf Mount",
+  "start_npc": [
+   2020007,
+   "스카두르"
+  ],
+  "end_npc": [
+   2020007,
+   "스카두르"
+  ],
+  "prereq": [],
+  "jobs": [
+   2000,
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 0,
+  "mobs": [],
+  "items": [
+   [
+    4000048,
+    "주니어 예티의 가죽",
+    50
+   ]
+  ],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [
+   [
+    1912011,
+    "늑대 안장",
+    1
+   ]
+  ],
+  "start_items": [],
+  "skills": [
+   20001004
+  ]
+ },
+ {
+  "id": 21605,
+  "name": "잃어버린 늑대",
+  "level": 50,
+  "name_source": "KMS 퀘스트 데이터(이름) · GMS v83(레벨)",
+  "detail": true,
+  "name_en": "The Missing Wolf",
+  "start_npc": [
+   1202007,
+   "푸니"
+  ],
+  "end_npc": [
+   1202007,
+   "푸니"
+  ],
+  "prereq": [
+   21603
+  ],
+  "jobs": [
+   2000,
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 50,
+  "mobs": [],
+  "items": [],
+  "exp": 0,
+  "meso": -20000000,
+  "rewards": [
+   [
+    1902015,
+    "류호",
+    1
+   ]
+  ],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21606,
+  "name": "잃어버린 늑대 안장",
+  "level": 50,
+  "name_source": "KMS 퀘스트 데이터(이름) · GMS v83(레벨)",
+  "detail": true,
+  "name_en": "The Missing Saddle",
+  "start_npc": [
+   2020007,
+   "스카두르"
+  ],
+  "end_npc": [
+   2020007,
+   "스카두르"
+  ],
+  "prereq": [
+   21604
+  ],
+  "jobs": [
+   2000,
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 50,
+  "mobs": [],
+  "items": [
+   [
+    4000048,
+    "주니어 예티의 가죽",
+    50
+   ]
+  ],
+  "exp": 0,
+  "meso": -10000000,
+  "rewards": [
+   [
+    1912011,
+    "늑대 안장",
+    1
+   ]
+  ],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21607,
+  "name": "아기 늑대의 사춘기",
+  "level": 100,
+  "name_source": "KMS 퀘스트 데이터(이름) · GMS v83(레벨)",
+  "detail": true,
+  "name_en": "The Adolescent Wolf",
+  "start_npc": [
+   1202007,
+   "푸니"
+  ],
+  "end_npc": [
+   1202007,
+   "푸니"
+  ],
+  "prereq": [
+   21604
+  ],
+  "jobs": [
+   2000,
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 100,
+  "mobs": [],
+  "items": [
+   [
+    1902015,
+    "류호",
+    1
+   ]
+  ],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [
+   [
+    1902016,
+    "류호",
+    1
+   ]
+  ],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21608,
+  "name": "나누크의 조언",
+  "level": 100,
+  "name_source": "KMS 퀘스트 데이터(이름) · GMS v83(레벨)",
+  "detail": true,
+  "name_en": "Nanuke's Advice",
+  "start_npc": [
+   2060000,
+   "나누크"
+  ],
+  "end_npc": [
+   2060000,
+   "나누크"
+  ],
+  "prereq": [
+   21607
+  ],
+  "jobs": [
+   2000,
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 100,
+  "mobs": [],
+  "items": [
+   [
+    4000182,
+    "석회가루병",
+    200
+   ],
+   [
+    4000183,
+    "먹물병",
+    200
+   ],
+   [
+    4000184,
+    "전기버터구이",
+    200
+   ],
+   [
+    4032333,
+    "사춘기 늑대용 영양제",
+    1
+   ]
+  ],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21609,
+  "name": "켄타의 사춘기 늑대용 영양제",
+  "level": 100,
+  "name_source": "KMS 퀘스트 데이터(이름) · GMS v83(레벨)",
+  "detail": true,
+  "name_en": "Kenta's Adolescent Wolf Vitamins",
+  "start_npc": [
+   2060005,
+   "켄타"
+  ],
+  "end_npc": [
+   2060005,
+   "켄타"
+  ],
+  "prereq": [
+   21608
+  ],
+  "jobs": [
+   2000,
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 100,
+  "mobs": [],
+  "items": [],
+  "exp": 0,
+  "meso": -40000000,
+  "rewards": [
+   [
+    4032333,
+    "사춘기 늑대용 영양제",
+    1
+   ]
+  ],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21610,
+  "name": "스카두르의 조언",
+  "level": 100,
+  "name_source": "KMS 퀘스트 데이터(이름) · GMS v83(레벨)",
+  "detail": true,
+  "name_en": "Scadur's Advice",
+  "start_npc": [
+   2020007,
+   "스카두르"
+  ],
+  "end_npc": [
+   2020007,
+   "스카두르"
+  ],
+  "prereq": [
+   21607
+  ],
+  "jobs": [
+   2000,
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 100,
+  "mobs": [],
+  "items": [],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21611,
+  "name": "삐뚤어진 늑대",
+  "level": 100,
+  "name_source": "KMS 퀘스트 데이터(이름) · GMS v83(레벨)",
+  "detail": true,
+  "name_en": "Rebellious Wolf",
+  "start_npc": [
+   1202007,
+   "푸니"
+  ],
+  "end_npc": [
+   1202007,
+   "푸니"
+  ],
+  "prereq": [
+   21607
+  ],
+  "jobs": [
+   2000,
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 100,
+  "mobs": [],
+  "items": [
+   [
+    1902015,
+    "류호",
+    1
+   ]
+  ],
+  "exp": 0,
+  "meso": -80000000,
+  "rewards": [
+   [
+    1902016,
+    "류호",
+    1
+   ]
+  ],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21612,
+  "name": "늑대 무리의 방문",
+  "level": 150,
+  "name_source": "KMS 퀘스트 데이터(이름) · GMS v83(레벨)",
+  "detail": true,
+  "name_en": "A Visit from the Wolf Herd",
+  "start_npc": [
+   1202007,
+   "푸니"
+  ],
+  "end_npc": [
+   1202008,
+   "늑대 우두머리"
+  ],
+  "prereq": [
+   21607
+  ],
+  "jobs": [
+   2000,
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 150,
+  "mobs": [],
+  "items": [],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21613,
+  "name": "늑대의 시험",
+  "level": 150,
+  "name_source": "KMS 퀘스트 데이터(이름) · GMS v83(레벨)",
+  "detail": true,
+  "name_en": "The Wolves' Test",
+  "start_npc": [
+   1202008,
+   "늑대 우두머리"
+  ],
+  "end_npc": [
+   1202008,
+   "늑대 우두머리"
+  ],
+  "prereq": [
+   21612
+  ],
+  "jobs": [
+   2000,
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 150,
+  "mobs": [],
+  "items": [],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21614,
+  "name": "늑대의 심장",
+  "level": 150,
+  "name_source": "KMS 퀘스트 데이터(이름) · GMS v83(레벨)",
+  "detail": true,
+  "name_en": "A Wolf's Heart",
+  "start_npc": [
+   1202008,
+   "늑대 우두머리"
+  ],
+  "end_npc": [
+   1202008,
+   "늑대 우두머리"
+  ],
+  "prereq": [
+   21613
+  ],
+  "jobs": [
+   2000,
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 150,
+  "mobs": [],
+  "items": [
+   [
+    4032334,
+    "늑대의 생명수",
+    1
+   ],
+   [
+    1902016,
+    "류호",
+    1
+   ]
+  ],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [
+   [
+    1902017,
+    "류호",
+    1
+   ]
+  ],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21615,
+  "name": "늑대의 생명수 재료 구하기",
+  "level": 150,
+  "name_source": "KMS 퀘스트 데이터(이름) · GMS v83(레벨)",
+  "detail": true,
+  "name_en": "Gathering Ingredients for the Wolf's Life Water",
+  "start_npc": [
+   2060005,
+   "켄타"
+  ],
+  "end_npc": [
+   2060005,
+   "켄타"
+  ],
+  "prereq": [
+   21614
+  ],
+  "jobs": [
+   2000,
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 150,
+  "mobs": [],
+  "items": [],
+  "exp": 0,
+  "meso": -80000000,
+  "rewards": [
+   [
+    4032335,
+    "늑대의 이빨",
+    1
+   ]
+  ],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21616,
+  "name": "늑대 우두머리의 분노",
+  "level": 150,
+  "name_source": "KMS 퀘스트 데이터(이름) · GMS v83(레벨)",
+  "detail": true,
+  "name_en": "The Chief Wolf's Rage",
+  "start_npc": [
+   1202008,
+   "늑대 우두머리"
+  ],
+  "end_npc": [
+   1202008,
+   "늑대 우두머리"
+  ],
+  "prereq": [
+   21614
+  ],
+  "jobs": [
+   2000,
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 150,
+  "mobs": [],
+  "items": [
+   [
+    4032334,
+    "늑대의 생명수",
+    1
+   ]
+  ],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [
+   [
+    1902017,
+    "류호",
+    1
+   ]
+  ],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21617,
+  "name": "늑대의 생명수 재료 다시 구하기",
+  "level": 150,
+  "name_source": "KMS 퀘스트 데이터(이름) · GMS v83(레벨)",
+  "detail": true,
+  "name_en": "Reacquiring the Life Water Ingredients",
+  "start_npc": [
+   2060005,
+   "켄타"
+  ],
+  "end_npc": [
+   2060005,
+   "켄타"
+  ],
+  "prereq": [
+   21616
+  ],
+  "jobs": [
+   2000,
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 150,
+  "mobs": [],
+  "items": [],
+  "exp": 0,
+  "meso": -100000000,
+  "rewards": [
+   [
+    4032335,
+    "늑대의 이빨",
+    1
+   ]
+  ],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21618,
+  "name": "늑대의 진화",
+  "level": 200,
+  "name_source": "KMS 퀘스트 데이터(이름) · GMS v83(레벨)",
+  "detail": true,
+  "name_en": "The Wolf's Evolution",
+  "start_npc": [
+   1201002,
+   "마하"
+  ],
+  "end_npc": [
+   1201002,
+   "마하"
+  ],
+  "prereq": [
+   21614,
+   21500
+  ],
+  "jobs": [
+   2112
+  ],
+  "level_v83": 200,
+  "mobs": [],
+  "items": [
+   [
+    1902017,
+    "류호",
+    1
+   ]
+  ],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21700,
+  "name": "새로운 시작",
+  "level": 10,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "New Beginnings",
+  "start_npc": [
+   1201000,
+   "리린"
+  ],
+  "end_npc": [
+   1202006,
+   "푸오"
+  ],
+  "prereq": [],
+  "jobs": [
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 10,
+  "mobs": [],
+  "items": [],
+  "exp": 100,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [
+   [
+    1442077,
+    "연습용 폴암",
+    1
+   ]
+  ],
+  "skills": []
+ },
+ {
+  "id": 21701,
+  "name": "수련만이 살 길이다!1",
+  "level": 10,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Train or Die! 1",
+  "start_npc": [
+   1202006,
+   "푸오"
+  ],
+  "end_npc": [
+   1202006,
+   "푸오"
+  ],
+  "prereq": [
+   21700
+  ],
+  "jobs": [
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 10,
+  "mobs": [
+   [
+    9300341,
+    "수련용 슬라임",
+    30
+   ]
+  ],
+  "items": [],
+  "exp": 1400,
+  "meso": 0,
+  "rewards": [
+   [
+    2000022,
+    "리엔 특제 빨간 포션",
+    30
+   ],
+   [
+    2000023,
+    "리엔 특제 파란 포션",
+    30
+   ]
+  ],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21702,
+  "name": "수련만이 살 길이다!2",
+  "level": 10,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Train or Die! 2",
+  "start_npc": [
+   1202006,
+   "푸오"
+  ],
+  "end_npc": [
+   1202006,
+   "푸오"
+  ],
+  "prereq": [
+   21701
+  ],
+  "jobs": [
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 10,
+  "mobs": [
+   [
+    9300342,
+    "수련용 주황버섯",
+    30
+   ]
+  ],
+  "items": [],
+  "exp": 2000,
+  "meso": 0,
+  "rewards": [
+   [
+    2000022,
+    "리엔 특제 빨간 포션",
+    30
+   ],
+   [
+    2000023,
+    "리엔 특제 파란 포션",
+    30
+   ]
+  ],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21703,
+  "name": "수련만이 살 길이다!3",
+  "level": 10,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Train or Die! 3",
+  "start_npc": [
+   1202006,
+   "푸오"
+  ],
+  "end_npc": [
+   1202006,
+   "푸오"
+  ],
+  "prereq": [
+   21702
+  ],
+  "jobs": [
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 10,
+  "mobs": [
+   [
+    9300343,
+    "수련용 돼지",
+    30
+   ]
+  ],
+  "items": [],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [
+   [
+    2000022,
+    "리엔 특제 빨간 포션",
+    30
+   ],
+   [
+    2000023,
+    "리엔 특제 파란 포션",
+    30
+   ]
+  ],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21704,
+  "name": "아주 작은 한 걸음",
+  "level": 13,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Baby Steps",
+  "start_npc": [
+   1201000,
+   "리린"
+  ],
+  "end_npc": [
+   1201000,
+   "리린"
+  ],
+  "prereq": [
+   21703
+  ],
+  "jobs": [
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 10,
+  "mobs": [],
+  "items": [],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21705,
+  "name": "빅토리아 아일랜드로",
+  "level": 13,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "To Victoria Island",
+  "start_npc": [
+   1201000,
+   "리린"
+  ],
+  "end_npc": [
+   1002104,
+   "트루"
+  ],
+  "prereq": [
+   21704
+  ],
+  "jobs": [
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 13,
+  "mobs": [],
+  "items": [
+   [
+    4032338,
+    "리린의 편지",
+    1
+   ]
+  ],
+  "exp": 500,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [
+   [
+    4032338,
+    "리린의 편지",
+    1
+   ]
+  ],
+  "skills": []
+ },
+ {
+  "id": 21706,
+  "name": "정보원의 일",
+  "level": 13,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": false,
+  "official_line": "트루, 레벨 13 이상"
+ },
+ {
+  "id": 21707,
+  "name": "테오의 정보",
+  "level": 13,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Teo's Information",
+  "start_npc": [
+   1002001,
+   "테오"
+  ],
+  "end_npc": [
+   1002001,
+   "테오"
+  ],
+  "prereq": [
+   21706
+  ],
+  "jobs": [
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 13,
+  "mobs": [],
+  "items": [
+   [
+    4000019,
+    "달팽이의 껍질",
+    10
+   ],
+   [
+    4000000,
+    "파란 달팽이의 껍질",
+    10
+   ],
+   [
+    4000016,
+    "빨간 달팽이의 껍질",
+    10
+   ]
+  ],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21708,
+  "name": "첫 번째 정보수집",
+  "level": 13,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Your First Informant Assignment",
+  "start_npc": [
+   1002104,
+   "트루"
+  ],
+  "end_npc": [
+   1012111,
+   "브루스"
+  ],
+  "prereq": [
+   21706
+  ],
+  "jobs": [
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 13,
+  "mobs": [],
+  "items": [],
+  "exp": 200,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [
+   [
+    4032313,
+    "트루의 택시 이용권",
+    1
+   ]
+  ],
+  "skills": []
+ },
+ {
+  "id": 21709,
+  "name": "주황버섯의 이상 조사",
+  "level": 13,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Check Out the Orange Mushroom",
+  "start_npc": [
+   1012111,
+   "브루스"
+  ],
+  "end_npc": [
+   1012111,
+   "브루스"
+  ],
+  "prereq": [
+   21708
+  ],
+  "jobs": [
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 13,
+  "mobs": [],
+  "items": [
+   [
+    4032314,
+    "주황버섯의 뿔",
+    30
+   ]
+  ],
+  "exp": 620,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21710,
+  "name": "몬스터 전쟁?",
+  "level": 14,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "A Monster War?",
+  "start_npc": [
+   1012111,
+   "브루스"
+  ],
+  "end_npc": [
+   1012111,
+   "브루스"
+  ],
+  "prereq": [
+   21709
+  ],
+  "jobs": [
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 14,
+  "mobs": [],
+  "items": [
+   [
+    4032340,
+    "돼지의 꼬리",
+    50
+   ]
+  ],
+  "exp": 780,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21711,
+  "name": "시니컬한 주황버섯 등장",
+  "level": 15,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Enter the Cynical Orange Mushrooms!",
+  "start_npc": [
+   1012111,
+   "브루스"
+  ],
+  "end_npc": [
+   1012111,
+   "브루스"
+  ],
+  "prereq": [
+   21710
+  ],
+  "jobs": [
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 15,
+  "mobs": [
+   [
+    9300274,
+    "시니컬한 주황버섯",
+    50
+   ]
+  ],
+  "items": [
+   [
+    4032315,
+    "시니컬한 주황버섯 인형",
+    1
+   ]
+  ],
+  "exp": 970,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21712,
+  "name": "첫 번째 정보수집 완료",
+  "level": 15,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "First Assignment, Completed!",
+  "start_npc": [
+   1012111,
+   "브루스"
+  ],
+  "end_npc": [
+   1002104,
+   "트루"
+  ],
+  "prereq": [
+   21711
+  ],
+  "jobs": [
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 15,
+  "mobs": [],
+  "items": [],
+  "exp": 200,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21713,
+  "name": "두 번째 정보수집",
+  "level": 18,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Your Second Informant Assignment",
+  "start_npc": [
+   1002104,
+   "트루"
+  ],
+  "end_npc": [
+   1032101,
+   "요정 로웬"
+  ],
+  "prereq": [
+   21712
+  ],
+  "jobs": [
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 18,
+  "mobs": [],
+  "items": [],
+  "exp": 400,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21714,
+  "name": "남쪽 숲 나무던전의 초록버섯",
+  "level": 18,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Green Mushrooms",
+  "start_npc": [
+   1032101,
+   "요정 로웬"
+  ],
+  "end_npc": [
+   1032101,
+   "요정 로웬"
+  ],
+  "prereq": [
+   21713
+  ],
+  "jobs": [
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 18,
+  "mobs": [
+   [
+    1110130,
+    "좌절한 초록버섯",
+    25
+   ]
+  ],
+  "items": [
+   [
+    4032316,
+    "좌절한 초록버섯 인형",
+    1
+   ]
+  ],
+  "exp": 1770,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21715,
+  "name": "말하는 나무의 증언",
+  "level": 18,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Tree Witness",
+  "start_npc": [
+   1032101,
+   "요정 로웬"
+  ],
+  "end_npc": [
+   1032112,
+   "말하는 나무"
+  ],
+  "prereq": [
+   21714
+  ],
+  "jobs": [
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 18,
+  "mobs": [],
+  "items": [],
+  "exp": 100,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21716,
+  "name": "두 번째 정보수집 완료",
+  "level": 18,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Second Assignment, Completed!",
+  "start_npc": [
+   1032101,
+   "요정 로웬"
+  ],
+  "end_npc": [
+   1002104,
+   "트루"
+  ],
+  "prereq": [
+   21715
+  ],
+  "jobs": [
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 18,
+  "mobs": [],
+  "items": [],
+  "exp": 400,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21717,
+  "name": "요정 로웬의 부탁1",
+  "level": 19,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Rowen's Request 1",
+  "start_npc": [
+   1032101,
+   "요정 로웬"
+  ],
+  "end_npc": [
+   1032101,
+   "요정 로웬"
+  ],
+  "prereq": [
+   21716
+  ],
+  "jobs": [
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 19,
+  "mobs": [
+   [
+    9101000,
+    "초록버섯",
+    100
+   ]
+  ],
+  "items": [
+   [
+    4032317,
+    "좌절한 초록버섯 인형",
+    1
+   ]
+  ],
+  "exp": 2100,
+  "meso": 0,
+  "rewards": [
+   [
+    2050004,
+    "만병통치약",
+    10
+   ]
+  ],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21718,
+  "name": "요정 로웬의 부탁2",
+  "level": 19,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Rowen's Request 2",
+  "start_npc": [
+   1032101,
+   "요정 로웬"
+  ],
+  "end_npc": [
+   1032101,
+   "요정 로웬"
+  ],
+  "prereq": [
+   21717
+  ],
+  "jobs": [
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 20,
+  "mobs": [
+   [
+    9101000,
+    "초록버섯",
+    100
+   ]
+  ],
+  "items": [
+   [
+    4032318,
+    "좌절한 초록버섯 인형",
+    1
+   ]
+  ],
+  "exp": 2500,
+  "meso": 0,
+  "rewards": [
+   [
+    2050004,
+    "만병통치약",
+    20
+   ]
+  ],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21719,
+  "name": "인형사의 초대",
+  "level": 22,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": false,
+  "official_line": "???, 레벨 22 이상"
+ },
+ {
+  "id": 21720,
+  "name": "인형사의 경고",
+  "level": 22,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "The Puppeteer's Warning",
+  "start_npc": [
+   1002104,
+   "트루"
+  ],
+  "end_npc": [
+   1201000,
+   "리린"
+  ],
+  "prereq": [
+   21719
+  ],
+  "jobs": [
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 22,
+  "mobs": [],
+  "items": [],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21721,
+  "name": "세 번째 정보수집",
+  "level": 23,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Your Third Informant Assignment",
+  "start_npc": [
+   1002104,
+   "트루"
+  ],
+  "end_npc": [
+   1103004,
+   "열 마리의 부기"
+  ],
+  "prereq": [
+   21720
+  ],
+  "jobs": [
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 23,
+  "mobs": [],
+  "items": [],
+  "exp": 400,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21722,
+  "name": "고스텀프를 조사하는 소녀",
+  "level": 23,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Ghost Stumps",
+  "start_npc": [
+   1103004,
+   "열 마리의 부기"
+  ],
+  "end_npc": [
+   1103004,
+   "열 마리의 부기"
+  ],
+  "prereq": [
+   21721
+  ],
+  "jobs": [
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 23,
+  "mobs": [
+   [
+    9101002,
+    "고스텀프",
+    100
+   ]
+  ],
+  "items": [],
+  "exp": 3900,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21723,
+  "name": "인형을 찾아라",
+  "level": 24,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Find the Puppet",
+  "start_npc": [
+   1103004,
+   "열 마리의 부기"
+  ],
+  "end_npc": [
+   1103004,
+   "열 마리의 부기"
+  ],
+  "prereq": [
+   21722
+  ],
+  "jobs": [
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 24,
+  "mobs": [],
+  "items": [
+   [
+    4032319,
+    "히죽대는 고스텀프 인형",
+    5
+   ]
+  ],
+  "exp": 4500,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21724,
+  "name": "세 번째 정보수집 완료",
+  "level": 25,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Third Assignment, Completed!",
+  "start_npc": [
+   1103004,
+   "열 마리의 부기"
+  ],
+  "end_npc": [
+   1002104,
+   "트루"
+  ],
+  "prereq": [
+   21723
+  ],
+  "jobs": [
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 25,
+  "mobs": [],
+  "items": [],
+  "exp": 400,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21725,
+  "name": "열 마리 부기의 부탁",
+  "level": 25,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "10 Boogies's Request",
+  "start_npc": [
+   1103004,
+   "열 마리의 부기"
+  ],
+  "end_npc": [
+   1101002,
+   "나인하트"
+  ],
+  "prereq": [
+   21724
+  ],
+  "jobs": [
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 25,
+  "mobs": [],
+  "items": [
+   [
+    4032320,
+    "열 마리의 부기의 보고서",
+    1
+   ]
+  ],
+  "exp": 900,
+  "meso": 0,
+  "rewards": [
+   [
+    2030000,
+    "마을 귀환 주문서",
+    10
+   ]
+  ],
+  "start_items": [
+   [
+    4032320,
+    "열 마리의 부기의 보고서",
+    1
+   ]
+  ],
+  "skills": []
+ },
+ {
+  "id": 21726,
+  "name": "네 번째 정보수집",
+  "level": 28,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Your Fourth Informant Assignment",
+  "start_npc": [
+   1002104,
+   "트루"
+  ],
+  "end_npc": [
+   1061019,
+   "일지"
+  ],
+  "prereq": [
+   21724
+  ],
+  "jobs": [
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 28,
+  "mobs": [],
+  "items": [],
+  "exp": 500,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21727,
+  "name": "좀비버섯 조사",
+  "level": 28,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Zombie Mushrooms",
+  "start_npc": [
+   1061019,
+   "일지"
+  ],
+  "end_npc": [
+   1061019,
+   "일지"
+  ],
+  "prereq": [
+   21726
+  ],
+  "jobs": [
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 28,
+  "mobs": [
+   [
+    9101001,
+    "좀비버섯",
+    300
+   ]
+  ],
+  "items": [
+   [
+    4032321,
+    "짜증내는 좀비버섯 인형",
+    1
+   ]
+  ],
+  "exp": 7250,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21728,
+  "name": "인형사의 동굴",
+  "level": 28,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "The Puppeteer's Cave",
+  "start_npc": [
+   1061019,
+   "일지"
+  ],
+  "end_npc": [
+   1061019,
+   "일지"
+  ],
+  "prereq": [
+   21727
+  ],
+  "jobs": [
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 28,
+  "mobs": [],
+  "items": [],
+  "exp": 200,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21729,
+  "name": "네 번째 정보수집 완료",
+  "level": 28,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "4th Assignment Completed",
+  "start_npc": [
+   1061019,
+   "일지"
+  ],
+  "end_npc": [
+   1002104,
+   "트루"
+  ],
+  "prereq": [
+   21728
+  ],
+  "jobs": [
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 28,
+  "mobs": [],
+  "items": [],
+  "exp": 500,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21730,
+  "name": "동굴 암호는?",
+  "level": 28,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "The Cave's Password",
+  "start_npc": [
+   1061006,
+   "이상한 모양의 석상"
+  ],
+  "end_npc": [
+   1061006,
+   "이상한 모양의 석상"
+  ],
+  "prereq": [
+   21729
+  ],
+  "jobs": [
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 28,
+  "mobs": [],
+  "items": [
+   [
+    4000007,
+    "이블아이의 꼬리",
+    100
+   ]
+  ],
+  "exp": 7250,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21731,
+  "name": "인형사를 퇴치하라!",
+  "level": 29,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": false,
+  "official_line": "트루, 레벨 29 이상"
+ },
+ {
+  "id": 21732,
+  "name": "블랙윙의 음모",
+  "level": 29,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "The Black Wings' Conspiracy",
+  "start_npc": [
+   1002104,
+   "트루"
+  ],
+  "end_npc": [
+   1201000,
+   "리린"
+  ],
+  "prereq": [
+   21731
+  ],
+  "jobs": [
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 29,
+  "mobs": [],
+  "items": [
+   [
+    4032341,
+    "인형사의 문서",
+    1
+   ]
+  ],
+  "exp": 500,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [
+   [
+    4032341,
+    "인형사의 문서",
+    1
+   ]
+  ],
+  "skills": []
+ },
+ {
+  "id": 21733,
+  "name": "이상한 정보수집",
+  "level": 31,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Gathering Some Strange Information",
+  "start_npc": [
+   1204007,
+   "트루"
+  ],
+  "end_npc": [
+   1002104,
+   "트루"
+  ],
+  "prereq": [
+   21732
+  ],
+  "jobs": [
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 31,
+  "mobs": [],
+  "items": [],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21734,
+  "name": "인형사의 흔적",
+  "level": 37,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Traces of the Puppeteer",
+  "start_npc": [
+   1002104,
+   "트루"
+  ],
+  "end_npc": [
+   1002104,
+   "트루"
+  ],
+  "prereq": [
+   21733
+  ],
+  "jobs": [
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 37,
+  "mobs": [
+   [
+    9300346,
+    "인형사",
+    1
+   ]
+  ],
+  "items": [],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21735,
+  "name": "빅토리아 아일랜드의 봉인석",
+  "level": 37,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "The Seal Stone of Victoria Island",
+  "start_npc": [
+   1002104,
+   "트루"
+  ],
+  "end_npc": [
+   1201000,
+   "리린"
+  ],
+  "prereq": [
+   21734
+  ],
+  "jobs": [
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 37,
+  "mobs": [],
+  "items": [
+   [
+    4032323,
+    "빅토리아 아일랜드의 봉인석",
+    1
+   ]
+  ],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [
+   [
+    4032323,
+    "빅토리아 아일랜드의 봉인석",
+    1
+   ]
+  ],
+  "skills": []
+ },
+ {
+  "id": 21736,
+  "name": "오르비스 조사",
+  "level": 45,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Orbis",
+  "start_npc": [
+   1002104,
+   "트루"
+  ],
+  "end_npc": [
+   2012012,
+   "리사"
+  ],
+  "prereq": [
+   21735
+  ],
+  "jobs": [
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 45,
+  "mobs": [],
+  "items": [],
+  "exp": 500,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21737,
+  "name": "거대 네펜데스 등장?",
+  "level": 45,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "The Giant Nependeaths Appear",
+  "start_npc": [
+   2012012,
+   "리사"
+  ],
+  "end_npc": [
+   2012012,
+   "리사"
+  ],
+  "prereq": [
+   21736
+  ],
+  "jobs": [
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 45,
+  "mobs": [],
+  "items": [
+   [
+    4032324,
+    "급성 성장 촉진제",
+    5
+   ]
+  ],
+  "exp": 29500,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21738,
+  "name": "봉인의 정원",
+  "level": 45,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Sealed Garden",
+  "start_npc": [
+   2032001,
+   "스피루나"
+  ],
+  "end_npc": [
+   2032001,
+   "스피루나"
+  ],
+  "prereq": [
+   21737
+  ],
+  "jobs": [
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 45,
+  "mobs": [],
+  "items": [],
+  "exp": 1000,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21739,
+  "name": "봉인의 정원으로 가는 길",
+  "level": 45,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "To the Sealed Garden",
+  "start_npc": [
+   2032001,
+   "스피루나"
+  ],
+  "end_npc": [
+   2032001,
+   "스피루나"
+  ],
+  "prereq": [
+   21738
+  ],
+  "jobs": [
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 45,
+  "mobs": [
+   [
+    9300348,
+    "거인",
+    1
+   ]
+  ],
+  "items": [],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21740,
+  "name": "빼앗긴 오르비스 봉인석",
+  "level": 45,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "The Stolen Seal Stone of Orbis",
+  "start_npc": [
+   1002104,
+   "트루"
+  ],
+  "end_npc": [
+   1201000,
+   "리린"
+  ],
+  "prereq": [
+   21739
+  ],
+  "jobs": [
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 45,
+  "mobs": [],
+  "items": [],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21741,
+  "name": "무릉 조사",
+  "level": 54,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Investigating Mu Lung",
+  "start_npc": [
+   1002104,
+   "트루"
+  ],
+  "end_npc": [
+   2090004,
+   "도의진"
+  ],
+  "prereq": [
+   21740
+  ],
+  "jobs": [
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 54,
+  "mobs": [],
+  "items": [],
+  "exp": 500,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21742,
+  "name": "비어있는 족자",
+  "level": 54,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "The Black Scroll",
+  "start_npc": [
+   2090004,
+   "도의진"
+  ],
+  "end_npc": [
+   2090004,
+   "도의진"
+  ],
+  "prereq": [
+   21741
+  ],
+  "jobs": [
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 54,
+  "mobs": [],
+  "items": [
+   [
+    4220151,
+    "족자",
+    1
+   ]
+  ],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21743,
+  "name": "특수 먹물 만들기",
+  "level": 54,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "The Special Ink",
+  "start_npc": [
+   2091008,
+   "진진"
+  ],
+  "end_npc": [
+   2091008,
+   "진진"
+  ],
+  "prereq": [
+   21742
+  ],
+  "jobs": [
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 54,
+  "mobs": [],
+  "items": [
+   [
+    4000286,
+    "짚 인형",
+    50
+   ],
+   [
+    4000287,
+    "나무인형",
+    50
+   ],
+   [
+    4000291,
+    "깨진 항아리 조각",
+    100
+   ]
+  ],
+  "exp": 0,
+  "meso": -500000,
+  "rewards": [
+   [
+    4032342,
+    "특수 먹물",
+    8
+   ]
+  ],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21744,
+  "name": "그림자 무사의 예고장",
+  "level": 54,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "The Shadow Knight's Letter",
+  "start_npc": [
+   2090004,
+   "도의진"
+  ],
+  "end_npc": [
+   2091007,
+   "무공"
+  ],
+  "prereq": [
+   21742
+  ],
+  "jobs": [
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 54,
+  "mobs": [],
+  "items": [
+   [
+    4032343,
+    "족자",
+    1
+   ]
+  ],
+  "exp": 200,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [
+   [
+    4032343,
+    "족자",
+    1
+   ]
+  ],
+  "skills": []
+ },
+ {
+  "id": 21745,
+  "name": "무공을 만나려면",
+  "level": 54,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "How to Meet Mu Gong",
+  "start_npc": [
+   2091005,
+   "소공"
+  ],
+  "end_npc": [
+   2091005,
+   "소공"
+  ],
+  "prereq": [
+   21744
+  ],
+  "jobs": [
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 54,
+  "mobs": [],
+  "items": [
+   [
+    4000293,
+    "도라지",
+    100
+   ]
+  ],
+  "exp": 38000,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21746,
+  "name": "무공의 시험",
+  "level": 54,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Mu Gong's Test",
+  "start_npc": [
+   2091007,
+   "무공"
+  ],
+  "end_npc": [
+   2091007,
+   "무공"
+  ],
+  "prereq": [
+   21744
+  ],
+  "jobs": [
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 54,
+  "mobs": [
+   [
+    9300350,
+    "무공의 분신",
+    1
+   ]
+  ],
+  "items": [],
+  "exp": 5000,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21747,
+  "name": "그림자 무사를 잡아라!",
+  "level": 54,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Catch the Shadow Knight!",
+  "start_npc": [
+   2091007,
+   "무공"
+  ],
+  "end_npc": [
+   2091007,
+   "무공"
+  ],
+  "prereq": [
+   21746
+  ],
+  "jobs": [
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 54,
+  "mobs": [
+   [
+    9300351,
+    "그림자 무사",
+    1
+   ]
+  ],
+  "items": [],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21748,
+  "name": "빼앗긴 무릉의 봉인석",
+  "level": 54,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "The Stolen Seal Stone of Mu Lung",
+  "start_npc": [
+   1002104,
+   "트루"
+  ],
+  "end_npc": [
+   1201000,
+   "리린"
+  ],
+  "prereq": [
+   21747
+  ],
+  "jobs": [
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 54,
+  "mobs": [],
+  "items": [],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21749,
+  "name": "과거로 가는 길",
+  "level": 63,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Back to the Past",
+  "start_npc": [
+   1002104,
+   "트루"
+  ],
+  "end_npc": [
+   1002104,
+   "트루"
+  ],
+  "prereq": [
+   21748
+  ],
+  "jobs": [
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 63,
+  "mobs": [],
+  "items": [],
+  "exp": 500,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21750,
+  "name": "기억하는 사람",
+  "level": 63,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "She Remembers Me",
+  "start_npc": [
+   2131002,
+   "유리스"
+  ],
+  "end_npc": [
+   2131000,
+   "헬레나"
+  ],
+  "prereq": [],
+  "jobs": [
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 63,
+  "mobs": [],
+  "items": [],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21751,
+  "name": "엘린 숲의 봉인석",
+  "level": 63,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Seal Stone of Ellin Forest",
+  "start_npc": [
+   2131000,
+   "헬레나"
+  ],
+  "end_npc": [
+   2131000,
+   "헬레나"
+  ],
+  "prereq": [
+   21750
+  ],
+  "jobs": [
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 63,
+  "mobs": [],
+  "items": [
+   [
+    4032325,
+    "보관고의 열쇠",
+    1
+   ]
+  ],
+  "exp": 56800,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21752,
+  "name": "열쇠를 찾아라",
+  "level": 63,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Find the Key",
+  "start_npc": [
+   2132000,
+   "칸데룬"
+  ],
+  "end_npc": [
+   2132000,
+   "칸데룬"
+  ],
+  "prereq": [
+   21751
+  ],
+  "jobs": [
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 63,
+  "mobs": [],
+  "items": [
+   [
+    4032326,
+    "나무 열쇠",
+    10
+   ]
+  ],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [
+   [
+    4032325,
+    "보관고의 열쇠",
+    1
+   ]
+  ],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21753,
+  "name": "빼앗긴 엘린 숲의 봉인석",
+  "level": 63,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "The Lost Seal Stone of Ellin Forest",
+  "start_npc": [
+   2131000,
+   "헬레나"
+  ],
+  "end_npc": [
+   1002104,
+   "트루"
+  ],
+  "prereq": [
+   21751
+  ],
+  "jobs": [
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 63,
+  "mobs": [],
+  "items": [],
+  "exp": 20000,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21754,
+  "name": "또 다른 봉인석의 정보",
+  "level": 63,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Info on Another Seal Stone",
+  "start_npc": [
+   1012100,
+   "헬레나"
+  ],
+  "end_npc": [
+   1002104,
+   "트루"
+  ],
+  "prereq": [
+   21753
+  ],
+  "jobs": [
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 63,
+  "mobs": [],
+  "items": [
+   [
+    4032328,
+    "낡은 편지",
+    1
+   ]
+  ],
+  "exp": 56800,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21755,
+  "name": "편지 해독",
+  "level": 63,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Decoding the Letter",
+  "start_npc": [
+   1002104,
+   "트루"
+  ],
+  "end_npc": [
+   1201000,
+   "리린"
+  ],
+  "prereq": [
+   21754
+  ],
+  "jobs": [
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 63,
+  "mobs": [],
+  "items": [
+   [
+    4032329,
+    "낡은 편지",
+    1
+   ]
+  ],
+  "exp": 500,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [
+   [
+    4032329,
+    "낡은 편지",
+    1
+   ]
+  ],
+  "skills": []
+ },
+ {
+  "id": 21756,
+  "name": "여제에게 보내는 편지",
+  "level": 68,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "A Letter to the Queen",
+  "start_npc": [
+   1002104,
+   "트루"
+  ],
+  "end_npc": [
+   1201000,
+   "리린"
+  ],
+  "prereq": [
+   21755
+  ],
+  "jobs": [
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 68,
+  "mobs": [],
+  "items": [],
+  "exp": 500,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21757,
+  "name": "여제의 책사 나인하트",
+  "level": 68,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Neinheart the Strategist",
+  "start_npc": [
+   1201000,
+   "리린"
+  ],
+  "end_npc": [
+   1101002,
+   "나인하트"
+  ],
+  "prereq": [
+   21756
+  ],
+  "jobs": [
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 68,
+  "mobs": [],
+  "items": [
+   [
+    4032330,
+    "리린의 편지",
+    1
+   ]
+  ],
+  "exp": 1000,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [
+   [
+    4032330,
+    "리린의 편지",
+    1
+   ]
+  ],
+  "skills": []
+ },
+ {
+  "id": 21758,
+  "name": "나인하트의 감사",
+  "level": 70,
+  "name_source": "KMS 1.2.78 공지",
+  "detail": true,
+  "name_en": "Neinheart's Thanks",
+  "start_npc": [
+   1101002,
+   "나인하트"
+  ],
+  "end_npc": [
+   1101002,
+   "나인하트"
+  ],
+  "prereq": [
+   21757
+  ],
+  "jobs": [
+   2111,
+   2112
+  ],
+  "level_v83": 70,
+  "mobs": [],
+  "items": [],
+  "exp": 1000,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": [
+   21110002
+  ]
+ },
+ {
+  "id": 21766,
+  "name": "수상한 존",
+  "level": 13,
+  "name_source": "KMS 퀘스트 데이터(이름) · GMS v83(레벨)",
+  "detail": true,
+  "name_en": "Suspicious John",
+  "start_npc": [
+   1002001,
+   "테오"
+  ],
+  "end_npc": [
+   1002001,
+   "테오"
+  ],
+  "prereq": [
+   21706
+  ],
+  "jobs": [
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 13,
+  "mobs": [],
+  "items": [],
+  "exp": 0,
+  "meso": 0,
+  "rewards": [],
+  "start_items": [],
+  "skills": []
+ },
+ {
+  "id": 21767,
+  "name": "나무상자의 비밀",
+  "level": 13,
+  "name_source": "KMS 퀘스트 데이터(이름) · GMS v83(레벨)",
+  "detail": true,
+  "name_en": "Secrets of the Wooden Box",
+  "start_npc": [
+   1204033,
+   "존의 상자"
+  ],
+  "end_npc": [
+   20000,
+   "존"
+  ],
+  "prereq": [
+   21766
+  ],
+  "jobs": [
+   2100,
+   2110,
+   2111,
+   2112
+  ],
+  "level_v83": 13,
+  "mobs": [],
+  "items": [
+   [
+    4032423,
+    "관절염 치료제",
+    1
+   ]
+  ],
+  "exp": 250,
+  "meso": 0,
+  "rewards": [
+   [
+    4000000,
+    "파란 달팽이의 껍질",
+    10
+   ],
+   [
+    4000016,
+    "빨간 달팽이의 껍질",
+    10
+   ],
+   [
+    4000019,
+    "달팽이의 껍질",
+    10
+   ]
+  ],
+  "start_items": [],
+  "skills": []
+ }
+]

@@ -1329,6 +1329,12 @@ function CalcTab({
       {/* 스킬 선택 */}
       <div className="pixel-panel p-5">
         <h2 className="font-pixel font-bold text-lg mb-4">스킬 선택</h2>
+        {jobData?.label === "아란" && (
+          <p className="mb-4 rounded border border-edge bg-surface2 p-3 text-xs leading-relaxed text-dim">
+            아란 수치는 원작 참고값입니다. 원작 공지에서는 아란의 공격이 <b className="text-ink">총 데미지를 맞은 몬스터들에게 나눠</b> 들어가고, 콤보를 쓰는 스킬만 예외입니다.
+            그래서 스윙 · 파이널 계열의 여러 마리 사냥은 아래 결과보다 타수가 더 들 수 있습니다. 나누는 식은 공개되지 않아 1마리를 때릴 때를 기준으로 계산합니다.
+          </p>
+        )}
 
         {/* 패시브 스킬 토글 */}
         {passives.length > 0 && (
@@ -1873,6 +1879,7 @@ const JOB_BEST_SKILL: Record<string, string> = {
   "히어로": "브랜디쉬",
   "팔라딘": "블래스트",
   "다크나이트": "드래곤 쓰레셔",
+  "아란": "트리플 스윙 (오버 스윙)",
   "불독(F/P)": "메테오",
   "썬콜(I/L)": "블리자드",
   "비숍": "제네시스",

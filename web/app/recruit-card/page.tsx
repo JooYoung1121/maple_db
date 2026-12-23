@@ -278,7 +278,7 @@ const TEMPLATE_JOB_HINT: Partial<Record<TemplateKey, string>> = {
   flame: "히어로",
   gold: "팔라딘·비숍",
   forest: "보우마스터",
-  snow: "신궁·썬콜",
+  snow: "신궁·썬콜·아란",
   poison: "불독",
   alley: "섀도어",
   harbor: "캡틴",
@@ -286,7 +286,7 @@ const TEMPLATE_JOB_HINT: Partial<Record<TemplateKey, string>> = {
 };
 
 // 직업 프리셋 캐릭터 — 파일(web/public/recruit-card/char*.png)이 있으면 자동 노출
-// illust: 일러스트 13종(직접 제작·업로드) / sprite: 게임 스프라이트 12종(자쿰 투구+리버스)
+// illust: 일러스트 13종(직접 제작·업로드) / sprite: 게임 스프라이트 13종(자쿰 투구+리버스)
 interface CharPreset { key: string; label: string; src: string; group: "illust" | "sprite" }
 
 const ILLUST_JOBS: [string, string][] = [
@@ -301,7 +301,7 @@ const SPRITE_JOBS: [string, string][] = [
   ["bowmaster", "보우마스터"], ["marksman", "신궁"],
   ["nightlord", "나이트로드"], ["shadower", "섀도어"],
   ["archmage", "아크메이지"], ["bishop", "비숍"],
-  ["viper", "바이퍼"], ["captain", "캡틴"], ["battlemage", "배틀메이지"],
+  ["viper", "바이퍼"], ["captain", "캡틴"], ["battlemage", "배틀메이지"], ["aran", "아란"],
 ];
 const CHAR_PRESETS: CharPreset[] = [
   ...ILLUST_JOBS.map(([k, label]) => ({

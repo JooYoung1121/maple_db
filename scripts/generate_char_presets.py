@@ -43,6 +43,7 @@ PRESETS: dict[str, tuple[str, list[int], str]] = {
     "viper":       ("바이퍼",       [ZAKUM_HELM, OVERALL["pirate"], 1482024], "alert"),               # 용아주조(너클)
     "captain":     ("캡틴",         [ZAKUM_HELM, OVERALL["pirate"], 1492025], "alert"),               # 드래곤 세인트(건)
     "battlemage":  ("배틀메이지",   [ZAKUM_HELM, 1052161, 1382059], "alert"),       # v92 대체 코디
+    "aran":        ("아란",         [ZAKUM_HELM, OVERALL["warrior"], 1442063], "stand2"),  # 타임리스 디에스이라에(폴암)
 }
 
 

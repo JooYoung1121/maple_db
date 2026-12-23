@@ -57,6 +57,15 @@ PINNED = {
     "피스트 (시그너스)": 15111004,          # 스트라이커 170×6
 }
 
+# 강화 스윙은 패시브 한 행에 두 스윙의 수치가 함께 있다: 표기 → (행 ID, 데미지 키, 타격 수)
+# 더블 스윙 쪽 타격 수는 행에 없어(attackCount 는 트리플 스윙 값) 여기서 정한다
+SWINGS = {
+    "더블 스윙 (풀 스윙)": (21110002, "doubleDamage", 2),
+    "트리플 스윙 (풀 스윙)": (21110002, "damage", 1),
+    "더블 스윙 (오버 스윙)": (21120002, "doubleDamage", 2),
+    "트리플 스윙 (오버 스윙)": (21120002, "damage", 2),
+}
+
 ACTIVE_RE = re.compile(
     r'\{ name: "(?P<name>[^"]+)", damage: (?P<damage>\d+), hits: (?P<hits>\d+)'
     r"(?:, mobs: (?P<mobs>\d+))?"
@@ -125,7 +134,14 @@ def build_output(ts: str, conn) -> tuple[dict[str, dict], list[str], list[str]]:
         hard_hits = int(m.group("hits"))
         hard_mobs = int(m.group("mobs") or 1)
 
-        if name in PINNED:
+        if name in SWINGS:
+            sid, key, hits = SWINGS[name]
+            row = by_id.get(sid)
+            if row is not None:
+                props = json.loads(row["level_properties"])
+                row = {"id": sid, "level_properties": json.dumps(
+                    [{"damage": p[key], "attackCount": hits, "mobCount": p["mobCount"]} for p in props])}
+        elif name in PINNED:
             row = by_id.get(PINNED[name])
         else:
             base = re.sub(r"\s*\(.*\)$", "", name)

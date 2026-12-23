@@ -314,6 +314,11 @@ def get_map(map_id: int):
 
         # 포탈 연결맵 한글명
         kr_map_names = mapleland_name_kr_map("maps")
+        # maps.portals_json 에는 출구가 null 로 빠진 맵이 많다 → map_details 의 출구로 채운다(좌표는 없어 목록에만 나온다)
+        exits = json.loads((dict(detail_row).get("portals_json") if detail_row is not None else None) or "[]")
+        linked = {p.get("toMap") for p in map_data["portals"]}
+        map_data["portals"] += [{"portalName": name, "toMap": to_map} for name, to_map in exits
+                                if to_map not in linked and to_map in kr_map_names]
         for p in map_data.get("portals") or []:
             to_map = p.get("toMap")
             if isinstance(to_map, int) and to_map in kr_map_names:

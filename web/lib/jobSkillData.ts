@@ -1,5 +1,5 @@
 /**
- * 직업별 무기·마스터리·스킬 데이터 (모험가 12 + 배틀메이지 + 시그너스 5 = 18직업) —
+ * 직업별 무기·마스터리·스킬 데이터 (모험가 12 + 아란 + 배틀메이지 + 시그너스 5 = 19직업) —
  * /nhit에서 추출해 /hp-exp와 공유하는 정본.
  * /nhit(엔방컷 계산기)와 /hp-exp(체경비 내 캐릭터 계산)가 함께 사용한다.
  * 스킬 수치는 만렙 기준 단일값 — 레벨별 수치(sim_skills.level_properties) 파싱은 v2 백로그.
@@ -132,6 +132,37 @@ export const JOB_SKILL_DATA: Record<string, JobSkillData> = {
         description: "모든 스탯 +10%",
         statMultiplier: 1.10,
       },
+    ],
+  },
+  // 아란 — 원작 GMS v83 스킬 레벨표 참고값 (12/24 출시, 메랜 패치노트 확인 후 갱신)
+  // 트리플 스윙은 세 번째 타격, 콤보 템페스트는 보스 데미지. 풀 스윙·오버 스윙은 배우면 스윙 수치를 바꾸는 패시브
+  "아란": {
+    label: "아란",
+    weapons: ["폴암"],
+    isMagic: false,
+    passives: [
+      { name: "폴암 마스터리", type: "passive", mastery: 60, description: "폴암 최소 데미지 보장 (60%)" },
+      { name: "하이 마스터리", type: "passive", mastery: 90, description: "4차 폴암 최소 데미지 보장 (90%, 원작 데이터 해석)" },
+    ],
+    actives: [
+      { name: "더블 스윙", damage: 140, hits: 1, mobs: 12, type: "active", minDamage: 102, maxLevel: 20 },
+      { name: "트리플 스윙", damage: 250, hits: 1, mobs: 12, type: "active", minDamage: 193, maxLevel: 20 },
+      { name: "더블 스윙 (풀 스윙)", damage: 110, hits: 2, mobs: 12, type: "active", minDamage: 72, maxLevel: 20 },
+      { name: "트리플 스윙 (풀 스윙)", damage: 350, hits: 1, mobs: 12, type: "active", minDamage: 274, maxLevel: 20 },
+      { name: "더블 스윙 (오버 스윙)", damage: 170, hits: 2, mobs: 12, type: "active", minDamage: 112, maxLevel: 30 },
+      { name: "트리플 스윙 (오버 스윙)", damage: 240, hits: 2, mobs: 12, type: "active", minDamage: 186, maxLevel: 30 },
+      { name: "파이널 차지", damage: 90, hits: 1, mobs: 12, type: "active", minDamage: 50, maxLevel: 30 },
+      { name: "파이널 토스", damage: 110, hits: 1, mobs: 12, type: "active", minDamage: 52, maxLevel: 30 },
+      { name: "파이널 블로우", damage: 700, hits: 1, mobs: 12, type: "active", minDamage: 410, maxLevel: 30 },
+      { name: "롤링 스핀", damage: 120, hits: 1, mobs: 12, type: "active", minDamage: 44, maxLevel: 20 },
+      { name: "콤보 스매쉬", damage: 700, hits: 1, mobs: 10, type: "active", minDamage: 320, maxLevel: 20 },
+      { name: "콤보 펜릴", damage: 800, hits: 2, mobs: 10, type: "active", minDamage: 510, maxLevel: 30 },
+      { name: "콤보 템페스트", damage: 1500, hits: 4, mobs: 15, type: "active", minDamage: 1210, maxLevel: 30 },
+    ],
+    buffs: [
+      { name: "콤보 크리티컬 (콤보 100)", type: "passive", description: "3차 마스터 · 콤보 100 기준 크리티컬 확률 +60%, 크리티컬 데미지 +100% (원작 데이터 해석)", critRateBonus: 60, critDmgBonus: 100 },
+      { name: "스노우 차지", type: "passive", description: "3차 마스터 · 데미지 110%. 얼음 약점 보정은 넣지 않음 (원작 참고값)", damageMultiplier: 1.1 },
+      { name: "메이플 용사", type: "passive", description: "모든 스탯 +10%", statMultiplier: 1.10 },
     ],
   },
   "불독(F/P)": {
@@ -450,7 +481,7 @@ export const JOB_SKILL_DATA: Record<string, JobSkillData> = {
 
 // 직업 그룹
 export const JOB_GROUPS: Record<string, string[]> = {
-  "전사": ["히어로", "팔라딘", "다크나이트"],
+  "전사": ["히어로", "팔라딘", "다크나이트", "아란"],
   "마법사": ["불독(F/P)", "썬콜(I/L)", "비숍"],
   "궁수": ["보우마스터", "신궁"],
   "도적": ["나이트로드", "섀도어"],
@@ -467,6 +498,7 @@ export const JOB_STAT_DEFAULTS: Record<string, { subStatDefault: number }> = {
   "히어로":     { subStatDefault: 25 },  // DEX 25 고정
   "팔라딘":     { subStatDefault: 25 },  // DEX 25 고정
   "다크나이트": { subStatDefault: 25 },  // DEX 25 고정
+  "아란":       { subStatDefault: 25 },  // DEX 25 고정 (모험가 전사와 같다고 봄)
   "불독(F/P)":  { subStatDefault: 20 },  // LUK 20 고정
   "썬콜(I/L)":  { subStatDefault: 20 },  // LUK 20 고정
   "비숍":       { subStatDefault: 20 },  // LUK 20 고정

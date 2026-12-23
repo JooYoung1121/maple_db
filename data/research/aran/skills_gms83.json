@@ -1,0 +1,4551 @@
+[
+ {
+  "id": 21000000,
+  "job_id": 2100,
+  "name_en": "Combo Ability",
+  "required": {
+   "21000002": 10
+  },
+  "levels": [
+   {
+    "hs": "h1",
+    "x": "1",
+    "y": "1",
+    "z": "5"
+   },
+   {
+    "hs": "h2",
+    "x": "2",
+    "y": "1",
+    "z": "5"
+   },
+   {
+    "hs": "h3",
+    "x": "3",
+    "y": "1",
+    "z": "5"
+   },
+   {
+    "hs": "h4",
+    "x": "4",
+    "y": "1",
+    "z": "5"
+   },
+   {
+    "hs": "h5",
+    "x": "5",
+    "y": "1",
+    "z": "5"
+   },
+   {
+    "hs": "h6",
+    "x": "6",
+    "y": "1",
+    "z": "5"
+   },
+   {
+    "hs": "h7",
+    "x": "7",
+    "y": "1",
+    "z": "5"
+   },
+   {
+    "hs": "h8",
+    "x": "8",
+    "y": "1",
+    "z": "5"
+   },
+   {
+    "hs": "h9",
+    "x": "9",
+    "y": "1",
+    "z": "5"
+   },
+   {
+    "hs": "h10",
+    "x": "10",
+    "y": "1",
+    "z": "5"
+   }
+  ]
+ },
+ {
+  "id": 21000002,
+  "job_id": 2100,
+  "name_en": "Double Swing",
+  "required": {},
+  "levels": [
+   {
+    "damage": "102",
+    "hs": "h1",
+    "mobCount": "12",
+    "mpCon": "2"
+   },
+   {
+    "damage": "104",
+    "hs": "h2",
+    "mobCount": "12",
+    "mpCon": "2"
+   },
+   {
+    "damage": "106",
+    "hs": "h3",
+    "mobCount": "12",
+    "mpCon": "2"
+   },
+   {
+    "damage": "108",
+    "hs": "h4",
+    "mobCount": "12",
+    "mpCon": "2"
+   },
+   {
+    "damage": "110",
+    "hs": "h5",
+    "mobCount": "12",
+    "mpCon": "2"
+   },
+   {
+    "damage": "112",
+    "hs": "h6",
+    "mobCount": "12",
+    "mpCon": "3"
+   },
+   {
+    "damage": "114",
+    "hs": "h7",
+    "mobCount": "12",
+    "mpCon": "3"
+   },
+   {
+    "damage": "116",
+    "hs": "h8",
+    "mobCount": "12",
+    "mpCon": "3"
+   },
+   {
+    "damage": "118",
+    "hs": "h9",
+    "mobCount": "12",
+    "mpCon": "3"
+   },
+   {
+    "damage": "120",
+    "hs": "h10",
+    "mobCount": "12",
+    "mpCon": "3"
+   },
+   {
+    "damage": "122",
+    "hs": "h11",
+    "mobCount": "12",
+    "mpCon": "4"
+   },
+   {
+    "damage": "124",
+    "hs": "h12",
+    "mobCount": "12",
+    "mpCon": "4"
+   },
+   {
+    "damage": "126",
+    "hs": "h13",
+    "mobCount": "12",
+    "mpCon": "4"
+   },
+   {
+    "damage": "128",
+    "hs": "h14",
+    "mobCount": "12",
+    "mpCon": "4"
+   },
+   {
+    "damage": "130",
+    "hs": "h15",
+    "mobCount": "12",
+    "mpCon": "4"
+   },
+   {
+    "damage": "132",
+    "hs": "h16",
+    "mobCount": "12",
+    "mpCon": "5"
+   },
+   {
+    "damage": "134",
+    "hs": "h17",
+    "mobCount": "12",
+    "mpCon": "5"
+   },
+   {
+    "damage": "136",
+    "hs": "h18",
+    "mobCount": "12",
+    "mpCon": "5"
+   },
+   {
+    "damage": "138",
+    "hs": "h19",
+    "mobCount": "12",
+    "mpCon": "5"
+   },
+   {
+    "damage": "140",
+    "hs": "h20",
+    "mobCount": "12",
+    "mpCon": "5"
+   }
+  ]
+ },
+ {
+  "id": 21001001,
+  "job_id": 2100,
+  "name_en": "Combat Step",
+  "required": {
+   "21000002": 5
+  },
+  "levels": [
+   {
+    "hs": "h1",
+    "mpCon": "1",
+    "x": "650"
+   },
+   {
+    "hs": "h2",
+    "mpCon": "1",
+    "x": "675"
+   },
+   {
+    "hs": "h3",
+    "mpCon": "1",
+    "x": "700"
+   },
+   {
+    "hs": "h4",
+    "mpCon": "2",
+    "x": "725"
+   },
+   {
+    "hs": "h5",
+    "mpCon": "2",
+    "x": "750"
+   },
+   {
+    "hs": "h6",
+    "mpCon": "2",
+    "x": "775"
+   },
+   {
+    "hs": "h7",
+    "mpCon": "3",
+    "x": "800"
+   },
+   {
+    "hs": "h8",
+    "mpCon": "3",
+    "x": "825"
+   },
+   {
+    "hs": "h9",
+    "mpCon": "3",
+    "x": "850"
+   },
+   {
+    "hs": "h10",
+    "mpCon": "4",
+    "x": "875"
+   },
+   {
+    "hs": "h11",
+    "mpCon": "4",
+    "x": "900"
+   },
+   {
+    "hs": "h12",
+    "mpCon": "4",
+    "x": "925"
+   },
+   {
+    "hs": "h13",
+    "mpCon": "5",
+    "x": "950"
+   },
+   {
+    "hs": "h14",
+    "mpCon": "5",
+    "x": "975"
+   },
+   {
+    "hs": "h15",
+    "mpCon": "5",
+    "x": "1000"
+   }
+  ]
+ },
+ {
+  "id": 21001003,
+  "job_id": 2100,
+  "name_en": "Polearm Booster",
+  "required": {
+   "21001001": 5
+  },
+  "levels": [
+   {
+    "hpCon": "29",
+    "hs": "h1",
+    "mpCon": "29",
+    "time": "10",
+    "x": "-1"
+   },
+   {
+    "hpCon": "28",
+    "hs": "h2",
+    "mpCon": "28",
+    "time": "20",
+    "x": "-1"
+   },
+   {
+    "hpCon": "27",
+    "hs": "h3",
+    "mpCon": "27",
+    "time": "30",
+    "x": "-1"
+   },
+   {
+    "hpCon": "26",
+    "hs": "h4",
+    "mpCon": "26",
+    "time": "40",
+    "x": "-1"
+   },
+   {
+    "hpCon": "25",
+    "hs": "h5",
+    "mpCon": "25",
+    "time": "50",
+    "x": "-1"
+   },
+   {
+    "hpCon": "24",
+    "hs": "h6",
+    "mpCon": "24",
+    "time": "60",
+    "x": "-1"
+   },
+   {
+    "hpCon": "23",
+    "hs": "h7",
+    "mpCon": "23",
+    "time": "70",
+    "x": "-1"
+   },
+   {
+    "hpCon": "22",
+    "hs": "h8",
+    "mpCon": "22",
+    "time": "80",
+    "x": "-2"
+   },
+   {
+    "hpCon": "21",
+    "hs": "h9",
+    "mpCon": "21",
+    "time": "90",
+    "x": "-2"
+   },
+   {
+    "hpCon": "20",
+    "hs": "h10",
+    "mpCon": "20",
+    "time": "100",
+    "x": "-2"
+   },
+   {
+    "hpCon": "19",
+    "hs": "h11",
+    "mpCon": "19",
+    "time": "110",
+    "x": "-2"
+   },
+   {
+    "hpCon": "18",
+    "hs": "h12",
+    "mpCon": "18",
+    "time": "120",
+    "x": "-2"
+   },
+   {
+    "hpCon": "17",
+    "hs": "h13",
+    "mpCon": "17",
+    "time": "130",
+    "x": "-2"
+   },
+   {
+    "hpCon": "16",
+    "hs": "h14",
+    "mpCon": "16",
+    "time": "140",
+    "x": "-2"
+   },
+   {
+    "hpCon": "15",
+    "hs": "h15",
+    "mpCon": "15",
+    "time": "150",
+    "x": "-3"
+   },
+   {
+    "hpCon": "14",
+    "hs": "h16",
+    "mpCon": "14",
+    "time": "160",
+    "x": "-3"
+   },
+   {
+    "hpCon": "13",
+    "hs": "h17",
+    "mpCon": "13",
+    "time": "170",
+    "x": "-3"
+   },
+   {
+    "hpCon": "12",
+    "hs": "h18",
+    "mpCon": "12",
+    "time": "180",
+    "x": "-3"
+   },
+   {
+    "hpCon": "11",
+    "hs": "h19",
+    "mpCon": "11",
+    "time": "190",
+    "x": "-3"
+   },
+   {
+    "hpCon": "10",
+    "hs": "h20",
+    "mpCon": "10",
+    "time": "200",
+    "x": "-3"
+   }
+  ]
+ },
+ {
+  "id": 21100000,
+  "job_id": 2110,
+  "name_en": "Polearm Mastery",
+  "required": {
+   "21100001": 3
+  },
+  "levels": [
+   {
+    "hs": "h1",
+    "mastery": "1",
+    "x": "1"
+   },
+   {
+    "hs": "h2",
+    "mastery": "1",
+    "x": "2"
+   },
+   {
+    "hs": "h3",
+    "mastery": "2",
+    "x": "3"
+   },
+   {
+    "hs": "h4",
+    "mastery": "2",
+    "x": "4"
+   },
+   {
+    "hs": "h5",
+    "mastery": "3",
+    "x": "5"
+   },
+   {
+    "hs": "h6",
+    "mastery": "3",
+    "x": "6"
+   },
+   {
+    "hs": "h7",
+    "mastery": "4",
+    "x": "7"
+   },
+   {
+    "hs": "h8",
+    "mastery": "4",
+    "x": "8"
+   },
+   {
+    "hs": "h9",
+    "mastery": "5",
+    "x": "9"
+   },
+   {
+    "hs": "h10",
+    "mastery": "5",
+    "x": "10"
+   },
+   {
+    "hs": "h11",
+    "mastery": "6",
+    "x": "11"
+   },
+   {
+    "hs": "h12",
+    "mastery": "6",
+    "x": "12"
+   },
+   {
+    "hs": "h13",
+    "mastery": "7",
+    "x": "13"
+   },
+   {
+    "hs": "h14",
+    "mastery": "7",
+    "x": "14"
+   },
+   {
+    "hs": "h15",
+    "mastery": "8",
+    "x": "15"
+   },
+   {
+    "hs": "h16",
+    "mastery": "8",
+    "x": "16"
+   },
+   {
+    "hs": "h17",
+    "mastery": "9",
+    "x": "17"
+   },
+   {
+    "hs": "h18",
+    "mastery": "9",
+    "x": "18"
+   },
+   {
+    "hs": "h19",
+    "mastery": "10",
+    "x": "19"
+   },
+   {
+    "hs": "h20",
+    "mastery": "10",
+    "x": "20"
+   }
+  ]
+ },
+ {
+  "id": 21100001,
+  "job_id": 2110,
+  "name_en": "Triple Swing",
+  "required": {
+   "21000002": 20
+  },
+  "levels": [
+   {
+    "damage": "193",
+    "hs": "h1",
+    "mobCount": "12",
+    "mpCon": "4"
+   },
+   {
+    "damage": "196",
+    "hs": "h2",
+    "mobCount": "12",
+    "mpCon": "4"
+   },
+   {
+    "damage": "199",
+    "hs": "h3",
+    "mobCount": "12",
+    "mpCon": "4"
+   },
+   {
+    "damage": "202",
+    "hs": "h4",
+    "mobCount": "12",
+    "mpCon": "4"
+   },
+   {
+    "damage": "205",
+    "hs": "h5",
+    "mobCount": "12",
+    "mpCon": "4"
+   },
+   {
+    "damage": "208",
+    "hs": "h6",
+    "mobCount": "12",
+    "mpCon": "5"
+   },
+   {
+    "damage": "211",
+    "hs": "h7",
+    "mobCount": "12",
+    "mpCon": "5"
+   },
+   {
+    "damage": "214",
+    "hs": "h8",
+    "mobCount": "12",
+    "mpCon": "5"
+   },
+   {
+    "damage": "217",
+    "hs": "h9",
+    "mobCount": "12",
+    "mpCon": "5"
+   },
+   {
+    "damage": "220",
+    "hs": "h10",
+    "mobCount": "12",
+    "mpCon": "5"
+   },
+   {
+    "damage": "223",
+    "hs": "h11",
+    "mobCount": "12",
+    "mpCon": "6"
+   },
+   {
+    "damage": "226",
+    "hs": "h12",
+    "mobCount": "12",
+    "mpCon": "6"
+   },
+   {
+    "damage": "229",
+    "hs": "h13",
+    "mobCount": "12",
+    "mpCon": "6"
+   },
+   {
+    "damage": "232",
+    "hs": "h14",
+    "mobCount": "12",
+    "mpCon": "6"
+   },
+   {
+    "damage": "235",
+    "hs": "h15",
+    "mobCount": "12",
+    "mpCon": "6"
+   },
+   {
+    "damage": "238",
+    "hs": "h16",
+    "mobCount": "12",
+    "mpCon": "7"
+   },
+   {
+    "damage": "241",
+    "hs": "h17",
+    "mobCount": "12",
+    "mpCon": "7"
+   },
+   {
+    "damage": "244",
+    "hs": "h18",
+    "mobCount": "12",
+    "mpCon": "7"
+   },
+   {
+    "damage": "247",
+    "hs": "h19",
+    "mobCount": "12",
+    "mpCon": "7"
+   },
+   {
+    "damage": "250",
+    "hs": "h20",
+    "mobCount": "12",
+    "mpCon": "7"
+   }
+  ]
+ },
+ {
+  "id": 21100002,
+  "job_id": 2110,
+  "name_en": "Final Charge",
+  "required": {
+   "21100001": 20
+  },
+  "levels": [
+   {
+    "damage": "50",
+    "hs": "h1",
+    "mobCount": "5",
+    "mpCon": "10"
+   },
+   {
+    "damage": "51",
+    "hs": "h2",
+    "mobCount": "5",
+    "mpCon": "10"
+   },
+   {
+    "damage": "52",
+    "hs": "h3",
+    "mobCount": "5",
+    "mpCon": "10"
+   },
+   {
+    "damage": "53",
+    "hs": "h4",
+    "mobCount": "5",
+    "mpCon": "10"
+   },
+   {
+    "damage": "54",
+    "hs": "h5",
+    "mobCount": "6",
+    "mpCon": "10"
+   },
+   {
+    "damage": "55",
+    "hs": "h6",
+    "mobCount": "6",
+    "mpCon": "12"
+   },
+   {
+    "damage": "56",
+    "hs": "h7",
+    "mobCount": "6",
+    "mpCon": "12"
+   },
+   {
+    "damage": "57",
+    "hs": "h8",
+    "mobCount": "6",
+    "mpCon": "12"
+   },
+   {
+    "damage": "58",
+    "hs": "h9",
+    "mobCount": "7",
+    "mpCon": "12"
+   },
+   {
+    "damage": "59",
+    "hs": "h10",
+    "mobCount": "7",
+    "mpCon": "12"
+   },
+   {
+    "damage": "60",
+    "hs": "h11",
+    "mobCount": "7",
+    "mpCon": "14"
+   },
+   {
+    "damage": "61",
+    "hs": "h12",
+    "mobCount": "7",
+    "mpCon": "14"
+   },
+   {
+    "damage": "62",
+    "hs": "h13",
+    "mobCount": "8",
+    "mpCon": "14"
+   },
+   {
+    "damage": "63",
+    "hs": "h14",
+    "mobCount": "8",
+    "mpCon": "14"
+   },
+   {
+    "damage": "64",
+    "hs": "h15",
+    "mobCount": "8",
+    "mpCon": "14"
+   },
+   {
+    "damage": "65",
+    "hs": "h16",
+    "mobCount": "8",
+    "mpCon": "16"
+   },
+   {
+    "damage": "66",
+    "hs": "h17",
+    "mobCount": "9",
+    "mpCon": "16"
+   },
+   {
+    "damage": "67",
+    "hs": "h18",
+    "mobCount": "9",
+    "mpCon": "16"
+   },
+   {
+    "damage": "68",
+    "hs": "h19",
+    "mobCount": "9",
+    "mpCon": "16"
+   },
+   {
+    "damage": "70",
+    "hs": "h20",
+    "mobCount": "9",
+    "mpCon": "16"
+   },
+   {
+    "damage": "72",
+    "hs": "h21",
+    "mobCount": "10",
+    "mpCon": "18"
+   },
+   {
+    "damage": "74",
+    "hs": "h22",
+    "mobCount": "10",
+    "mpCon": "18"
+   },
+   {
+    "damage": "76",
+    "hs": "h23",
+    "mobCount": "10",
+    "mpCon": "18"
+   },
+   {
+    "damage": "78",
+    "hs": "h24",
+    "mobCount": "10",
+    "mpCon": "18"
+   },
+   {
+    "damage": "80",
+    "hs": "h25",
+    "mobCount": "11",
+    "mpCon": "18"
+   },
+   {
+    "damage": "82",
+    "hs": "h26",
+    "mobCount": "11",
+    "mpCon": "20"
+   },
+   {
+    "damage": "84",
+    "hs": "h27",
+    "mobCount": "11",
+    "mpCon": "20"
+   },
+   {
+    "damage": "86",
+    "hs": "h28",
+    "mobCount": "11",
+    "mpCon": "20"
+   },
+   {
+    "damage": "88",
+    "hs": "h29",
+    "mobCount": "12",
+    "mpCon": "20"
+   },
+   {
+    "damage": "90",
+    "hs": "h30",
+    "mobCount": "12",
+    "mpCon": "20"
+   }
+  ]
+ },
+ {
+  "id": 21100004,
+  "job_id": 2110,
+  "name_en": "Combo Smash",
+  "required": {
+   "21000000": 1
+  },
+  "levels": [
+   {
+    "damage": "320",
+    "hs": "h1",
+    "mobCount": "4",
+    "range": "450"
+   },
+   {
+    "damage": "340",
+    "hs": "h2",
+    "mobCount": "4",
+    "range": "450"
+   },
+   {
+    "damage": "360",
+    "hs": "h3",
+    "mobCount": "4",
+    "range": "450"
+   },
+   {
+    "damage": "380",
+    "hs": "h4",
+    "mobCount": "4",
+    "range": "450"
+   },
+   {
+    "damage": "400",
+    "hs": "h5",
+    "mobCount": "5",
+    "range": "450"
+   },
+   {
+    "damage": "420",
+    "hs": "h6",
+    "mobCount": "5",
+    "range": "450"
+   },
+   {
+    "damage": "440",
+    "hs": "h7",
+    "mobCount": "5",
+    "range": "450"
+   },
+   {
+    "damage": "460",
+    "hs": "h8",
+    "mobCount": "6",
+    "range": "450"
+   },
+   {
+    "damage": "480",
+    "hs": "h9",
+    "mobCount": "6",
+    "range": "450"
+   },
+   {
+    "damage": "500",
+    "hs": "h10",
+    "mobCount": "6",
+    "range": "450"
+   },
+   {
+    "damage": "520",
+    "hs": "h11",
+    "mobCount": "7",
+    "range": "450"
+   },
+   {
+    "damage": "540",
+    "hs": "h12",
+    "mobCount": "7",
+    "range": "450"
+   },
+   {
+    "damage": "560",
+    "hs": "h13",
+    "mobCount": "7",
+    "range": "450"
+   },
+   {
+    "damage": "580",
+    "hs": "h14",
+    "mobCount": "8",
+    "range": "450"
+   },
+   {
+    "damage": "600",
+    "hs": "h15",
+    "mobCount": "8",
+    "range": "450"
+   },
+   {
+    "damage": "620",
+    "hs": "h16",
+    "mobCount": "8",
+    "range": "450"
+   },
+   {
+    "damage": "640",
+    "hs": "h17",
+    "mobCount": "9",
+    "range": "450"
+   },
+   {
+    "damage": "660",
+    "hs": "h18",
+    "mobCount": "9",
+    "range": "450"
+   },
+   {
+    "damage": "680",
+    "hs": "h19",
+    "mobCount": "9",
+    "range": "450"
+   },
+   {
+    "damage": "700",
+    "hs": "h20",
+    "mobCount": "10",
+    "range": "450"
+   }
+  ]
+ },
+ {
+  "id": 21100005,
+  "job_id": 2110,
+  "name_en": "Combo Drain",
+  "required": {
+   "21000000": 1
+  },
+  "levels": [
+   {
+    "hs": "h1",
+    "time": "44",
+    "x": "1"
+   },
+   {
+    "hs": "h2",
+    "time": "48",
+    "x": "1"
+   },
+   {
+    "hs": "h3",
+    "time": "52",
+    "x": "1"
+   },
+   {
+    "hs": "h4",
+    "time": "56",
+    "x": "1"
+   },
+   {
+    "hs": "h5",
+    "time": "60",
+    "x": "2"
+   },
+   {
+    "hs": "h6",
+    "time": "64",
+    "x": "2"
+   },
+   {
+    "hs": "h7",
+    "time": "68",
+    "x": "2"
+   },
+   {
+    "hs": "h8",
+    "time": "72",
+    "x": "2"
+   },
+   {
+    "hs": "h9",
+    "time": "76",
+    "x": "2"
+   },
+   {
+    "hs": "h10",
+    "time": "80",
+    "x": "3"
+   },
+   {
+    "hs": "h11",
+    "time": "84",
+    "x": "3"
+   },
+   {
+    "hs": "h12",
+    "time": "88",
+    "x": "3"
+   },
+   {
+    "hs": "h13",
+    "time": "92",
+    "x": "3"
+   },
+   {
+    "hs": "h14",
+    "time": "96",
+    "x": "3"
+   },
+   {
+    "hs": "h15",
+    "time": "100",
+    "x": "4"
+   },
+   {
+    "hs": "h16",
+    "time": "104",
+    "x": "4"
+   },
+   {
+    "hs": "h17",
+    "time": "108",
+    "x": "4"
+   },
+   {
+    "hs": "h18",
+    "time": "112",
+    "x": "4"
+   },
+   {
+    "hs": "h19",
+    "time": "116",
+    "x": "4"
+   },
+   {
+    "hs": "h20",
+    "time": "120",
+    "x": "5"
+   }
+  ]
+ },
+ {
+  "id": 21101003,
+  "job_id": 2110,
+  "name_en": "Body Pressure",
+  "required": {},
+  "levels": [
+   {
+    "damage": "5",
+    "hs": "h1",
+    "mpCon": "40",
+    "prop": "21",
+    "time": "25",
+    "x": "5"
+   },
+   {
+    "damage": "10",
+    "hs": "h2",
+    "mpCon": "39",
+    "prop": "22",
+    "time": "30",
+    "x": "5"
+   },
+   {
+    "damage": "15",
+    "hs": "h3",
+    "mpCon": "38",
+    "prop": "23",
+    "time": "35",
+    "x": "5"
+   },
+   {
+    "damage": "20",
+    "hs": "h4",
+    "mpCon": "37",
+    "prop": "24",
+    "time": "40",
+    "x": "5"
+   },
+   {
+    "damage": "25",
+    "hs": "h5",
+    "mpCon": "36",
+    "prop": "25",
+    "time": "45",
+    "x": "5"
+   },
+   {
+    "damage": "30",
+    "hs": "h6",
+    "mpCon": "35",
+    "prop": "26",
+    "time": "50",
+    "x": "5"
+   },
+   {
+    "damage": "35",
+    "hs": "h7",
+    "mpCon": "34",
+    "prop": "27",
+    "time": "55",
+    "x": "5"
+   },
+   {
+    "damage": "40",
+    "hs": "h8",
+    "mpCon": "33",
+    "prop": "28",
+    "time": "60",
+    "x": "5"
+   },
+   {
+    "damage": "45",
+    "hs": "h9",
+    "mpCon": "32",
+    "prop": "29",
+    "time": "65",
+    "x": "5"
+   },
+   {
+    "damage": "50",
+    "hs": "h10",
+    "mpCon": "31",
+    "prop": "30",
+    "time": "70",
+    "x": "5"
+   },
+   {
+    "damage": "55",
+    "hs": "h11",
+    "mpCon": "30",
+    "prop": "31",
+    "time": "75",
+    "x": "5"
+   },
+   {
+    "damage": "60",
+    "hs": "h12",
+    "mpCon": "29",
+    "prop": "32",
+    "time": "80",
+    "x": "5"
+   },
+   {
+    "damage": "65",
+    "hs": "h13",
+    "mpCon": "28",
+    "prop": "33",
+    "time": "85",
+    "x": "5"
+   },
+   {
+    "damage": "70",
+    "hs": "h14",
+    "mpCon": "27",
+    "prop": "34",
+    "time": "90",
+    "x": "5"
+   },
+   {
+    "damage": "75",
+    "hs": "h15",
+    "mpCon": "26",
+    "prop": "35",
+    "time": "95",
+    "x": "5"
+   },
+   {
+    "damage": "80",
+    "hs": "h16",
+    "mpCon": "25",
+    "prop": "36",
+    "time": "100",
+    "x": "5"
+   },
+   {
+    "damage": "85",
+    "hs": "h17",
+    "mpCon": "24",
+    "prop": "37",
+    "time": "105",
+    "x": "5"
+   },
+   {
+    "damage": "90",
+    "hs": "h18",
+    "mpCon": "23",
+    "prop": "38",
+    "time": "110",
+    "x": "5"
+   },
+   {
+    "damage": "95",
+    "hs": "h19",
+    "mpCon": "22",
+    "prop": "39",
+    "time": "115",
+    "x": "5"
+   },
+   {
+    "damage": "100",
+    "hs": "h20",
+    "mpCon": "20",
+    "prop": "40",
+    "time": "120",
+    "x": "5"
+   }
+  ]
+ },
+ {
+  "id": 21110000,
+  "job_id": 2111,
+  "name_en": "Combo Critical",
+  "required": {
+   "21000000": 10
+  },
+  "levels": [
+   {
+    "damage": "1",
+    "hs": "h1",
+    "x": "1",
+    "y": "1"
+   },
+   {
+    "damage": "1",
+    "hs": "h2",
+    "x": "1",
+    "y": "1"
+   },
+   {
+    "damage": "2",
+    "hs": "h3",
+    "x": "2",
+    "y": "1"
+   },
+   {
+    "damage": "2",
+    "hs": "h4",
+    "x": "2",
+    "y": "1"
+   },
+   {
+    "damage": "3",
+    "hs": "h5",
+    "x": "3",
+    "y": "2"
+   },
+   {
+    "damage": "3",
+    "hs": "h6",
+    "x": "3",
+    "y": "2"
+   },
+   {
+    "damage": "4",
+    "hs": "h7",
+    "x": "4",
+    "y": "2"
+   },
+   {
+    "damage": "4",
+    "hs": "h8",
+    "x": "4",
+    "y": "2"
+   },
+   {
+    "damage": "5",
+    "hs": "h9",
+    "x": "5",
+    "y": "3"
+   },
+   {
+    "damage": "5",
+    "hs": "h10",
+    "x": "5",
+    "y": "3"
+   },
+   {
+    "damage": "6",
+    "hs": "h11",
+    "x": "6",
+    "y": "3"
+   },
+   {
+    "damage": "6",
+    "hs": "h12",
+    "x": "6",
+    "y": "3"
+   },
+   {
+    "damage": "7",
+    "hs": "h13",
+    "x": "7",
+    "y": "4"
+   },
+   {
+    "damage": "7",
+    "hs": "h14",
+    "x": "7",
+    "y": "4"
+   },
+   {
+    "damage": "8",
+    "hs": "h15",
+    "x": "8",
+    "y": "4"
+   },
+   {
+    "damage": "8",
+    "hs": "h16",
+    "x": "8",
+    "y": "4"
+   },
+   {
+    "damage": "9",
+    "hs": "h17",
+    "x": "9",
+    "y": "5"
+   },
+   {
+    "damage": "9",
+    "hs": "h18",
+    "x": "9",
+    "y": "5"
+   },
+   {
+    "damage": "10",
+    "hs": "h19",
+    "x": "10",
+    "y": "5"
+   },
+   {
+    "damage": "10",
+    "hs": "h20",
+    "x": "10",
+    "y": "6"
+   }
+  ]
+ },
+ {
+  "id": 21110002,
+  "job_id": 2111,
+  "name_en": "Full Swing",
+  "required": {
+   "21100001": 20
+  },
+  "levels": [
+   {
+    "hs": "h1"
+   },
+   {
+    "hs": "h2"
+   },
+   {
+    "hs": "h3"
+   },
+   {
+    "hs": "h4"
+   },
+   {
+    "hs": "h5"
+   },
+   {
+    "hs": "h6"
+   },
+   {
+    "hs": "h7"
+   },
+   {
+    "hs": "h8"
+   },
+   {
+    "hs": "h9"
+   },
+   {
+    "hs": "h10"
+   },
+   {
+    "hs": "h11"
+   },
+   {
+    "hs": "h12"
+   },
+   {
+    "hs": "h13"
+   },
+   {
+    "hs": "h14"
+   },
+   {
+    "hs": "h15"
+   },
+   {
+    "hs": "h16"
+   },
+   {
+    "hs": "h17"
+   },
+   {
+    "hs": "h18"
+   },
+   {
+    "hs": "h19"
+   },
+   {
+    "hs": "h20"
+   }
+  ]
+ },
+ {
+  "id": 21110003,
+  "job_id": 2111,
+  "name_en": "Final Cross",
+  "required": {
+   "21100001": 20
+  },
+  "levels": [
+   {
+    "damage": "52",
+    "hs": "h1",
+    "mobCount": "12",
+    "mpCon": "10",
+    "x": "42"
+   },
+   {
+    "damage": "54",
+    "hs": "h2",
+    "mobCount": "12",
+    "mpCon": "10",
+    "x": "44"
+   },
+   {
+    "damage": "56",
+    "hs": "h3",
+    "mobCount": "12",
+    "mpCon": "10",
+    "x": "46"
+   },
+   {
+    "damage": "58",
+    "hs": "h4",
+    "mobCount": "12",
+    "mpCon": "10",
+    "x": "48"
+   },
+   {
+    "damage": "60",
+    "hs": "h5",
+    "mobCount": "12",
+    "mpCon": "10",
+    "x": "50"
+   },
+   {
+    "damage": "62",
+    "hs": "h6",
+    "mobCount": "12",
+    "mpCon": "10",
+    "x": "52"
+   },
+   {
+    "damage": "64",
+    "hs": "h7",
+    "mobCount": "12",
+    "mpCon": "10",
+    "x": "54"
+   },
+   {
+    "damage": "66",
+    "hs": "h8",
+    "mobCount": "12",
+    "mpCon": "10",
+    "x": "56"
+   },
+   {
+    "damage": "68",
+    "hs": "h9",
+    "mobCount": "12",
+    "mpCon": "10",
+    "x": "58"
+   },
+   {
+    "damage": "70",
+    "hs": "h10",
+    "mobCount": "12",
+    "mpCon": "10",
+    "x": "60"
+   },
+   {
+    "damage": "72",
+    "hs": "h11",
+    "mobCount": "12",
+    "mpCon": "15",
+    "x": "62"
+   },
+   {
+    "damage": "74",
+    "hs": "h12",
+    "mobCount": "12",
+    "mpCon": "15",
+    "x": "64"
+   },
+   {
+    "damage": "76",
+    "hs": "h13",
+    "mobCount": "12",
+    "mpCon": "15",
+    "x": "66"
+   },
+   {
+    "damage": "78",
+    "hs": "h14",
+    "mobCount": "12",
+    "mpCon": "15",
+    "x": "68"
+   },
+   {
+    "damage": "80",
+    "hs": "h15",
+    "mobCount": "12",
+    "mpCon": "15",
+    "x": "70"
+   },
+   {
+    "damage": "82",
+    "hs": "h16",
+    "mobCount": "12",
+    "mpCon": "15",
+    "x": "72"
+   },
+   {
+    "damage": "84",
+    "hs": "h17",
+    "mobCount": "12",
+    "mpCon": "15",
+    "x": "74"
+   },
+   {
+    "damage": "86",
+    "hs": "h18",
+    "mobCount": "12",
+    "mpCon": "15",
+    "x": "76"
+   },
+   {
+    "damage": "88",
+    "hs": "h19",
+    "mobCount": "12",
+    "mpCon": "15",
+    "x": "78"
+   },
+   {
+    "damage": "90",
+    "hs": "h20",
+    "mobCount": "12",
+    "mpCon": "15",
+    "x": "80"
+   },
+   {
+    "damage": "92",
+    "hs": "h21",
+    "mobCount": "12",
+    "mpCon": "20",
+    "x": "82"
+   },
+   {
+    "damage": "94",
+    "hs": "h22",
+    "mobCount": "12",
+    "mpCon": "20",
+    "x": "84"
+   },
+   {
+    "damage": "96",
+    "hs": "h23",
+    "mobCount": "12",
+    "mpCon": "20",
+    "x": "86"
+   },
+   {
+    "damage": "98",
+    "hs": "h24",
+    "mobCount": "12",
+    "mpCon": "20",
+    "x": "88"
+   },
+   {
+    "damage": "100",
+    "hs": "h25",
+    "mobCount": "12",
+    "mpCon": "20",
+    "x": "90"
+   },
+   {
+    "damage": "102",
+    "hs": "h26",
+    "mobCount": "12",
+    "mpCon": "20",
+    "x": "92"
+   },
+   {
+    "damage": "104",
+    "hs": "h27",
+    "mobCount": "12",
+    "mpCon": "20",
+    "x": "94"
+   },
+   {
+    "damage": "106",
+    "hs": "h28",
+    "mobCount": "12",
+    "mpCon": "20",
+    "x": "96"
+   },
+   {
+    "damage": "108",
+    "hs": "h29",
+    "mobCount": "12",
+    "mpCon": "20",
+    "x": "98"
+   },
+   {
+    "damage": "110",
+    "hs": "h30",
+    "mobCount": "12",
+    "mpCon": "20",
+    "x": "100"
+   }
+  ]
+ },
+ {
+  "id": 21110004,
+  "job_id": 2111,
+  "name_en": "Combo Penril",
+  "required": {
+   "21100004": 10
+  },
+  "levels": [
+   {
+    "attackCount": "2",
+    "damage": "510",
+    "hs": "h1",
+    "mobCount": "4",
+    "range": "600"
+   },
+   {
+    "attackCount": "2",
+    "damage": "520",
+    "hs": "h2",
+    "mobCount": "4",
+    "range": "600"
+   },
+   {
+    "attackCount": "2",
+    "damage": "530",
+    "hs": "h3",
+    "mobCount": "4",
+    "range": "600"
+   },
+   {
+    "attackCount": "2",
+    "damage": "540",
+    "hs": "h4",
+    "mobCount": "4",
+    "range": "600"
+   },
+   {
+    "attackCount": "2",
+    "damage": "550",
+    "hs": "h5",
+    "mobCount": "4",
+    "range": "600"
+   },
+   {
+    "attackCount": "2",
+    "damage": "560",
+    "hs": "h6",
+    "mobCount": "5",
+    "range": "600"
+   },
+   {
+    "attackCount": "2",
+    "damage": "570",
+    "hs": "h7",
+    "mobCount": "5",
+    "range": "600"
+   },
+   {
+    "attackCount": "2",
+    "damage": "580",
+    "hs": "h8",
+    "mobCount": "5",
+    "range": "600"
+   },
+   {
+    "attackCount": "2",
+    "damage": "590",
+    "hs": "h9",
+    "mobCount": "5",
+    "range": "600"
+   },
+   {
+    "attackCount": "2",
+    "damage": "600",
+    "hs": "h10",
+    "mobCount": "5",
+    "range": "600"
+   },
+   {
+    "attackCount": "2",
+    "damage": "610",
+    "hs": "h11",
+    "mobCount": "6",
+    "range": "600"
+   },
+   {
+    "attackCount": "2",
+    "damage": "620",
+    "hs": "h12",
+    "mobCount": "6",
+    "range": "600"
+   },
+   {
+    "attackCount": "2",
+    "damage": "630",
+    "hs": "h13",
+    "mobCount": "6",
+    "range": "600"
+   },
+   {
+    "attackCount": "2",
+    "damage": "640",
+    "hs": "h14",
+    "mobCount": "6",
+    "range": "600"
+   },
+   {
+    "attackCount": "2",
+    "damage": "650",
+    "hs": "h15",
+    "mobCount": "6",
+    "range": "600"
+   },
+   {
+    "attackCount": "2",
+    "damage": "660",
+    "hs": "h16",
+    "mobCount": "7",
+    "range": "600"
+   },
+   {
+    "attackCount": "2",
+    "damage": "670",
+    "hs": "h17",
+    "mobCount": "7",
+    "range": "600"
+   },
+   {
+    "attackCount": "2",
+    "damage": "680",
+    "hs": "h18",
+    "mobCount": "7",
+    "range": "600"
+   },
+   {
+    "attackCount": "2",
+    "damage": "690",
+    "hs": "h19",
+    "mobCount": "7",
+    "range": "600"
+   },
+   {
+    "attackCount": "2",
+    "damage": "700",
+    "hs": "h20",
+    "mobCount": "7",
+    "range": "600"
+   },
+   {
+    "attackCount": "2",
+    "damage": "710",
+    "hs": "h21",
+    "mobCount": "8",
+    "range": "600"
+   },
+   {
+    "attackCount": "2",
+    "damage": "720",
+    "hs": "h22",
+    "mobCount": "8",
+    "range": "600"
+   },
+   {
+    "attackCount": "2",
+    "damage": "730",
+    "hs": "h23",
+    "mobCount": "8",
+    "range": "600"
+   },
+   {
+    "attackCount": "2",
+    "damage": "740",
+    "hs": "h24",
+    "mobCount": "8",
+    "range": "600"
+   },
+   {
+    "attackCount": "2",
+    "damage": "750",
+    "hs": "h25",
+    "mobCount": "8",
+    "range": "600"
+   },
+   {
+    "attackCount": "2",
+    "damage": "760",
+    "hs": "h26",
+    "mobCount": "9",
+    "range": "600"
+   },
+   {
+    "attackCount": "2",
+    "damage": "770",
+    "hs": "h27",
+    "mobCount": "9",
+    "range": "600"
+   },
+   {
+    "attackCount": "2",
+    "damage": "780",
+    "hs": "h28",
+    "mobCount": "9",
+    "range": "600"
+   },
+   {
+    "attackCount": "2",
+    "damage": "790",
+    "hs": "h29",
+    "mobCount": "9",
+    "range": "600"
+   },
+   {
+    "attackCount": "2",
+    "damage": "800",
+    "hs": "h30",
+    "mobCount": "10",
+    "range": "600"
+   }
+  ]
+ },
+ {
+  "id": 21110006,
+  "job_id": 2111,
+  "name_en": "Rolling Spin",
+  "required": {},
+  "levels": [
+   {
+    "damage": "44",
+    "hs": "h1",
+    "mobCount": "4",
+    "mpCon": "16",
+    "prop": "38",
+    "range": "100",
+    "time": "1"
+   },
+   {
+    "damage": "48",
+    "hs": "h2",
+    "mobCount": "4",
+    "mpCon": "16",
+    "prop": "41",
+    "range": "100",
+    "time": "1"
+   },
+   {
+    "damage": "52",
+    "hs": "h3",
+    "mobCount": "4",
+    "mpCon": "16",
+    "prop": "44",
+    "range": "100",
+    "time": "1"
+   },
+   {
+    "damage": "56",
+    "hs": "h4",
+    "mobCount": "4",
+    "mpCon": "16",
+    "prop": "47",
+    "range": "100",
+    "time": "1"
+   },
+   {
+    "damage": "60",
+    "hs": "h5",
+    "mobCount": "6",
+    "mpCon": "18",
+    "prop": "50",
+    "range": "100",
+    "time": "1"
+   },
+   {
+    "damage": "64",
+    "hs": "h6",
+    "mobCount": "6",
+    "mpCon": "18",
+    "prop": "53",
+    "range": "110",
+    "time": "1"
+   },
+   {
+    "damage": "68",
+    "hs": "h7",
+    "mobCount": "6",
+    "mpCon": "18",
+    "prop": "56",
+    "range": "110",
+    "time": "1"
+   },
+   {
+    "damage": "72",
+    "hs": "h8",
+    "mobCount": "6",
+    "mpCon": "18",
+    "prop": "59",
+    "range": "110",
+    "time": "1"
+   },
+   {
+    "damage": "76",
+    "hs": "h9",
+    "mobCount": "8",
+    "mpCon": "20",
+    "prop": "62",
+    "range": "110",
+    "time": "1"
+   },
+   {
+    "damage": "80",
+    "hs": "h10",
+    "mobCount": "8",
+    "mpCon": "20",
+    "prop": "65",
+    "range": "110",
+    "time": "1"
+   },
+   {
+    "damage": "84",
+    "hs": "h11",
+    "mobCount": "8",
+    "mpCon": "20",
+    "prop": "68",
+    "range": "120",
+    "time": "1"
+   },
+   {
+    "damage": "88",
+    "hs": "h12",
+    "mobCount": "8",
+    "mpCon": "20",
+    "prop": "71",
+    "range": "120",
+    "time": "1"
+   },
+   {
+    "damage": "92",
+    "hs": "h13",
+    "mobCount": "10",
+    "mpCon": "22",
+    "prop": "74",
+    "range": "120",
+    "time": "1"
+   },
+   {
+    "damage": "96",
+    "hs": "h14",
+    "mobCount": "10",
+    "mpCon": "22",
+    "prop": "77",
+    "range": "120",
+    "time": "1"
+   },
+   {
+    "damage": "100",
+    "hs": "h15",
+    "mobCount": "10",
+    "mpCon": "22",
+    "prop": "80",
+    "range": "120",
+    "time": "1"
+   },
+   {
+    "damage": "104",
+    "hs": "h16",
+    "mobCount": "10",
+    "mpCon": "22",
+    "prop": "83",
+    "range": "130",
+    "time": "1"
+   },
+   {
+    "damage": "108",
+    "hs": "h17",
+    "mobCount": "12",
+    "mpCon": "24",
+    "prop": "86",
+    "range": "130",
+    "time": "1"
+   },
+   {
+    "damage": "112",
+    "hs": "h18",
+    "mobCount": "12",
+    "mpCon": "24",
+    "prop": "89",
+    "range": "130",
+    "time": "1"
+   },
+   {
+    "damage": "116",
+    "hs": "h19",
+    "mobCount": "12",
+    "mpCon": "24",
+    "prop": "92",
+    "range": "130",
+    "time": "1"
+   },
+   {
+    "damage": "120",
+    "hs": "h20",
+    "mobCount": "12",
+    "mpCon": "24",
+    "prop": "95",
+    "range": "130",
+    "time": "1"
+   }
+  ]
+ },
+ {
+  "id": 21110007,
+  "job_id": 2111,
+  "name_en": "(hidden) Full Swing - Double Swing",
+  "required": {},
+  "levels": [
+   {
+    "attackCount": "2",
+    "damage": "72",
+    "hs": "h1",
+    "mobCount": "12",
+    "mpCon": "6"
+   },
+   {
+    "attackCount": "2",
+    "damage": "74",
+    "hs": "h2",
+    "mobCount": "12",
+    "mpCon": "6"
+   },
+   {
+    "attackCount": "2",
+    "damage": "76",
+    "hs": "h3",
+    "mobCount": "12",
+    "mpCon": "6"
+   },
+   {
+    "attackCount": "2",
+    "damage": "78",
+    "hs": "h4",
+    "mobCount": "12",
+    "mpCon": "6"
+   },
+   {
+    "attackCount": "2",
+    "damage": "80",
+    "hs": "h5",
+    "mobCount": "12",
+    "mpCon": "6"
+   },
+   {
+    "attackCount": "2",
+    "damage": "82",
+    "hs": "h6",
+    "mobCount": "12",
+    "mpCon": "8"
+   },
+   {
+    "attackCount": "2",
+    "damage": "84",
+    "hs": "h7",
+    "mobCount": "12",
+    "mpCon": "8"
+   },
+   {
+    "attackCount": "2",
+    "damage": "86",
+    "hs": "h8",
+    "mobCount": "12",
+    "mpCon": "8"
+   },
+   {
+    "attackCount": "2",
+    "damage": "88",
+    "hs": "h9",
+    "mobCount": "12",
+    "mpCon": "8"
+   },
+   {
+    "attackCount": "2",
+    "damage": "90",
+    "hs": "h10",
+    "mobCount": "12",
+    "mpCon": "8"
+   },
+   {
+    "attackCount": "2",
+    "damage": "92",
+    "hs": "h11",
+    "mobCount": "12",
+    "mpCon": "10"
+   },
+   {
+    "attackCount": "2",
+    "damage": "94",
+    "hs": "h12",
+    "mobCount": "12",
+    "mpCon": "10"
+   },
+   {
+    "attackCount": "2",
+    "damage": "96",
+    "hs": "h13",
+    "mobCount": "12",
+    "mpCon": "10"
+   },
+   {
+    "attackCount": "2",
+    "damage": "98",
+    "hs": "h14",
+    "mobCount": "12",
+    "mpCon": "10"
+   },
+   {
+    "attackCount": "2",
+    "damage": "100",
+    "hs": "h15",
+    "mobCount": "12",
+    "mpCon": "10"
+   },
+   {
+    "attackCount": "2",
+    "damage": "102",
+    "hs": "h16",
+    "mobCount": "12",
+    "mpCon": "12"
+   },
+   {
+    "attackCount": "2",
+    "damage": "104",
+    "hs": "h17",
+    "mobCount": "12",
+    "mpCon": "12"
+   },
+   {
+    "attackCount": "2",
+    "damage": "106",
+    "hs": "h18",
+    "mobCount": "12",
+    "mpCon": "12"
+   },
+   {
+    "attackCount": "2",
+    "damage": "108",
+    "hs": "h19",
+    "mobCount": "12",
+    "mpCon": "12"
+   },
+   {
+    "attackCount": "2",
+    "damage": "110",
+    "hs": "h20",
+    "mobCount": "12",
+    "mpCon": "12"
+   }
+  ]
+ },
+ {
+  "id": 21110008,
+  "job_id": 2111,
+  "name_en": "(hidden) Full Swing - Triple Swing",
+  "required": {},
+  "levels": [
+   {
+    "damage": "274",
+    "hs": "h1",
+    "mobCount": "12",
+    "mpCon": "8"
+   },
+   {
+    "damage": "278",
+    "hs": "h2",
+    "mobCount": "12",
+    "mpCon": "8"
+   },
+   {
+    "damage": "282",
+    "hs": "h3",
+    "mobCount": "12",
+    "mpCon": "8"
+   },
+   {
+    "damage": "286",
+    "hs": "h4",
+    "mobCount": "12",
+    "mpCon": "8"
+   },
+   {
+    "damage": "290",
+    "hs": "h5",
+    "mobCount": "12",
+    "mpCon": "8"
+   },
+   {
+    "damage": "294",
+    "hs": "h6",
+    "mobCount": "12",
+    "mpCon": "10"
+   },
+   {
+    "damage": "298",
+    "hs": "h7",
+    "mobCount": "12",
+    "mpCon": "10"
+   },
+   {
+    "damage": "302",
+    "hs": "h8",
+    "mobCount": "12",
+    "mpCon": "10"
+   },
+   {
+    "damage": "306",
+    "hs": "h9",
+    "mobCount": "12",
+    "mpCon": "10"
+   },
+   {
+    "damage": "310",
+    "hs": "h10",
+    "mobCount": "12",
+    "mpCon": "10"
+   },
+   {
+    "damage": "314",
+    "hs": "h11",
+    "mobCount": "12",
+    "mpCon": "12"
+   },
+   {
+    "damage": "318",
+    "hs": "h12",
+    "mobCount": "12",
+    "mpCon": "12"
+   },
+   {
+    "damage": "322",
+    "hs": "h13",
+    "mobCount": "12",
+    "mpCon": "12"
+   },
+   {
+    "damage": "326",
+    "hs": "h14",
+    "mobCount": "12",
+    "mpCon": "12"
+   },
+   {
+    "damage": "330",
+    "hs": "h15",
+    "mobCount": "12",
+    "mpCon": "12"
+   },
+   {
+    "damage": "334",
+    "hs": "h16",
+    "mobCount": "12",
+    "mpCon": "14"
+   },
+   {
+    "damage": "338",
+    "hs": "h17",
+    "mobCount": "12",
+    "mpCon": "14"
+   },
+   {
+    "damage": "342",
+    "hs": "h18",
+    "mobCount": "12",
+    "mpCon": "14"
+   },
+   {
+    "damage": "346",
+    "hs": "h19",
+    "mobCount": "12",
+    "mpCon": "14"
+   },
+   {
+    "damage": "350",
+    "hs": "h20",
+    "mobCount": "12",
+    "mpCon": "14"
+   }
+  ]
+ },
+ {
+  "id": 21111001,
+  "job_id": 2111,
+  "name_en": "Smart Knockback",
+  "required": {},
+  "levels": [
+   {
+    "hs": "h1",
+    "mpCon": "60",
+    "time": "15",
+    "x": "90"
+   },
+   {
+    "hs": "h2",
+    "mpCon": "58",
+    "time": "20",
+    "x": "90"
+   },
+   {
+    "hs": "h3",
+    "mpCon": "56",
+    "time": "25",
+    "x": "90"
+   },
+   {
+    "hs": "h4",
+    "mpCon": "54",
+    "time": "30",
+    "x": "90"
+   },
+   {
+    "hs": "h5",
+    "mpCon": "52",
+    "time": "35",
+    "x": "85"
+   },
+   {
+    "hs": "h6",
+    "mpCon": "50",
+    "time": "40",
+    "x": "80"
+   },
+   {
+    "hs": "h7",
+    "mpCon": "48",
+    "time": "45",
+    "x": "75"
+   },
+   {
+    "hs": "h8",
+    "mpCon": "46",
+    "time": "50",
+    "x": "70"
+   },
+   {
+    "hs": "h9",
+    "mpCon": "44",
+    "time": "55",
+    "x": "65"
+   },
+   {
+    "hs": "h10",
+    "mpCon": "42",
+    "time": "60",
+    "x": "60"
+   },
+   {
+    "hs": "h11",
+    "mpCon": "40",
+    "time": "65",
+    "x": "55"
+   },
+   {
+    "hs": "h12",
+    "mpCon": "38",
+    "time": "70",
+    "x": "50"
+   },
+   {
+    "hs": "h13",
+    "mpCon": "37",
+    "time": "75",
+    "x": "45"
+   },
+   {
+    "hs": "h14",
+    "mpCon": "36",
+    "time": "80",
+    "x": "40"
+   },
+   {
+    "hs": "h15",
+    "mpCon": "35",
+    "time": "85",
+    "x": "35"
+   },
+   {
+    "hs": "h16",
+    "mpCon": "34",
+    "time": "90",
+    "x": "30"
+   },
+   {
+    "hs": "h17",
+    "mpCon": "33",
+    "time": "95",
+    "x": "25"
+   },
+   {
+    "hs": "h18",
+    "mpCon": "32",
+    "time": "100",
+    "x": "20"
+   },
+   {
+    "hs": "h19",
+    "mpCon": "31",
+    "time": "110",
+    "x": "15"
+   },
+   {
+    "hs": "h20",
+    "mpCon": "30",
+    "time": "120",
+    "x": "10"
+   }
+  ]
+ },
+ {
+  "id": 21111005,
+  "job_id": 2111,
+  "name_en": "Snow Charge",
+  "required": {},
+  "levels": [
+   {
+    "damage": "100",
+    "hs": "h1",
+    "mobCount": "6",
+    "mpCon": "25",
+    "time": "10",
+    "x": "-21",
+    "y": "5",
+    "z": "13"
+   },
+   {
+    "damage": "101",
+    "hs": "h2",
+    "mobCount": "6",
+    "mpCon": "25",
+    "time": "20",
+    "x": "-22",
+    "y": "5",
+    "z": "16"
+   },
+   {
+    "damage": "101",
+    "hs": "h3",
+    "mobCount": "6",
+    "mpCon": "25",
+    "time": "30",
+    "x": "-23",
+    "y": "5",
+    "z": "19"
+   },
+   {
+    "damage": "102",
+    "hs": "h4",
+    "mobCount": "6",
+    "mpCon": "25",
+    "time": "40",
+    "x": "-24",
+    "y": "5",
+    "z": "22"
+   },
+   {
+    "damage": "102",
+    "hs": "h5",
+    "mobCount": "6",
+    "mpCon": "25",
+    "time": "50",
+    "x": "-25",
+    "y": "5",
+    "z": "25"
+   },
+   {
+    "damage": "103",
+    "hs": "h6",
+    "mobCount": "6",
+    "mpCon": "29",
+    "time": "60",
+    "x": "-26",
+    "y": "10",
+    "z": "30"
+   },
+   {
+    "damage": "103",
+    "hs": "h7",
+    "mobCount": "6",
+    "mpCon": "29",
+    "time": "70",
+    "x": "-27",
+    "y": "10",
+    "z": "35"
+   },
+   {
+    "damage": "104",
+    "hs": "h8",
+    "mobCount": "6",
+    "mpCon": "29",
+    "time": "80",
+    "x": "-28",
+    "y": "10",
+    "z": "40"
+   },
+   {
+    "damage": "104",
+    "hs": "h9",
+    "mobCount": "6",
+    "mpCon": "29",
+    "time": "90",
+    "x": "-29",
+    "y": "10",
+    "z": "45"
+   },
+   {
+    "damage": "105",
+    "hs": "h10",
+    "mobCount": "6",
+    "mpCon": "29",
+    "time": "100",
+    "x": "-30",
+    "y": "10",
+    "z": "50"
+   },
+   {
+    "damage": "105",
+    "hs": "h11",
+    "mobCount": "6",
+    "mpCon": "32",
+    "time": "110",
+    "x": "-31",
+    "y": "15",
+    "z": "55"
+   },
+   {
+    "damage": "106",
+    "hs": "h12",
+    "mobCount": "6",
+    "mpCon": "32",
+    "time": "120",
+    "x": "-32",
+    "y": "15",
+    "z": "60"
+   },
+   {
+    "damage": "106",
+    "hs": "h13",
+    "mobCount": "6",
+    "mpCon": "32",
+    "time": "130",
+    "x": "-33",
+    "y": "15",
+    "z": "65"
+   },
+   {
+    "damage": "107",
+    "hs": "h14",
+    "mobCount": "6",
+    "mpCon": "32",
+    "time": "140",
+    "x": "-34",
+    "y": "15",
+    "z": "70"
+   },
+   {
+    "damage": "107",
+    "hs": "h15",
+    "mobCount": "6",
+    "mpCon": "32",
+    "time": "150",
+    "x": "-35",
+    "y": "15",
+    "z": "75"
+   },
+   {
+    "damage": "108",
+    "hs": "h16",
+    "mobCount": "6",
+    "mpCon": "35",
+    "time": "160",
+    "x": "-36",
+    "y": "20",
+    "z": "80"
+   },
+   {
+    "damage": "108",
+    "hs": "h17",
+    "mobCount": "6",
+    "mpCon": "35",
+    "time": "170",
+    "x": "-37",
+    "y": "20",
+    "z": "85"
+   },
+   {
+    "damage": "109",
+    "hs": "h18",
+    "mobCount": "6",
+    "mpCon": "35",
+    "time": "180",
+    "x": "-38",
+    "y": "20",
+    "z": "90"
+   },
+   {
+    "damage": "109",
+    "hs": "h19",
+    "mobCount": "6",
+    "mpCon": "35",
+    "time": "190",
+    "x": "-39",
+    "y": "20",
+    "z": "95"
+   },
+   {
+    "damage": "110",
+    "hs": "h20",
+    "mobCount": "6",
+    "mpCon": "35",
+    "time": "200",
+    "x": "-40",
+    "y": "20",
+    "z": "100"
+   }
+  ]
+ },
+ {
+  "id": 21120001,
+  "job_id": 2112,
+  "name_en": "High Mastery",
+  "required": {
+   "21100000": 20
+  },
+  "levels": [
+   {
+    "hs": "h1",
+    "mastery": "11",
+    "x": "0"
+   },
+   {
+    "hs": "h2",
+    "mastery": "11",
+    "x": "0"
+   },
+   {
+    "hs": "h3",
+    "mastery": "11",
+    "x": "1"
+   },
+   {
+    "hs": "h4",
+    "mastery": "11",
+    "x": "1"
+   },
+   {
+    "hs": "h5",
+    "mastery": "11",
+    "x": "1"
+   },
+   {
+    "hs": "h6",
+    "mastery": "12",
+    "x": "2"
+   },
+   {
+    "hs": "h7",
+    "mastery": "12",
+    "x": "2"
+   },
+   {
+    "hs": "h8",
+    "mastery": "12",
+    "x": "2"
+   },
+   {
+    "hs": "h9",
+    "mastery": "12",
+    "x": "3"
+   },
+   {
+    "hs": "h10",
+    "mastery": "12",
+    "x": "3"
+   },
+   {
+    "hs": "h11",
+    "mastery": "13",
+    "x": "3"
+   },
+   {
+    "hs": "h12",
+    "mastery": "13",
+    "x": "4"
+   },
+   {
+    "hs": "h13",
+    "mastery": "13",
+    "x": "4"
+   },
+   {
+    "hs": "h14",
+    "mastery": "13",
+    "x": "4"
+   },
+   {
+    "hs": "h15",
+    "mastery": "13",
+    "x": "5"
+   },
+   {
+    "hs": "h16",
+    "mastery": "14",
+    "x": "5"
+   },
+   {
+    "hs": "h17",
+    "mastery": "14",
+    "x": "5"
+   },
+   {
+    "hs": "h18",
+    "mastery": "14",
+    "x": "6"
+   },
+   {
+    "hs": "h19",
+    "mastery": "14",
+    "x": "6"
+   },
+   {
+    "hs": "h20",
+    "mastery": "14",
+    "x": "6"
+   },
+   {
+    "hs": "h21",
+    "mastery": "15",
+    "x": "7"
+   },
+   {
+    "hs": "h22",
+    "mastery": "15",
+    "x": "7"
+   },
+   {
+    "hs": "h23",
+    "mastery": "15",
+    "x": "7"
+   },
+   {
+    "hs": "h24",
+    "mastery": "15",
+    "x": "8"
+   },
+   {
+    "hs": "h25",
+    "mastery": "15",
+    "x": "8"
+   },
+   {
+    "hs": "h26",
+    "mastery": "16",
+    "x": "8"
+   },
+   {
+    "hs": "h27",
+    "mastery": "16",
+    "x": "9"
+   },
+   {
+    "hs": "h28",
+    "mastery": "16",
+    "x": "9"
+   },
+   {
+    "hs": "h29",
+    "mastery": "16",
+    "x": "9"
+   },
+   {
+    "hs": "h30",
+    "mastery": "16",
+    "x": "10"
+   }
+  ]
+ },
+ {
+  "id": 21120002,
+  "job_id": 2112,
+  "name_en": "Over Swing",
+  "required": {
+   "21110002": 20
+  },
+  "levels": [
+   {
+    "hs": "h1"
+   },
+   {
+    "hs": "h2"
+   },
+   {
+    "hs": "h3"
+   },
+   {
+    "hs": "h4"
+   },
+   {
+    "hs": "h5"
+   },
+   {
+    "hs": "h6"
+   },
+   {
+    "hs": "h7"
+   },
+   {
+    "hs": "h8"
+   },
+   {
+    "hs": "h9"
+   },
+   {
+    "hs": "h10"
+   },
+   {
+    "hs": "h11"
+   },
+   {
+    "hs": "h12"
+   },
+   {
+    "hs": "h13"
+   },
+   {
+    "hs": "h14"
+   },
+   {
+    "hs": "h15"
+   },
+   {
+    "hs": "h16"
+   },
+   {
+    "hs": "h17"
+   },
+   {
+    "hs": "h18"
+   },
+   {
+    "hs": "h19"
+   },
+   {
+    "hs": "h20"
+   },
+   {
+    "hs": "h21"
+   },
+   {
+    "hs": "h22"
+   },
+   {
+    "hs": "h23"
+   },
+   {
+    "hs": "h24"
+   },
+   {
+    "hs": "h25"
+   },
+   {
+    "hs": "h26"
+   },
+   {
+    "hs": "h27"
+   },
+   {
+    "hs": "h28"
+   },
+   {
+    "hs": "h29"
+   },
+   {
+    "hs": "h30"
+   }
+  ]
+ },
+ {
+  "id": 21120004,
+  "job_id": 2112,
+  "name_en": "High Defense",
+  "required": {},
+  "levels": [
+   {
+    "hs": "h1",
+    "x": "995"
+   },
+   {
+    "hs": "h2",
+    "x": "990"
+   },
+   {
+    "hs": "h3",
+    "x": "985"
+   },
+   {
+    "hs": "h4",
+    "x": "980"
+   },
+   {
+    "hs": "h5",
+    "x": "975"
+   },
+   {
+    "hs": "h6",
+    "x": "970"
+   },
+   {
+    "hs": "h7",
+    "x": "965"
+   },
+   {
+    "hs": "h8",
+    "x": "960"
+   },
+   {
+    "hs": "h9",
+    "x": "955"
+   },
+   {
+    "hs": "h10",
+    "x": "950"
+   },
+   {
+    "hs": "h11",
+    "x": "945"
+   },
+   {
+    "hs": "h12",
+    "x": "940"
+   },
+   {
+    "hs": "h13",
+    "x": "935"
+   },
+   {
+    "hs": "h14",
+    "x": "930"
+   },
+   {
+    "hs": "h15",
+    "x": "925"
+   },
+   {
+    "hs": "h16",
+    "x": "920"
+   },
+   {
+    "hs": "h17",
+    "x": "915"
+   },
+   {
+    "hs": "h18",
+    "x": "910"
+   },
+   {
+    "hs": "h19",
+    "x": "905"
+   },
+   {
+    "hs": "h20",
+    "x": "900"
+   },
+   {
+    "hs": "h21",
+    "x": "895"
+   },
+   {
+    "hs": "h22",
+    "x": "890"
+   },
+   {
+    "hs": "h23",
+    "x": "885"
+   },
+   {
+    "hs": "h24",
+    "x": "880"
+   },
+   {
+    "hs": "h25",
+    "x": "875"
+   },
+   {
+    "hs": "h26",
+    "x": "870"
+   },
+   {
+    "hs": "h27",
+    "x": "865"
+   },
+   {
+    "hs": "h28",
+    "x": "860"
+   },
+   {
+    "hs": "h29",
+    "x": "855"
+   },
+   {
+    "hs": "h30",
+    "x": "850"
+   }
+  ]
+ },
+ {
+  "id": 21120005,
+  "job_id": 2112,
+  "name_en": "Final Blow",
+  "required": {
+   "21100001": 20
+  },
+  "levels": [
+   {
+    "damage": "410",
+    "hs": "h1",
+    "mobCount": "12",
+    "mpCon": "20"
+   },
+   {
+    "damage": "420",
+    "hs": "h2",
+    "mobCount": "12",
+    "mpCon": "20"
+   },
+   {
+    "damage": "430",
+    "hs": "h3",
+    "mobCount": "12",
+    "mpCon": "20"
+   },
+   {
+    "damage": "440",
+    "hs": "h4",
+    "mobCount": "12",
+    "mpCon": "20"
+   },
+   {
+    "damage": "450",
+    "hs": "h5",
+    "mobCount": "12",
+    "mpCon": "20"
+   },
+   {
+    "damage": "460",
+    "hs": "h6",
+    "mobCount": "12",
+    "mpCon": "20"
+   },
+   {
+    "damage": "470",
+    "hs": "h7",
+    "mobCount": "12",
+    "mpCon": "20"
+   },
+   {
+    "damage": "480",
+    "hs": "h8",
+    "mobCount": "12",
+    "mpCon": "20"
+   },
+   {
+    "damage": "490",
+    "hs": "h9",
+    "mobCount": "12",
+    "mpCon": "20"
+   },
+   {
+    "damage": "500",
+    "hs": "h10",
+    "mobCount": "12",
+    "mpCon": "20"
+   },
+   {
+    "damage": "510",
+    "hs": "h11",
+    "mobCount": "12",
+    "mpCon": "25"
+   },
+   {
+    "damage": "520",
+    "hs": "h12",
+    "mobCount": "12",
+    "mpCon": "25"
+   },
+   {
+    "damage": "530",
+    "hs": "h13",
+    "mobCount": "12",
+    "mpCon": "25"
+   },
+   {
+    "damage": "540",
+    "hs": "h14",
+    "mobCount": "12",
+    "mpCon": "25"
+   },
+   {
+    "damage": "550",
+    "hs": "h15",
+    "mobCount": "12",
+    "mpCon": "25"
+   },
+   {
+    "damage": "560",
+    "hs": "h16",
+    "mobCount": "12",
+    "mpCon": "25"
+   },
+   {
+    "damage": "570",
+    "hs": "h17",
+    "mobCount": "12",
+    "mpCon": "25"
+   },
+   {
+    "damage": "580",
+    "hs": "h18",
+    "mobCount": "12",
+    "mpCon": "25"
+   },
+   {
+    "damage": "590",
+    "hs": "h19",
+    "mobCount": "12",
+    "mpCon": "25"
+   },
+   {
+    "damage": "600",
+    "hs": "h20",
+    "mobCount": "12",
+    "mpCon": "25"
+   },
+   {
+    "damage": "610",
+    "hs": "h21",
+    "mobCount": "12",
+    "mpCon": "30"
+   },
+   {
+    "damage": "620",
+    "hs": "h22",
+    "mobCount": "12",
+    "mpCon": "30"
+   },
+   {
+    "damage": "630",
+    "hs": "h23",
+    "mobCount": "12",
+    "mpCon": "30"
+   },
+   {
+    "damage": "640",
+    "hs": "h24",
+    "mobCount": "12",
+    "mpCon": "30"
+   },
+   {
+    "damage": "650",
+    "hs": "h25",
+    "mobCount": "12",
+    "mpCon": "30"
+   },
+   {
+    "damage": "660",
+    "hs": "h26",
+    "mobCount": "12",
+    "mpCon": "30"
+   },
+   {
+    "damage": "670",
+    "hs": "h27",
+    "mobCount": "12",
+    "mpCon": "30"
+   },
+   {
+    "damage": "680",
+    "hs": "h28",
+    "mobCount": "12",
+    "mpCon": "30"
+   },
+   {
+    "damage": "690",
+    "hs": "h29",
+    "mobCount": "12",
+    "mpCon": "30"
+   },
+   {
+    "damage": "700",
+    "hs": "h30",
+    "mobCount": "12",
+    "mpCon": "30"
+   }
+  ]
+ },
+ {
+  "id": 21120006,
+  "job_id": 2112,
+  "name_en": "Combo Tempest",
+  "required": {
+   "21110004": 10
+  },
+  "levels": [
+   {
+    "attackCount": "4",
+    "damage": "1210",
+    "hs": "h1",
+    "mobCount": "15",
+    "time": "10"
+   },
+   {
+    "attackCount": "4",
+    "damage": "1220",
+    "hs": "h2",
+    "mobCount": "15",
+    "time": "11"
+   },
+   {
+    "attackCount": "4",
+    "damage": "1230",
+    "hs": "h3",
+    "mobCount": "15",
+    "time": "12"
+   },
+   {
+    "attackCount": "4",
+    "damage": "1240",
+    "hs": "h4",
+    "mobCount": "15",
+    "time": "13"
+   },
+   {
+    "attackCount": "4",
+    "damage": "1250",
+    "hs": "h5",
+    "mobCount": "15",
+    "time": "14"
+   },
+   {
+    "attackCount": "4",
+    "damage": "1260",
+    "hs": "h6",
+    "mobCount": "15",
+    "time": "15"
+   },
+   {
+    "attackCount": "4",
+    "damage": "1270",
+    "hs": "h7",
+    "mobCount": "15",
+    "time": "16"
+   },
+   {
+    "attackCount": "4",
+    "damage": "1280",
+    "hs": "h8",
+    "mobCount": "15",
+    "time": "17"
+   },
+   {
+    "attackCount": "4",
+    "damage": "1290",
+    "hs": "h9",
+    "mobCount": "15",
+    "time": "18"
+   },
+   {
+    "attackCount": "4",
+    "damage": "1300",
+    "hs": "h10",
+    "mobCount": "15",
+    "time": "19"
+   },
+   {
+    "attackCount": "4",
+    "damage": "1310",
+    "hs": "h11",
+    "mobCount": "15",
+    "time": "20"
+   },
+   {
+    "attackCount": "4",
+    "damage": "1320",
+    "hs": "h12",
+    "mobCount": "15",
+    "time": "21"
+   },
+   {
+    "attackCount": "4",
+    "damage": "1330",
+    "hs": "h13",
+    "mobCount": "15",
+    "time": "22"
+   },
+   {
+    "attackCount": "4",
+    "damage": "1340",
+    "hs": "h14",
+    "mobCount": "15",
+    "time": "23"
+   },
+   {
+    "attackCount": "4",
+    "damage": "1350",
+    "hs": "h15",
+    "mobCount": "15",
+    "time": "24"
+   },
+   {
+    "attackCount": "4",
+    "damage": "1360",
+    "hs": "h16",
+    "mobCount": "15",
+    "time": "25"
+   },
+   {
+    "attackCount": "4",
+    "damage": "1370",
+    "hs": "h17",
+    "mobCount": "15",
+    "time": "26"
+   },
+   {
+    "attackCount": "4",
+    "damage": "1380",
+    "hs": "h18",
+    "mobCount": "15",
+    "time": "27"
+   },
+   {
+    "attackCount": "4",
+    "damage": "1390",
+    "hs": "h19",
+    "mobCount": "15",
+    "time": "28"
+   },
+   {
+    "attackCount": "4",
+    "damage": "1400",
+    "hs": "h20",
+    "mobCount": "15",
+    "time": "29"
+   },
+   {
+    "attackCount": "4",
+    "damage": "1410",
+    "hs": "h21",
+    "mobCount": "15",
+    "time": "30"
+   },
+   {
+    "attackCount": "4",
+    "damage": "1420",
+    "hs": "h22",
+    "mobCount": "15",
+    "time": "31"
+   },
+   {
+    "attackCount": "4",
+    "damage": "1430",
+    "hs": "h23",
+    "mobCount": "15",
+    "time": "32"
+   },
+   {
+    "attackCount": "4",
+    "damage": "1440",
+    "hs": "h24",
+    "mobCount": "15",
+    "time": "33"
+   },
+   {
+    "attackCount": "4",
+    "damage": "1450",
+    "hs": "h25",
+    "mobCount": "15",
+    "time": "34"
+   },
+   {
+    "attackCount": "4",
+    "damage": "1460",
+    "hs": "h26",
+    "mobCount": "15",
+    "time": "35"
+   },
+   {
+    "attackCount": "4",
+    "damage": "1470",
+    "hs": "h27",
+    "mobCount": "15",
+    "time": "36"
+   },
+   {
+    "attackCount": "4",
+    "damage": "1480",
+    "hs": "h28",
+    "mobCount": "15",
+    "time": "37"
+   },
+   {
+    "attackCount": "4",
+    "damage": "1490",
+    "hs": "h29",
+    "mobCount": "15",
+    "time": "38"
+   },
+   {
+    "attackCount": "4",
+    "damage": "1500",
+    "hs": "h30",
+    "mobCount": "15",
+    "time": "40"
+   }
+  ]
+ },
+ {
+  "id": 21120007,
+  "job_id": 2112,
+  "name_en": "Combo Barrier",
+  "required": {
+   "21100005": 10
+  },
+  "levels": [
+   {
+    "hs": "h1",
+    "time": "60",
+    "x": "916"
+   },
+   {
+    "hs": "h2",
+    "time": "66",
+    "x": "912"
+   },
+   {
+    "hs": "h3",
+    "time": "72",
+    "x": "908"
+   },
+   {
+    "hs": "h4",
+    "time": "78",
+    "x": "904"
+   },
+   {
+    "hs": "h5",
+    "time": "84",
+    "x": "900"
+   },
+   {
+    "hs": "h6",
+    "time": "90",
+    "x": "896"
+   },
+   {
+    "hs": "h7",
+    "time": "96",
+    "x": "892"
+   },
+   {
+    "hs": "h8",
+    "time": "102",
+    "x": "888"
+   },
+   {
+    "hs": "h9",
+    "time": "108",
+    "x": "884"
+   },
+   {
+    "hs": "h10",
+    "time": "114",
+    "x": "880"
+   },
+   {
+    "hs": "h11",
+    "time": "120",
+    "x": "876"
+   },
+   {
+    "hs": "h12",
+    "time": "126",
+    "x": "872"
+   },
+   {
+    "hs": "h13",
+    "time": "132",
+    "x": "868"
+   },
+   {
+    "hs": "h14",
+    "time": "138",
+    "x": "864"
+   },
+   {
+    "hs": "h15",
+    "time": "144",
+    "x": "860"
+   },
+   {
+    "hs": "h16",
+    "time": "150",
+    "x": "856"
+   },
+   {
+    "hs": "h17",
+    "time": "156",
+    "x": "852"
+   },
+   {
+    "hs": "h18",
+    "time": "162",
+    "x": "848"
+   },
+   {
+    "hs": "h19",
+    "time": "168",
+    "x": "844"
+   },
+   {
+    "hs": "h20",
+    "time": "174",
+    "x": "840"
+   },
+   {
+    "hs": "h21",
+    "time": "180",
+    "x": "836"
+   },
+   {
+    "hs": "h22",
+    "time": "186",
+    "x": "832"
+   },
+   {
+    "hs": "h23",
+    "time": "192",
+    "x": "828"
+   },
+   {
+    "hs": "h24",
+    "time": "198",
+    "x": "824"
+   },
+   {
+    "hs": "h25",
+    "time": "204",
+    "x": "820"
+   },
+   {
+    "hs": "h26",
+    "time": "210",
+    "x": "816"
+   },
+   {
+    "hs": "h27",
+    "time": "216",
+    "x": "812"
+   },
+   {
+    "hs": "h28",
+    "time": "222",
+    "x": "808"
+   },
+   {
+    "hs": "h29",
+    "time": "228",
+    "x": "804"
+   },
+   {
+    "hs": "h30",
+    "time": "240",
+    "x": "800"
+   }
+  ]
+ },
+ {
+  "id": 21120009,
+  "job_id": 2112,
+  "name_en": "(hidden) Over Swing - Double Swing",
+  "required": {},
+  "levels": [
+   {
+    "attackCount": "2",
+    "damage": "112",
+    "hs": "h1",
+    "mobCount": "12",
+    "mpCon": "14"
+   },
+   {
+    "attackCount": "2",
+    "damage": "114",
+    "hs": "h2",
+    "mobCount": "12",
+    "mpCon": "14"
+   },
+   {
+    "attackCount": "2",
+    "damage": "116",
+    "hs": "h3",
+    "mobCount": "12",
+    "mpCon": "14"
+   },
+   {
+    "attackCount": "2",
+    "damage": "118",
+    "hs": "h4",
+    "mobCount": "12",
+    "mpCon": "14"
+   },
+   {
+    "attackCount": "2",
+    "damage": "120",
+    "hs": "h5",
+    "mobCount": "12",
+    "mpCon": "14"
+   },
+   {
+    "attackCount": "2",
+    "damage": "122",
+    "hs": "h6",
+    "mobCount": "12",
+    "mpCon": "14"
+   },
+   {
+    "attackCount": "2",
+    "damage": "124",
+    "hs": "h7",
+    "mobCount": "12",
+    "mpCon": "14"
+   },
+   {
+    "attackCount": "2",
+    "damage": "126",
+    "hs": "h8",
+    "mobCount": "12",
+    "mpCon": "14"
+   },
+   {
+    "attackCount": "2",
+    "damage": "128",
+    "hs": "h9",
+    "mobCount": "12",
+    "mpCon": "14"
+   },
+   {
+    "attackCount": "2",
+    "damage": "130",
+    "hs": "h10",
+    "mobCount": "12",
+    "mpCon": "14"
+   },
+   {
+    "attackCount": "2",
+    "damage": "132",
+    "hs": "h11",
+    "mobCount": "12",
+    "mpCon": "16"
+   },
+   {
+    "attackCount": "2",
+    "damage": "134",
+    "hs": "h12",
+    "mobCount": "12",
+    "mpCon": "16"
+   },
+   {
+    "attackCount": "2",
+    "damage": "136",
+    "hs": "h13",
+    "mobCount": "12",
+    "mpCon": "16"
+   },
+   {
+    "attackCount": "2",
+    "damage": "138",
+    "hs": "h14",
+    "mobCount": "12",
+    "mpCon": "16"
+   },
+   {
+    "attackCount": "2",
+    "damage": "140",
+    "hs": "h15",
+    "mobCount": "12",
+    "mpCon": "16"
+   },
+   {
+    "attackCount": "2",
+    "damage": "142",
+    "hs": "h16",
+    "mobCount": "12",
+    "mpCon": "16"
+   },
+   {
+    "attackCount": "2",
+    "damage": "144",
+    "hs": "h17",
+    "mobCount": "12",
+    "mpCon": "16"
+   },
+   {
+    "attackCount": "2",
+    "damage": "146",
+    "hs": "h18",
+    "mobCount": "12",
+    "mpCon": "16"
+   },
+   {
+    "attackCount": "2",
+    "damage": "148",
+    "hs": "h19",
+    "mobCount": "12",
+    "mpCon": "16"
+   },
+   {
+    "attackCount": "2",
+    "damage": "150",
+    "hs": "h20",
+    "mobCount": "12",
+    "mpCon": "16"
+   },
+   {
+    "attackCount": "2",
+    "damage": "152",
+    "hs": "h21",
+    "mobCount": "12",
+    "mpCon": "18"
+   },
+   {
+    "attackCount": "2",
+    "damage": "154",
+    "hs": "h22",
+    "mobCount": "12",
+    "mpCon": "18"
+   },
+   {
+    "attackCount": "2",
+    "damage": "156",
+    "hs": "h23",
+    "mobCount": "12",
+    "mpCon": "18"
+   },
+   {
+    "attackCount": "2",
+    "damage": "158",
+    "hs": "h24",
+    "mobCount": "12",
+    "mpCon": "18"
+   },
+   {
+    "attackCount": "2",
+    "damage": "160",
+    "hs": "h25",
+    "mobCount": "12",
+    "mpCon": "18"
+   },
+   {
+    "attackCount": "2",
+    "damage": "162",
+    "hs": "h26",
+    "mobCount": "12",
+    "mpCon": "18"
+   },
+   {
+    "attackCount": "2",
+    "damage": "164",
+    "hs": "h27",
+    "mobCount": "12",
+    "mpCon": "18"
+   },
+   {
+    "attackCount": "2",
+    "damage": "166",
+    "hs": "h28",
+    "mobCount": "12",
+    "mpCon": "18"
+   },
+   {
+    "attackCount": "2",
+    "damage": "168",
+    "hs": "h29",
+    "mobCount": "12",
+    "mpCon": "18"
+   },
+   {
+    "attackCount": "2",
+    "damage": "170",
+    "hs": "h30",
+    "mobCount": "12",
+    "mpCon": "18"
+   }
+  ]
+ },
+ {
+  "id": 21120010,
+  "job_id": 2112,
+  "name_en": "(hidden) Over Swing - Triple Swing",
+  "required": {},
+  "levels": [
+   {
+    "attackCount": "2",
+    "damage": "186",
+    "hs": "h1",
+    "mobCount": "12",
+    "mpCon": "16"
+   },
+   {
+    "attackCount": "2",
+    "damage": "188",
+    "hs": "h2",
+    "mobCount": "12",
+    "mpCon": "16"
+   },
+   {
+    "attackCount": "2",
+    "damage": "189",
+    "hs": "h3",
+    "mobCount": "12",
+    "mpCon": "16"
+   },
+   {
+    "attackCount": "2",
+    "damage": "191",
+    "hs": "h4",
+    "mobCount": "12",
+    "mpCon": "16"
+   },
+   {
+    "attackCount": "2",
+    "damage": "192",
+    "hs": "h5",
+    "mobCount": "12",
+    "mpCon": "16"
+   },
+   {
+    "attackCount": "2",
+    "damage": "194",
+    "hs": "h6",
+    "mobCount": "12",
+    "mpCon": "16"
+   },
+   {
+    "attackCount": "2",
+    "damage": "195",
+    "hs": "h7",
+    "mobCount": "12",
+    "mpCon": "16"
+   },
+   {
+    "attackCount": "2",
+    "damage": "197",
+    "hs": "h8",
+    "mobCount": "12",
+    "mpCon": "16"
+   },
+   {
+    "attackCount": "2",
+    "damage": "198",
+    "hs": "h9",
+    "mobCount": "12",
+    "mpCon": "16"
+   },
+   {
+    "attackCount": "2",
+    "damage": "200",
+    "hs": "h10",
+    "mobCount": "12",
+    "mpCon": "16"
+   },
+   {
+    "attackCount": "2",
+    "damage": "202",
+    "hs": "h11",
+    "mobCount": "12",
+    "mpCon": "18"
+   },
+   {
+    "attackCount": "2",
+    "damage": "204",
+    "hs": "h12",
+    "mobCount": "12",
+    "mpCon": "18"
+   },
+   {
+    "attackCount": "2",
+    "damage": "206",
+    "hs": "h13",
+    "mobCount": "12",
+    "mpCon": "18"
+   },
+   {
+    "attackCount": "2",
+    "damage": "208",
+    "hs": "h14",
+    "mobCount": "12",
+    "mpCon": "18"
+   },
+   {
+    "attackCount": "2",
+    "damage": "210",
+    "hs": "h15",
+    "mobCount": "12",
+    "mpCon": "18"
+   },
+   {
+    "attackCount": "2",
+    "damage": "212",
+    "hs": "h16",
+    "mobCount": "12",
+    "mpCon": "18"
+   },
+   {
+    "attackCount": "2",
+    "damage": "214",
+    "hs": "h17",
+    "mobCount": "12",
+    "mpCon": "18"
+   },
+   {
+    "attackCount": "2",
+    "damage": "216",
+    "hs": "h18",
+    "mobCount": "12",
+    "mpCon": "18"
+   },
+   {
+    "attackCount": "2",
+    "damage": "218",
+    "hs": "h19",
+    "mobCount": "12",
+    "mpCon": "18"
+   },
+   {
+    "attackCount": "2",
+    "damage": "220",
+    "hs": "h20",
+    "mobCount": "12",
+    "mpCon": "18"
+   },
+   {
+    "attackCount": "2",
+    "damage": "222",
+    "hs": "h21",
+    "mobCount": "12",
+    "mpCon": "20"
+   },
+   {
+    "attackCount": "2",
+    "damage": "224",
+    "hs": "h22",
+    "mobCount": "12",
+    "mpCon": "20"
+   },
+   {
+    "attackCount": "2",
+    "damage": "226",
+    "hs": "h23",
+    "mobCount": "12",
+    "mpCon": "20"
+   },
+   {
+    "attackCount": "2",
+    "damage": "228",
+    "hs": "h24",
+    "mobCount": "12",
+    "mpCon": "20"
+   },
+   {
+    "attackCount": "2",
+    "damage": "230",
+    "hs": "h25",
+    "mobCount": "12",
+    "mpCon": "20"
+   },
+   {
+    "attackCount": "2",
+    "damage": "232",
+    "hs": "h26",
+    "mobCount": "12",
+    "mpCon": "20"
+   },
+   {
+    "attackCount": "2",
+    "damage": "234",
+    "hs": "h27",
+    "mobCount": "12",
+    "mpCon": "20"
+   },
+   {
+    "attackCount": "2",
+    "damage": "236",
+    "hs": "h28",
+    "mobCount": "12",
+    "mpCon": "20"
+   },
+   {
+    "attackCount": "2",
+    "damage": "238",
+    "hs": "h29",
+    "mobCount": "12",
+    "mpCon": "20"
+   },
+   {
+    "attackCount": "2",
+    "damage": "240",
+    "hs": "h30",
+    "mobCount": "12",
+    "mpCon": "20"
+   }
+  ]
+ },
+ {
+  "id": 21121000,
+  "job_id": 2112,
+  "name_en": "Maple Warrior",
+  "required": {},
+  "levels": [
+   {
+    "hs": "h1",
+    "mpCon": "10",
+    "time": "30",
+    "x": "1"
+   },
+   {
+    "hs": "h2",
+    "mpCon": "10",
+    "time": "60",
+    "x": "1"
+   },
+   {
+    "hs": "h3",
+    "mpCon": "10",
+    "time": "90",
+    "x": "2"
+   },
+   {
+    "hs": "h4",
+    "mpCon": "10",
+    "time": "120",
+    "x": "2"
+   },
+   {
+    "hs": "h5",
+    "mpCon": "10",
+    "time": "150",
+    "x": "3"
+   },
+   {
+    "hs": "h6",
+    "mpCon": "20",
+    "time": "180",
+    "x": "3"
+   },
+   {
+    "hs": "h7",
+    "mpCon": "20",
+    "time": "210",
+    "x": "4"
+   },
+   {
+    "hs": "h8",
+    "mpCon": "20",
+    "time": "240",
+    "x": "4"
+   },
+   {
+    "hs": "h9",
+    "mpCon": "20",
+    "time": "270",
+    "x": "5"
+   },
+   {
+    "hs": "h10",
+    "mpCon": "20",
+    "time": "300",
+    "x": "5"
+   },
+   {
+    "hs": "h11",
+    "mpCon": "30",
+    "time": "330",
+    "x": "6"
+   },
+   {
+    "hs": "h12",
+    "mpCon": "30",
+    "time": "360",
+    "x": "6"
+   },
+   {
+    "hs": "h13",
+    "mpCon": "30",
+    "time": "390",
+    "x": "7"
+   },
+   {
+    "hs": "h14",
+    "mpCon": "30",
+    "time": "420",
+    "x": "7"
+   },
+   {
+    "hs": "h15",
+    "mpCon": "30",
+    "time": "450",
+    "x": "8"
+   },
+   {
+    "hs": "h16",
+    "mpCon": "40",
+    "time": "480",
+    "x": "8"
+   },
+   {
+    "hs": "h17",
+    "mpCon": "40",
+    "time": "510",
+    "x": "9"
+   },
+   {
+    "hs": "h18",
+    "mpCon": "40",
+    "time": "540",
+    "x": "9"
+   },
+   {
+    "hs": "h19",
+    "mpCon": "40",
+    "time": "570",
+    "x": "10"
+   },
+   {
+    "hs": "h20",
+    "mpCon": "40",
+    "time": "600",
+    "x": "10"
+   },
+   {
+    "hs": "h21",
+    "mpCon": "50",
+    "time": "630",
+    "x": "11"
+   },
+   {
+    "hs": "h22",
+    "mpCon": "50",
+    "time": "660",
+    "x": "11"
+   },
+   {
+    "hs": "h23",
+    "mpCon": "50",
+    "time": "690",
+    "x": "12"
+   },
+   {
+    "hs": "h24",
+    "mpCon": "50",
+    "time": "720",
+    "x": "12"
+   },
+   {
+    "hs": "h25",
+    "mpCon": "50",
+    "time": "750",
+    "x": "13"
+   },
+   {
+    "hs": "h26",
+    "mpCon": "60",
+    "time": "780",
+    "x": "13"
+   },
+   {
+    "hs": "h27",
+    "mpCon": "60",
+    "time": "810",
+    "x": "14"
+   },
+   {
+    "hs": "h28",
+    "mpCon": "60",
+    "time": "840",
+    "x": "14"
+   },
+   {
+    "hs": "h29",
+    "mpCon": "60",
+    "time": "870",
+    "x": "15"
+   },
+   {
+    "hs": "h30",
+    "mpCon": "60",
+    "time": "900",
+    "x": "15"
+   }
+  ]
+ },
+ {
+  "id": 21121003,
+  "job_id": 2112,
+  "name_en": "Freeze Standing",
+  "required": {},
+  "levels": [
+   {
+    "hs": "h1",
+    "mpCon": "30",
+    "prop": "42",
+    "time": "10",
+    "x": "1"
+   },
+   {
+    "hs": "h2",
+    "mpCon": "30",
+    "prop": "44",
+    "time": "20",
+    "x": "1"
+   },
+   {
+    "hs": "h3",
+    "mpCon": "30",
+    "prop": "46",
+    "time": "30",
+    "x": "1"
+   },
+   {
+    "hs": "h4",
+    "mpCon": "30",
+    "prop": "48",
+    "time": "40",
+    "x": "1"
+   },
+   {
+    "hs": "h5",
+    "mpCon": "30",
+    "prop": "50",
+    "time": "50",
+    "x": "1"
+   },
+   {
+    "hs": "h6",
+    "mpCon": "36",
+    "prop": "52",
+    "time": "60",
+    "x": "1"
+   },
+   {
+    "hs": "h7",
+    "mpCon": "36",
+    "prop": "54",
+    "time": "70",
+    "x": "1"
+   },
+   {
+    "hs": "h8",
+    "mpCon": "36",
+    "prop": "56",
+    "time": "80",
+    "x": "1"
+   },
+   {
+    "hs": "h9",
+    "mpCon": "36",
+    "prop": "58",
+    "time": "90",
+    "x": "1"
+   },
+   {
+    "hs": "h10",
+    "mpCon": "36",
+    "prop": "60",
+    "time": "100",
+    "x": "1"
+   },
+   {
+    "hs": "h11",
+    "mpCon": "42",
+    "prop": "62",
+    "time": "110",
+    "x": "1"
+   },
+   {
+    "hs": "h12",
+    "mpCon": "42",
+    "prop": "64",
+    "time": "120",
+    "x": "1"
+   },
+   {
+    "hs": "h13",
+    "mpCon": "42",
+    "prop": "66",
+    "time": "130",
+    "x": "1"
+   },
+   {
+    "hs": "h14",
+    "mpCon": "42",
+    "prop": "68",
+    "time": "140",
+    "x": "1"
+   },
+   {
+    "hs": "h15",
+    "mpCon": "42",
+    "prop": "70",
+    "time": "150",
+    "x": "1"
+   },
+   {
+    "hs": "h16",
+    "mpCon": "48",
+    "prop": "72",
+    "time": "160",
+    "x": "1"
+   },
+   {
+    "hs": "h17",
+    "mpCon": "48",
+    "prop": "74",
+    "time": "170",
+    "x": "1"
+   },
+   {
+    "hs": "h18",
+    "mpCon": "48",
+    "prop": "76",
+    "time": "180",
+    "x": "1"
+   },
+   {
+    "hs": "h19",
+    "mpCon": "48",
+    "prop": "78",
+    "time": "190",
+    "x": "1"
+   },
+   {
+    "hs": "h20",
+    "mpCon": "48",
+    "prop": "80",
+    "time": "200",
+    "x": "1"
+   },
+   {
+    "hs": "h21",
+    "mpCon": "54",
+    "prop": "81",
+    "time": "210",
+    "x": "1"
+   },
+   {
+    "hs": "h22",
+    "mpCon": "54",
+    "prop": "82",
+    "time": "220",
+    "x": "1"
+   },
+   {
+    "hs": "h23",
+    "mpCon": "54",
+    "prop": "83",
+    "time": "230",
+    "x": "1"
+   },
+   {
+    "hs": "h24",
+    "mpCon": "54",
+    "prop": "84",
+    "time": "240",
+    "x": "1"
+   },
+   {
+    "hs": "h25",
+    "mpCon": "54",
+    "prop": "85",
+    "time": "250",
+    "x": "1"
+   },
+   {
+    "hs": "h26",
+    "mpCon": "53",
+    "prop": "86",
+    "time": "260",
+    "x": "1"
+   },
+   {
+    "hs": "h27",
+    "mpCon": "52",
+    "prop": "87",
+    "time": "270",
+    "x": "1"
+   },
+   {
+    "hs": "h28",
+    "mpCon": "51",
+    "prop": "88",
+    "time": "280",
+    "x": "1"
+   },
+   {
+    "hs": "h29",
+    "mpCon": "50",
+    "prop": "89",
+    "time": "290",
+    "x": "1"
+   },
+   {
+    "hs": "h30",
+    "mpCon": "50",
+    "prop": "90",
+    "time": "300",
+    "x": "1"
+   }
+  ]
+ },
+ {
+  "id": 21121008,
+  "job_id": 2112,
+  "name_en": "Hero's Will",
+  "required": {},
+  "levels": [
+   {
+    "cooltime": "600",
+    "hs": "h1",
+    "mpCon": "30",
+    "time": "1"
+   },
+   {
+    "cooltime": "540",
+    "hs": "h2",
+    "mpCon": "30",
+    "time": "1"
+   },
+   {
+    "cooltime": "480",
+    "hs": "h3",
+    "mpCon": "30",
+    "time": "1"
+   },
+   {
+    "cooltime": "420",
+    "hs": "h4",
+    "mpCon": "30",
+    "time": "1"
+   },
+   {
+    "cooltime": "360",
+    "hs": "h5",
+    "mpCon": "30",
+    "time": "1"
+   }
+  ]
+ }
+]

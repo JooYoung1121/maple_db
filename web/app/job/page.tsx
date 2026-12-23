@@ -424,6 +424,50 @@ const JOB_PATHS: JobPath[] = [
       },
     ],
   },
+  {
+    // 12/24 신규 직업군 — 전직 레벨·퀘스트 이름은 KMS 1.2.78(2009-07-09) 공지, 조건은 GMS v83 원작 데이터
+    // https://maplestory.nexon.com/News/Update/104 · 출시 후 확인 필요
+    id: "aran",
+    name: "아란",
+    icon: "❄️",
+    color: "blue",
+    description: "얼음 속에서 깨어난 폴암 영웅 — 12/24 출시, 아래 내용은 원작 기준이며 출시 후 확인이 필요합니다",
+    branches: [
+      {
+        name: "아란",
+        advancements: [
+          {
+            order: 1, level: 10, jobName: "아란 1차",
+            npc: "리린 → 거대한 폴암", location: "리엔",
+            quest: "'다섯 명의 영웅' → '폴암을 사용하던 영웅'",
+            skills: ["더블 스윙", "컴뱃 스텝", "콤보 어빌리티", "폴암 부스터"],
+            tip: "튜토리얼부터 리린의 퀘스트를 순서대로 진행",
+          },
+          {
+            order: 2, level: 30, jobName: "아란 2차",
+            npc: "리린 → 마하 → 대장옹", location: "리엔",
+            quest: "'무기는 주인을 기다린다' → '염원의 거울' → '최고의 무기를 찾아' (흉터곰에게서 자격의 증표 30개)",
+            skills: ["트리플 스윙", "폴암 마스터리", "콤보 스매쉬", "콤보 드레인", "바디 프레셔", "파이널 차지"],
+            tip: "파이널 스킬은 트리플 스윙 직후, 콤보 스킬은 콤보 30 이상에서 사용",
+          },
+          {
+            order: 3, level: 70, jobName: "아란 3차",
+            npc: "리린 → 마하 → 티티티", location: "리엔",
+            quest: "'무기는 주인을 귀찮게 한다' → '도둑을 잡아라!'(도둑까마귀) → '홍주옥 만들기' → '예티와의 우정'",
+            skills: ["콤보 크리티컬", "풀 스윙", "파이널 토스", "콤보 펜릴", "롤링 스핀", "스마트 넉백", "스노우 차지"],
+            tip: "풀 스윙은 Lv.70 '나인하트의 감사'까지 끝내야 배울 수 있음",
+          },
+          {
+            order: 4, level: 120, jobName: "아란 4차",
+            npc: "리린 → 마하", location: "리엔",
+            quest: "'무기는 주인에게 싸움을 건다?' → '폭주 폴암 잠재우기' (폭주한 마하 처치)",
+            skills: ["오버 스윙", "하이 마스터리", "프리즈 스탠딩", "파이널 블로우", "하이 디펜스", "콤보 템페스트", "콤보 배리어", "메이플 용사"],
+            tip: "파이널 블로우 · 하이 디펜스 · 콤보 템페스트 · 콤보 배리어는 자쿰 스킬북으로 개방",
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 /* ── 3차 전직 퀴즈 족보 ── */
@@ -557,6 +601,19 @@ export default function JobAdvancementPage() {
           <div>
             <div className="font-pixel text-sm font-bold text-amber-700 dark:text-amber-300">배틀메이지 종합 가이드</div>
             <div className="mt-1 text-xs text-dim">전체 스킬 · 마스터리북 드롭 · 원작 퀘스트 117개 · 육성 루트</div>
+          </div>
+          <span className="text-maple">바로가기 →</span>
+        </Link>
+      )}
+
+      {selectedJob === "aran" && (
+        <Link
+          href="/aran"
+          className="pixel-panel mb-6 flex items-center justify-between gap-3 p-4 transition-colors hover:border-maple"
+        >
+          <div>
+            <div className="font-pixel text-sm font-bold text-ink">아란 종합 가이드</div>
+            <div className="mt-1 text-xs text-dim">전체 스킬 · 마스터리북 드롭 · 원작 퀘스트 103개 · 류호 · 장비</div>
           </div>
           <span className="text-maple">바로가기 →</span>
         </Link>

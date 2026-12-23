@@ -264,7 +264,7 @@ export default function MapDetailPage() {
   if (!map) return <div className="text-center py-12 text-dim">맵을 찾을 수 없습니다</div>;
 
   const portalLinks = (map.portals || []).filter(
-    (p): p is Portal => Boolean(p && p.toMap && p.toMap !== 999999999)
+    (p): p is Portal => Boolean(p && p.toMap && p.toMap !== 999999999 && p.toMap !== map.id)
   );
   const totalSpawn = detail ? detail.spawns.length : null;
   const hasStructure = Boolean(detail && (detail.footholds.length > 0 || detail.spawns.length > 0));
@@ -319,6 +319,7 @@ export default function MapDetailPage() {
         <Link href={`/route?to=${map.id}`} className="px-2 py-0.5 border border-maple text-maple hover:underline">🧭 여기까지 길찾기</Link>
         <CanonDiffInfo entry={CANON_DIFFS["system.spawn-policy"]} />
         {(map.id >= 310000000 && map.id < 311000000) && <CanonDiffInfo entry={CANON_DIFFS["edelstein.data-provenance"]} />}
+        {((map.id >= 140000000 && map.id < 141000000) || (map.id >= 914000000 && map.id <= 914030000)) && <CanonDiffInfo entry={CANON_DIFFS["aran.data-provenance"]} />}
         {map.original_data_conflict && <CanonDiffInfo entry={CANON_DIFFS["data.map-id-collision"]} />}
       </div>
       <DatasetComparisonNotice type="map" className="mb-4" />
