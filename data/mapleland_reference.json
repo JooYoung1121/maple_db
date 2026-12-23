@@ -4,7 +4,7 @@
   "entities": {
     "mobs": {
       "source_url": "https://mapledb.kr/mob.php",
-      "total": 1010,
+      "total": 1018,
       "page_total": 749,
       "records": [
         {
@@ -6118,6 +6118,62 @@
           "level": 1,
           "hp": 8,
           "source_url": "https://maplestory.nexon.com/News/Update/104"
+        },
+        {
+          "id": 9400556,
+          "name_kr": "폭식 구울",
+          "level": 21,
+          "hp": 300,
+          "source_url": "https://maplelandhub.com/monster/9400556"
+        },
+        {
+          "id": 9400557,
+          "name_kr": "사이코 잭 상자",
+          "level": 30,
+          "hp": 10,
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 9400558,
+          "name_kr": "사이코 잭",
+          "level": 30,
+          "hp": 850,
+          "source_url": "https://maplelandhub.com/monster/9400558"
+        },
+        {
+          "id": 9400559,
+          "name_kr": "소필리아 인형",
+          "level": 50,
+          "hp": 2000,
+          "source_url": "https://maplelandhub.com/monster/9400559"
+        },
+        {
+          "id": 9400560,
+          "name_kr": "소필리아 인형의 머리",
+          "level": 50,
+          "hp": 1800,
+          "source_url": "https://maplelandhub.com/monster/9400560"
+        },
+        {
+          "id": 9400561,
+          "name_kr": "부두",
+          "level": 60,
+          "hp": 6800,
+          "source_url": "https://maplelandhub.com/monster/9400561"
+        },
+        {
+          "id": 9400562,
+          "name_kr": "후두",
+          "level": 60,
+          "hp": 6800,
+          "source_url": "https://maplelandhub.com/monster/9400562"
+        },
+        {
+          "id": 9400563,
+          "name_kr": "나이트메어",
+          "level": 40,
+          "hp": 1930,
+          "source_url": "https://maplelandhub.com/monster/9400563"
         }
       ]
     },
@@ -35485,7 +35541,7 @@
     },
     "maps": {
       "source_url": "https://mapledb.kr/map.php",
-      "total": 1341,
+      "total": 1389,
       "page_total": null,
       "records": [
         {
@@ -40950,12 +41006,252 @@
           "id": 914000500,
           "name_kr": "아란 튜토리얼: 피난 준비 완료",
           "source_url": "https://maplestory.nexon.com/News/Update/104"
+        },
+        {
+          "id": 610030100,
+          "name_kr": "크림슨우드 성채 공략: 성소의복도",
+          "source_url": "https://maple.land/board/notices/y71qps22nn1ze094s3rpctfh"
+        },
+        {
+          "id": 610030200,
+          "name_kr": "크림슨우드 성채 공략: 잊힌보관소",
+          "source_url": "https://maple.land/board/notices/y71qps22nn1ze094s3rpctfh"
+        },
+        {
+          "id": 610030300,
+          "name_kr": "크림슨우드 성채 공략: 민첩성의시험",
+          "source_url": "https://maple.land/board/notices/y71qps22nn1ze094s3rpctfh"
+        },
+        {
+          "id": 610030400,
+          "name_kr": "크림슨우드 성채 공략: 지혜의시험",
+          "source_url": "https://maple.land/board/notices/y71qps22nn1ze094s3rpctfh"
+        },
+        {
+          "id": 610030500,
+          "name_kr": "크림슨우드 성채 공략: 결속의시험",
+          "source_url": "https://maple.land/board/notices/y71qps22nn1ze094s3rpctfh"
+        },
+        {
+          "id": 610030510,
+          "name_kr": "크림슨우드 성채 공략: 전사통달의방",
+          "source_url": "https://maple.land/board/notices/y71qps22nn1ze094s3rpctfh"
+        },
+        {
+          "id": 610030520,
+          "name_kr": "크림슨우드 성채 공략: 마법사통달의방1",
+          "source_url": "https://maple.land/board/notices/y71qps22nn1ze094s3rpctfh"
+        },
+        {
+          "id": 610030521,
+          "name_kr": "크림슨우드 성채 공략: 마법사통달의방2",
+          "source_url": "https://maple.land/board/notices/y71qps22nn1ze094s3rpctfh"
+        },
+        {
+          "id": 610030522,
+          "name_kr": "크림슨우드 성채 공략: 마법사통달의방3",
+          "source_url": "https://maple.land/board/notices/y71qps22nn1ze094s3rpctfh"
+        },
+        {
+          "id": 610030530,
+          "name_kr": "크림슨우드 성채 공략: 도적통달의방",
+          "source_url": "https://maple.land/board/notices/y71qps22nn1ze094s3rpctfh"
+        },
+        {
+          "id": 610030540,
+          "name_kr": "크림슨우드 성채 공략: 궁수통달의방",
+          "source_url": "https://maple.land/board/notices/y71qps22nn1ze094s3rpctfh"
+        },
+        {
+          "id": 610030550,
+          "name_kr": "크림슨우드 성채 공략: 해적통달의방",
+          "source_url": "https://maple.land/board/notices/y71qps22nn1ze094s3rpctfh"
+        },
+        {
+          "id": 610030600,
+          "name_kr": "크림슨우드 성채 공략: 그랜드마스터의회의장",
+          "source_url": "https://maple.land/board/notices/y71qps22nn1ze094s3rpctfh"
+        },
+        {
+          "id": 610030700,
+          "name_kr": "크림슨우드 성채 공략: 비밀의방",
+          "source_url": "https://maple.land/board/notices/y71qps22nn1ze094s3rpctfh"
+        },
+        {
+          "id": 610030800,
+          "name_kr": "크림슨우드 성채 공략: 크림슨우드무기고",
+          "source_url": "https://maple.land/board/notices/y71qps22nn1ze094s3rpctfh"
+        },
+        {
+          "id": 682000100,
+          "name_kr": "헌티드하우스: 맨션 중앙홀",
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 682000200,
+          "name_kr": "헌티드하우스: 유령 굴뚝",
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 682000300,
+          "name_kr": "헌티드하우스: 복도",
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 682000400,
+          "name_kr": "헌티드하우스: 복도 : 잃어버린 나",
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 682000500,
+          "name_kr": "헌티드하우스: 복도 : 잃어버린 나",
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 682000600,
+          "name_kr": "헌티드하우스: 복도 : 반복되는 미로",
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 682000301,
+          "name_kr": "헌티드하우스: 소필리아의 방",
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 682000302,
+          "name_kr": "헌티드하우스: 치장실",
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 682000303,
+          "name_kr": "헌티드하우스: 서재",
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 682000304,
+          "name_kr": "헌티드하우스: 피아노방",
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 682000305,
+          "name_kr": "헌티드하우스: 장난감방",
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 682000306,
+          "name_kr": "헌티드하우스: 비어있는 방",
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 682000401,
+          "name_kr": "헌티드하우스: 소필리아의 방",
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 682000402,
+          "name_kr": "헌티드하우스: 치장실",
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 682000403,
+          "name_kr": "헌티드하우스: 서재",
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 682000404,
+          "name_kr": "헌티드하우스: 피아노방",
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 682000405,
+          "name_kr": "헌티드하우스: 장난감방",
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 682000406,
+          "name_kr": "헌티드하우스: 비어있는 방",
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 682000501,
+          "name_kr": "헌티드하우스: 소필리아의 방",
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 682000502,
+          "name_kr": "헌티드하우스: 치장실",
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 682000503,
+          "name_kr": "헌티드하우스: 서재",
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 682000504,
+          "name_kr": "헌티드하우스: 피아노방",
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 682000505,
+          "name_kr": "헌티드하우스: 장난감방",
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 682000506,
+          "name_kr": "헌티드하우스: 비어있는 방",
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 682000601,
+          "name_kr": "헌티드하우스: 소필리아의 방",
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 682000602,
+          "name_kr": "헌티드하우스: 치장실",
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 682000603,
+          "name_kr": "헌티드하우스: 서재",
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 682000604,
+          "name_kr": "헌티드하우스: 피아노방",
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 682000605,
+          "name_kr": "헌티드하우스: 장난감방",
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 682000606,
+          "name_kr": "헌티드하우스: 비어있는 방",
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 682000700,
+          "name_kr": "헌티드하우스: 호박 금고",
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 682000800,
+          "name_kr": "헌티드하우스: 도서관",
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 682000900,
+          "name_kr": "헌티드하우스: 인형공방",
+          "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
         }
       ]
     },
     "npcs": {
       "source_url": "https://mapledb.kr/npc.php",
-      "total": 861,
+      "total": 900,
       "page_total": null,
       "records": [
         {
@@ -44436,6 +44732,313 @@
           "id": 1204033,
           "name_kr": "존의 상자",
           "source_url": "https://maplestory.nexon.com/News/Update/104"
+        },
+        {
+          "id": 9201050,
+          "name_kr": "아이스버드 슬림",
+          "source_url": "https://www.itshim.dev/npc/9201050",
+          "map_ids": [
+            600000000
+          ]
+        },
+        {
+          "id": 9201051,
+          "name_kr": "존 바리케이드",
+          "source_url": "https://www.itshim.dev/npc/9201051",
+          "map_ids": [
+            600020000,
+            600000000
+          ]
+        },
+        {
+          "id": 9201052,
+          "name_kr": "폭스윗 교수",
+          "source_url": "https://www.itshim.dev/npc/9201052",
+          "map_ids": [
+            600000000
+          ]
+        },
+        {
+          "id": 9201053,
+          "name_kr": "잭 마스크",
+          "source_url": "https://www.itshim.dev/npc/9201053",
+          "map_ids": [
+            600000000
+          ]
+        },
+        {
+          "id": 9201054,
+          "name_kr": "리타 롤리스",
+          "source_url": "https://www.itshim.dev/npc/9201054",
+          "map_ids": [
+            600000000
+          ]
+        },
+        {
+          "id": 9201055,
+          "name_kr": "엘팜 골랍",
+          "source_url": "https://www.itshim.dev/npc/9201055",
+          "map_ids": [
+            600000000
+          ]
+        },
+        {
+          "id": 9201056,
+          "name_kr": "NLC 택시",
+          "source_url": "https://www.itshim.dev/npc/9201056",
+          "map_ids": [
+            600000000,
+            682000000
+          ]
+        },
+        {
+          "id": 9201057,
+          "name_kr": "벨",
+          "source_url": "https://www.itshim.dev/npc/9201057",
+          "map_ids": [
+            103000100,
+            600010001
+          ]
+        },
+        {
+          "id": 9201058,
+          "name_kr": "델피",
+          "source_url": "https://www.itshim.dev/npc/9201058",
+          "map_ids": [
+            600000000
+          ]
+        },
+        {
+          "id": 9201059,
+          "name_kr": "카일",
+          "source_url": "https://www.itshim.dev/npc/9201059",
+          "map_ids": [
+            600000000
+          ]
+        },
+        {
+          "id": 9201060,
+          "name_kr": "미키",
+          "source_url": "https://www.itshim.dev/npc/9201060",
+          "map_ids": [
+            600000000
+          ]
+        },
+        {
+          "id": 9201068,
+          "name_kr": "개찰구",
+          "source_url": "https://maple.land/board/events/q4ttzpuf0wkkougo8ip39oko",
+          "map_ids": [
+            600010001
+          ]
+        },
+        {
+          "id": 9201071,
+          "name_kr": "태양석 묘비",
+          "source_url": "https://www.itshim.dev/npc/9201071",
+          "map_ids": [
+            600020400
+          ]
+        },
+        {
+          "id": 9201072,
+          "name_kr": "월석묘비",
+          "source_url": "https://www.itshim.dev/npc/9201072",
+          "map_ids": [
+            600020500
+          ]
+        },
+        {
+          "id": 9201073,
+          "name_kr": "묘비",
+          "source_url": "https://www.itshim.dev/npc/9201073",
+          "map_ids": [
+            600020600
+          ]
+        },
+        {
+          "id": 9201083,
+          "name_kr": "글리머맨",
+          "source_url": "https://www.itshim.dev/npc/9201083",
+          "map_ids": [
+            600000000
+          ]
+        },
+        {
+          "id": 9201095,
+          "name_kr": "피오나",
+          "source_url": "https://www.itshim.dev/npc/9201095",
+          "map_ids": [
+            610010004
+          ]
+        },
+        {
+          "id": 9201096,
+          "name_kr": "잭",
+          "source_url": "https://www.itshim.dev/npc/9201096",
+          "map_ids": [
+            610020011
+          ]
+        },
+        {
+          "id": 9201097,
+          "name_kr": "조코",
+          "source_url": "https://www.itshim.dev/npc/9201097",
+          "map_ids": [
+            610010004
+          ]
+        },
+        {
+          "id": 9201098,
+          "name_kr": "루칸",
+          "source_url": "https://www.itshim.dev/npc/9201098",
+          "map_ids": [
+            610010003
+          ]
+        },
+        {
+          "id": 9201099,
+          "name_kr": "모",
+          "source_url": "https://www.itshim.dev/npc/9201099",
+          "map_ids": [
+            610010004
+          ]
+        },
+        {
+          "id": 9201100,
+          "name_kr": "태그린",
+          "source_url": "https://www.itshim.dev/npc/9201100",
+          "map_ids": [
+            610010004
+          ]
+        },
+        {
+          "id": 9201102,
+          "name_kr": "스티지맨",
+          "source_url": "https://www.itshim.dev/npc/9201102",
+          "map_ids": [
+            600000000
+          ]
+        },
+        {
+          "id": 9201103,
+          "name_kr": "리들리",
+          "source_url": "https://www.itshim.dev/npc/9201103",
+          "map_ids": [
+            610020006
+          ]
+        },
+        {
+          "id": 9201104,
+          "name_kr": "현자",
+          "source_url": "https://www.itshim.dev/npc/9201104",
+          "map_ids": [
+            610020000,
+            610020001,
+            610020004
+          ]
+        },
+        {
+          "id": 9201105,
+          "name_kr": "현자",
+          "source_url": "https://www.itshim.dev/npc/9201105",
+          "map_ids": [
+            610020000,
+            610020001,
+            610020005
+          ]
+        },
+        {
+          "id": 9201107,
+          "name_kr": "마스터 워리어",
+          "source_url": "https://www.itshim.dev/npc/9201107",
+          "map_ids": [
+            610030000
+          ]
+        },
+        {
+          "id": 9201108,
+          "name_kr": "마스터 보우맨",
+          "source_url": "https://www.itshim.dev/npc/9201108",
+          "map_ids": [
+            610030000
+          ]
+        },
+        {
+          "id": 9201109,
+          "name_kr": "마스터 메이지",
+          "source_url": "https://www.itshim.dev/npc/9201109",
+          "map_ids": [
+            610030000
+          ]
+        },
+        {
+          "id": 9201110,
+          "name_kr": "마스터 시프",
+          "source_url": "https://www.itshim.dev/npc/9201110",
+          "map_ids": [
+            610030000
+          ]
+        },
+        {
+          "id": 9201111,
+          "name_kr": "마스터 파이렛",
+          "source_url": "https://www.itshim.dev/npc/9201111",
+          "map_ids": [
+            610030000
+          ]
+        },
+        {
+          "id": 9201113,
+          "name_kr": "잭",
+          "source_url": "https://www.itshim.dev/npc/9201113",
+          "map_ids": [
+            610030020
+          ]
+        },
+        {
+          "id": 9201115,
+          "name_kr": "전투 석상",
+          "source_url": "https://maple.land/board/notices/lmbhto76aqcltrrmewfmna61",
+          "map_ids": [
+            610030600
+          ]
+        },
+        {
+          "id": 9201075,
+          "name_kr": "요원 팔콘",
+          "source_url": "https://maple.land/board/events/rdk5v4uj3nptv3v4whx13618",
+          "note": "할로윈 이벤트(2026-10-16 ~ 2026-11-14)에 나온 NPC입니다."
+        },
+        {
+          "id": 9201076,
+          "name_kr": "루드밀라",
+          "source_url": "https://maple.land/board/events/rdk5v4uj3nptv3v4whx13618",
+          "note": "할로윈 이벤트(2026-10-16 ~ 2026-11-14)에 나온 NPC입니다."
+        },
+        {
+          "id": 9201077,
+          "name_kr": "조나스 프렌더개스트",
+          "source_url": "https://maple.land/board/events/rdk5v4uj3nptv3v4whx13618",
+          "note": "할로윈 이벤트(2026-10-16 ~ 2026-11-14)에 나온 NPC입니다."
+        },
+        {
+          "id": 9201078,
+          "name_kr": "소필리아",
+          "source_url": "https://maple.land/board/events/rdk5v4uj3nptv3v4whx13618",
+          "note": "할로윈 이벤트(2026-10-16 ~ 2026-11-14)에 나온 NPC입니다."
+        },
+        {
+          "id": 9201079,
+          "name_kr": "톰 할아버지",
+          "source_url": "https://maple.land/board/events/rdk5v4uj3nptv3v4whx13618",
+          "note": "할로윈 이벤트(2026-10-16 ~ 2026-11-14)에 나온 NPC입니다."
+        },
+        {
+          "id": 9201080,
+          "name_kr": "에드먼드",
+          "source_url": "https://maple.land/board/events/rdk5v4uj3nptv3v4whx13618",
+          "note": "할로윈 이벤트(2026-10-16 ~ 2026-11-14)에 나온 NPC입니다."
         }
       ]
     },

@@ -2,7 +2,7 @@
   "source": "mapledb.kr",
   "source_url": "https://mapledb.kr/map.php",
   "fetched_at": "2026-06-05T00:33:15.507Z",
-  "total": 1182,
+  "total": 1230,
   "page_total": null,
   "maps": [
     {
@@ -4831,6 +4831,246 @@
       "id": 914000500,
       "name_kr": "아란 튜토리얼: 피난 준비 완료",
       "source_url": "https://maplestory.nexon.com/News/Update/104"
+    },
+    {
+      "id": 610030100,
+      "name_kr": "크림슨우드 성채 공략: 성소의복도",
+      "source_url": "https://maple.land/board/notices/y71qps22nn1ze094s3rpctfh"
+    },
+    {
+      "id": 610030200,
+      "name_kr": "크림슨우드 성채 공략: 잊힌보관소",
+      "source_url": "https://maple.land/board/notices/y71qps22nn1ze094s3rpctfh"
+    },
+    {
+      "id": 610030300,
+      "name_kr": "크림슨우드 성채 공략: 민첩성의시험",
+      "source_url": "https://maple.land/board/notices/y71qps22nn1ze094s3rpctfh"
+    },
+    {
+      "id": 610030400,
+      "name_kr": "크림슨우드 성채 공략: 지혜의시험",
+      "source_url": "https://maple.land/board/notices/y71qps22nn1ze094s3rpctfh"
+    },
+    {
+      "id": 610030500,
+      "name_kr": "크림슨우드 성채 공략: 결속의시험",
+      "source_url": "https://maple.land/board/notices/y71qps22nn1ze094s3rpctfh"
+    },
+    {
+      "id": 610030510,
+      "name_kr": "크림슨우드 성채 공략: 전사통달의방",
+      "source_url": "https://maple.land/board/notices/y71qps22nn1ze094s3rpctfh"
+    },
+    {
+      "id": 610030520,
+      "name_kr": "크림슨우드 성채 공략: 마법사통달의방1",
+      "source_url": "https://maple.land/board/notices/y71qps22nn1ze094s3rpctfh"
+    },
+    {
+      "id": 610030521,
+      "name_kr": "크림슨우드 성채 공략: 마법사통달의방2",
+      "source_url": "https://maple.land/board/notices/y71qps22nn1ze094s3rpctfh"
+    },
+    {
+      "id": 610030522,
+      "name_kr": "크림슨우드 성채 공략: 마법사통달의방3",
+      "source_url": "https://maple.land/board/notices/y71qps22nn1ze094s3rpctfh"
+    },
+    {
+      "id": 610030530,
+      "name_kr": "크림슨우드 성채 공략: 도적통달의방",
+      "source_url": "https://maple.land/board/notices/y71qps22nn1ze094s3rpctfh"
+    },
+    {
+      "id": 610030540,
+      "name_kr": "크림슨우드 성채 공략: 궁수통달의방",
+      "source_url": "https://maple.land/board/notices/y71qps22nn1ze094s3rpctfh"
+    },
+    {
+      "id": 610030550,
+      "name_kr": "크림슨우드 성채 공략: 해적통달의방",
+      "source_url": "https://maple.land/board/notices/y71qps22nn1ze094s3rpctfh"
+    },
+    {
+      "id": 610030600,
+      "name_kr": "크림슨우드 성채 공략: 그랜드마스터의회의장",
+      "source_url": "https://maple.land/board/notices/y71qps22nn1ze094s3rpctfh"
+    },
+    {
+      "id": 610030700,
+      "name_kr": "크림슨우드 성채 공략: 비밀의방",
+      "source_url": "https://maple.land/board/notices/y71qps22nn1ze094s3rpctfh"
+    },
+    {
+      "id": 610030800,
+      "name_kr": "크림슨우드 성채 공략: 크림슨우드무기고",
+      "source_url": "https://maple.land/board/notices/y71qps22nn1ze094s3rpctfh"
+    },
+    {
+      "id": 682000100,
+      "name_kr": "헌티드하우스: 맨션 중앙홀",
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 682000200,
+      "name_kr": "헌티드하우스: 유령 굴뚝",
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 682000300,
+      "name_kr": "헌티드하우스: 복도",
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 682000400,
+      "name_kr": "헌티드하우스: 복도 : 잃어버린 나",
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 682000500,
+      "name_kr": "헌티드하우스: 복도 : 잃어버린 나",
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 682000600,
+      "name_kr": "헌티드하우스: 복도 : 반복되는 미로",
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 682000301,
+      "name_kr": "헌티드하우스: 소필리아의 방",
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 682000302,
+      "name_kr": "헌티드하우스: 치장실",
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 682000303,
+      "name_kr": "헌티드하우스: 서재",
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 682000304,
+      "name_kr": "헌티드하우스: 피아노방",
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 682000305,
+      "name_kr": "헌티드하우스: 장난감방",
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 682000306,
+      "name_kr": "헌티드하우스: 비어있는 방",
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 682000401,
+      "name_kr": "헌티드하우스: 소필리아의 방",
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 682000402,
+      "name_kr": "헌티드하우스: 치장실",
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 682000403,
+      "name_kr": "헌티드하우스: 서재",
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 682000404,
+      "name_kr": "헌티드하우스: 피아노방",
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 682000405,
+      "name_kr": "헌티드하우스: 장난감방",
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 682000406,
+      "name_kr": "헌티드하우스: 비어있는 방",
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 682000501,
+      "name_kr": "헌티드하우스: 소필리아의 방",
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 682000502,
+      "name_kr": "헌티드하우스: 치장실",
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 682000503,
+      "name_kr": "헌티드하우스: 서재",
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 682000504,
+      "name_kr": "헌티드하우스: 피아노방",
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 682000505,
+      "name_kr": "헌티드하우스: 장난감방",
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 682000506,
+      "name_kr": "헌티드하우스: 비어있는 방",
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 682000601,
+      "name_kr": "헌티드하우스: 소필리아의 방",
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 682000602,
+      "name_kr": "헌티드하우스: 치장실",
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 682000603,
+      "name_kr": "헌티드하우스: 서재",
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 682000604,
+      "name_kr": "헌티드하우스: 피아노방",
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 682000605,
+      "name_kr": "헌티드하우스: 장난감방",
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 682000606,
+      "name_kr": "헌티드하우스: 비어있는 방",
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 682000700,
+      "name_kr": "헌티드하우스: 호박 금고",
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 682000800,
+      "name_kr": "헌티드하우스: 도서관",
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 682000900,
+      "name_kr": "헌티드하우스: 인형공방",
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
     }
   ]
 }

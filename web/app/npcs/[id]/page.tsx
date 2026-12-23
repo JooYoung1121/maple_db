@@ -48,7 +48,11 @@ export default function NpcDetailPage() {
           <div>
             <span className="text-sm text-dim">위치</span>
             <p className="font-medium">
-              {npc.map_name ? (
+              {npc.locations?.length ? (
+                npc.locations.map((m) => (
+                  <Link key={m.map_id} href={`/maps/${m.map_id}`} className="block text-maple hover:underline">{m.name}</Link>
+                ))
+              ) : npc.map_name ? (
                 <Link href={`/maps/${npc.map_id}`} className="text-maple hover:underline">{npc.map_name}</Link>
               ) : "-"}
             </p>

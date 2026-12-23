@@ -236,6 +236,7 @@ export interface Npc {
   is_shop?: number;
   dialogue?: string | null;
   found_at?: string | null;
+  locations?: { map_id: number; name: string }[];
   related_quests_detail?: { id: number; name: string; level_req: number }[];
   names_en?: NameEn[];
   name_kr?: string | null;

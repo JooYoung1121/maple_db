@@ -6,6 +6,7 @@ import json
 from crawler.db import get_connection
 from api.routes.mapleland_reference import (
     id_filter_sql,
+    npc_ids_on_map,
     require_mapleland_id,
     mapleland_ids,
     mapleland_name_kr_map,
@@ -15,11 +16,12 @@ router = APIRouter()
 
 
 def _map_display_name(value: str | None) -> str:
-    return str(value or "").split(":")[-1].strip()
+    return str(value or "").split(":", 1)[-1].strip()
 
 
 def _map_short_name(value: str | None) -> str:
-    return _map_display_name(value).replace(" ", "")
+    # 비교용이라 마지막 조각만 본다 — 지역이 붙은 이름과 안 붙은 이름을 같게 취급
+    return str(value or "").split(":")[-1].replace(" ", "")
 
 
 @router.get("/maps/filters")
@@ -210,7 +212,8 @@ def get_map(map_id: int):
 
         # NPCs on this map
         npc_filter = id_filter_sql("id", "npcs")
-        npc_conditions = ["map_id = ?"]
+        located = npc_ids_on_map(map_id)
+        npc_conditions = [f"(map_id = ? OR id IN ({','.join('?' * len(located))}))"]
         if npc_filter:
             npc_conditions.append(npc_filter)
         npc_rows = conn.execute(
@@ -220,7 +223,7 @@ def get_map(map_id: int):
                 FROM npcs
                 WHERE {' AND '.join(npc_conditions)}
                 ORDER BY COALESCE(name_kr, name)""",
-            (map_id,),
+            (map_id, *located),
         ).fetchall()
         npcs = [dict(r) for r in npc_rows]
 

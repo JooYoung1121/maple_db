@@ -2,7 +2,7 @@
   "source": "mapledb.kr",
   "source_url": "https://mapledb.kr/mob.php",
   "fetched_at": "2026-06-05T00:33:15.507Z",
-  "total": 812,
+  "total": 820,
   "page_total": 749,
   "mobs": [
     {
@@ -4928,6 +4928,62 @@
       "level": 1,
       "hp": 8,
       "source_url": "https://maplestory.nexon.com/News/Update/104"
+    },
+    {
+      "id": 9400556,
+      "name_kr": "폭식 구울",
+      "level": 21,
+      "hp": 300,
+      "source_url": "https://maplelandhub.com/monster/9400556"
+    },
+    {
+      "id": 9400557,
+      "name_kr": "사이코 잭 상자",
+      "level": 30,
+      "hp": 10,
+      "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 9400558,
+      "name_kr": "사이코 잭",
+      "level": 30,
+      "hp": 850,
+      "source_url": "https://maplelandhub.com/monster/9400558"
+    },
+    {
+      "id": 9400559,
+      "name_kr": "소필리아 인형",
+      "level": 50,
+      "hp": 2000,
+      "source_url": "https://maplelandhub.com/monster/9400559"
+    },
+    {
+      "id": 9400560,
+      "name_kr": "소필리아 인형의 머리",
+      "level": 50,
+      "hp": 1800,
+      "source_url": "https://maplelandhub.com/monster/9400560"
+    },
+    {
+      "id": 9400561,
+      "name_kr": "부두",
+      "level": 60,
+      "hp": 6800,
+      "source_url": "https://maplelandhub.com/monster/9400561"
+    },
+    {
+      "id": 9400562,
+      "name_kr": "후두",
+      "level": 60,
+      "hp": 6800,
+      "source_url": "https://maplelandhub.com/monster/9400562"
+    },
+    {
+      "id": 9400563,
+      "name_kr": "나이트메어",
+      "level": 40,
+      "hp": 1930,
+      "source_url": "https://maplelandhub.com/monster/9400563"
     }
   ]
 }

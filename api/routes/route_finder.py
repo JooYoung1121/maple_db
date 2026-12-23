@@ -4,7 +4,7 @@
 노출 맵(mapleland_reference)만 노드로 쓴다.
 포털은 양방향으로 취급한다 — maplestory.io 응답에서 일부 포털이 null로 빠지는 경우가 있어
 (예: 헤네시스 동쪽 출구) 반대편 맵의 돌아오는 포털로 빈 곳을 메우기 위해서다.
-그래서 떨어지는 구멍 같은 일방통행 길도 역방향으로 안내될 수 있다(화면에 안내).
+그래서 떨어지는 구멍 같은 일방통행 길도 역방향으로 안내될 수 있다(화면에 안내). 확인된 곳은 ONE_WAY로 막는다.
 정거장 입구 ↔ 승강장은 티켓 NPC로 넘어가므로 정기선은 양쪽 "정거장 입구" 맵끼리 잇는다.
 비용: 포털 1, NPC 즉시 이동 3, 정기선 8(평균 대기 + 탑승 시간을 맵 이동 몇 번 정도로 환산).
 """
@@ -38,7 +38,20 @@ TRANSPORTS: list[tuple[int, int, str, str]] = [
     (250000000, 251000000, "instant", "학 (NPC, 500 메소)"),
     (251000000, 230000000, "instant", "돌고래 택시 (NPC, 10,000 메소)"),
     (260000000, 261000000, "instant", "낙타 택시 (NPC, 1,500 메소)"),
+    (103000100, 600010001, "ship", "지하철 (벨에게 티켓 구매 후 개찰구 입장, 커닝시티 출발 5,000 메소)"),
+    (600000000, 682000000, "instant", "NLC 택시 (NPC)"),
 ]
+
+# 떨어지는 구멍 · 추락 포털처럼 되돌아갈 수 없는 길 (출발, 도착) — 역방향을 만들지 않는다
+ONE_WAY: set[tuple[int, int]] = {
+    (600010600, 600010200),  # 고원 → 크라키안 정글 분지
+    (610020002, 610020000),  # 산비탈 초입 → 영웅의 골짜기1
+    (610020003, 610020000),  # 힘의 길 → 영웅의 골짜기1
+    (610020004, 610020001),  # 위험의 길 → 영웅의 골짜기2
+    (682000700, 682000000),  # 호박 금고 → 헌티드하우스
+    (682000900, 682000100),  # 인형공방 → 맨션 중앙홀
+    (682000200, 682000401), (682000200, 682000601), (682000200, 682000800),  # 유령 굴뚝 → 방 · 도서관
+}
 
 _lock = threading.Lock()
 _graph: Optional[dict[int, list[tuple[int, int, str, str]]]] = None
@@ -60,7 +73,7 @@ def connected_from(graph: dict[int, list[tuple[int, int, str, str]]], start: int
 
 
 def _short(name: str) -> str:
-    return name.split(":")[-1].strip()
+    return name.split(":", 1)[-1].strip()
 
 
 def _region(name: str) -> str:
@@ -89,7 +102,8 @@ def build_graph(conn) -> dict[int, list[tuple[int, int, str, str]]]:
             name, dst = item[0], item[1]
             if dst in allowed and dst != src:
                 graph[src].append((dst, PORTAL_COST, "portal", str(name)))
-                graph[dst].append((src, PORTAL_COST, "portal", ""))
+                if (src, dst) not in ONE_WAY:
+                    graph[dst].append((src, PORTAL_COST, "portal", ""))
     for a, b, kind, label in TRANSPORTS:
         if a in allowed and b in allowed:
             cost = SHIP_COST if kind == "ship" else INSTANT_COST
