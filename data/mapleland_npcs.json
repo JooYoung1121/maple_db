@@ -2,7 +2,7 @@
   "source": "mapledb.kr",
   "source_url": "https://mapledb.kr/npc.php",
   "fetched_at": "2026-06-05T00:33:15.507Z",
-  "total": 826,
+  "total": 827,
   "page_total": null,
   "npcs": [
     {
@@ -3308,6 +3308,11 @@
     {
       "id": 9900001,
       "name_kr": "님아즐"
+    },
+    {
+      "id": 2091008,
+      "name_kr": "진진",
+      "source_url": "https://maple.land/board/notices/anm97wv2oacm6l63ilxfxz6s"
     }
   ]
 }

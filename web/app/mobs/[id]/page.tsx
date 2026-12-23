@@ -58,7 +58,7 @@ export default function MobDetailPage() {
             <h1 className="font-pixel text-2xl font-bold">
               {(() => {
                 const kr = mob.names_en?.find(n => n.source === "mapleland-current") || mob.names_en?.find(n => n.source === "kms");
-                return kr ? (
+                return kr && kr.name_en !== mob.name ? (
                   <>{kr.name_en} <span className="text-lg font-normal text-dim">({mob.name})</span></>
                 ) : mob.name;
               })()}
@@ -73,6 +73,13 @@ export default function MobDetailPage() {
         <EntityCanonDiffPanel entries={canonDiffs} />
         <DatasetComparisonNotice type="mob" className="mt-3" />
         {mob.id >= 9400253 && mob.id <= 9400273 && <NeoTokyoLink section="monsters" detail />}
+        {mob.id >= 9500143 && mob.id <= 9500154 && (
+          <p className="mt-3 text-sm text-dim">
+            크리스마스 이벤트 지역(행복한 마을 · 눈 덮인 숲) 몬스터입니다. 2027년 1월 7일 0시까지만 나옵니다.
+            레벨은 공지, HP · 경험치와 「이벤트」 표시 드롭은 <a href="https://www.youtube.com/watch?v=DSkoeJwUqDU" target="_blank" rel="noreferrer" className="text-maple underline">난동군 영상</a> 기준입니다.
+            나머지 드롭은 원작 코크타운 자료라 실제와 다를 수 있습니다.
+          </p>
+        )}
         <FieldEvidence entries={mob.field_evidence} />
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6">
           {statRows.map(([label, val]) => (

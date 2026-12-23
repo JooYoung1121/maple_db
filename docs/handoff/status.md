@@ -1,5 +1,10 @@
 # 진행 현황 (2026-11-20 Claude Code → Codex 인수인계)
 
+## 2026-12-23 v4.46.0 소다타운 · 스노우보드 드롭과 데이터 수정
+- 패치는 `scripts/patch_20261223_soda_town.py`, 이벤트 글은 `scripts/event_20261210_christmas.py`입니다. 근거와 추론은 두 파일 머리말에 있습니다.
+- 남은 것: 마스테리아(뉴 리프 시티 · 크림슨우드) 맵과 뉴 리프 시티 몬스터가 화이트리스트에 없습니다. 크림슨 무기의 전체 재료, 매버릭 Type α의 새 기타 아이템, 네오도쿄 몬스터 HP는 공개된 값이 없습니다.
+- 버섯의 성 · 커닝스퀘어 아이템은 공식으로 닫힌 지역이라 일부러 공개하지 않았습니다.
+
 ## 2026-12-20 Claude 채팅 세션 → Claude Code 인수인계
 이 절은 Claude 앱 채팅(클라우드 작업 공간)에서 한 작업을 Claude Code 세션이 이어받기 위한 기록입니다. 이어서 작업할 때는 이 절과 knowledge.md의 [project_tree_contest](knowledge.md#project-tree-contest)를 먼저 읽습니다.
 

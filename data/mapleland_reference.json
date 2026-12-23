@@ -4,7 +4,7 @@
   "entities": {
     "mobs": {
       "source_url": "https://mapledb.kr/mob.php",
-      "total": 970,
+      "total": 983,
       "page_total": 749,
       "records": [
         {
@@ -4785,75 +4785,87 @@
         },
         {
           "id": 9500143,
-          "name_kr": "코-크 돼지",
-          "level": 35,
-          "hp": 1400
+          "name_kr": "메-리 돼지",
+          "level": 38,
+          "hp": 1400,
+          "source_url": "https://maple.land/board/events/o2n8rme35zch7jvkc26dv3qn"
         },
         {
           "id": 9500144,
-          "name_kr": "코-크 달팽이",
-          "level": 10,
-          "hp": 120
+          "name_kr": "아이스 달팽이",
+          "level": 32,
+          "hp": 120,
+          "source_url": "https://maple.land/board/events/o2n8rme35zch7jvkc26dv3qn"
         },
         {
           "id": 9500145,
-          "name_kr": "코-크 씰",
-          "level": 38,
-          "hp": 1850
+          "name_kr": "아이스 스파커",
+          "level": 68,
+          "hp": 12000,
+          "source_url": "https://maple.land/board/events/o2n8rme35zch7jvkc26dv3qn"
         },
         {
           "id": 9500146,
-          "name_kr": "플레이 씰",
-          "level": 42,
-          "hp": 2250
+          "name_kr": "아이스 프리져",
+          "level": 72,
+          "hp": 15200,
+          "source_url": "https://maple.land/board/events/o2n8rme35zch7jvkc26dv3qn"
         },
         {
           "id": 9500147,
-          "name_kr": "예티와 코-크텀프",
-          "level": 70,
-          "hp": 20000
+          "name_kr": "아이스 예티와 페페",
+          "level": 94,
+          "hp": 43000,
+          "source_url": "https://maple.land/board/events/o2n8rme35zch7jvkc26dv3qn"
         },
         {
           "id": 9500148,
-          "name_kr": "이글루 터틀",
-          "level": 45,
-          "hp": 2600
+          "name_kr": "아이스 엄티",
+          "level": 75,
+          "hp": 15800,
+          "source_url": "https://maple.land/board/events/o2n8rme35zch7jvkc26dv3qn"
         },
         {
           "id": 9500149,
-          "name_kr": "코-크 골렘",
-          "level": 50,
-          "hp": 3600
+          "name_kr": "아이스 골렘",
+          "level": 82,
+          "hp": 28000,
+          "source_url": "https://maple.land/board/events/o2n8rme35zch7jvkc26dv3qn"
         },
         {
           "id": 9500150,
-          "name_kr": "아이스 골렘",
-          "level": 60,
-          "hp": 6900
+          "name_kr": "아이스 다크골렘",
+          "level": 87,
+          "hp": 36000,
+          "source_url": "https://maple.land/board/events/o2n8rme35zch7jvkc26dv3qn"
         },
         {
           "id": 9500151,
-          "name_kr": "코-크 슬라임",
-          "level": 15,
-          "hp": 240
+          "name_kr": "메-리 슬라임",
+          "level": 35,
+          "hp": 240,
+          "source_url": "https://maple.land/board/events/o2n8rme35zch7jvkc26dv3qn"
         },
         {
           "id": 9500152,
-          "name_kr": "코-크 버섯",
-          "level": 20,
-          "hp": 350
+          "name_kr": "메-리 버섯",
+          "level": 38,
+          "hp": 350,
+          "source_url": "https://maple.land/board/events/o2n8rme35zch7jvkc26dv3qn"
         },
         {
           "id": 9500153,
-          "name_kr": "코-크텀프",
-          "level": 25,
-          "hp": 560
+          "name_kr": "아이스 페페",
+          "level": 73,
+          "hp": 15500,
+          "source_url": "https://maple.land/board/events/o2n8rme35zch7jvkc26dv3qn"
         },
         {
           "id": 9500154,
-          "name_kr": "코-크텀프 라이트",
-          "level": 30,
-          "hp": 930
+          "name_kr": "아이스 다크페페",
+          "level": 78,
+          "hp": 20000,
+          "source_url": "https://maple.land/board/events/o2n8rme35zch7jvkc26dv3qn"
         },
         {
           "id": 9500155,
@@ -5488,19 +5500,19 @@
         {
           "id": 1150000,
           "name_kr": "순찰로봇",
-          "level": 14,
+          "level": 15,
           "hp": 225
         },
         {
           "id": 1150001,
           "name_kr": "이상한 이정표",
-          "level": 16,
+          "level": 17,
           "hp": 275
         },
         {
           "id": 1150002,
           "name_kr": "구렁이",
-          "level": 18,
+          "level": 19,
           "hp": 325
         },
         {
@@ -5530,7 +5542,7 @@
         {
           "id": 3150000,
           "name_kr": "안전제일",
-          "level": 31,
+          "level": 30,
           "hp": 990
         },
         {
@@ -5555,7 +5567,7 @@
           "id": 7150000,
           "name_kr": "라키",
           "level": 70,
-          "hp": 10000
+          "hp": 15000
         },
         {
           "id": 7150001,
@@ -5578,13 +5590,13 @@
         {
           "id": 7150004,
           "name_kr": "경비로봇L",
-          "level": 79,
+          "level": 78,
           "hp": 23000
         },
         {
           "id": 8105000,
           "name_kr": "라칸",
-          "level": 82,
+          "level": 83,
           "hp": 29000
         },
         {
@@ -5608,14 +5620,14 @@
         {
           "id": 8105004,
           "name_kr": "고장난 DF형 안드로이드",
-          "level": 96,
+          "level": 95,
           "hp": 57000
         },
         {
           "id": 8105005,
           "name_kr": "광석 이터",
           "level": 101,
-          "hp": 67000
+          "hp": 57000
         },
         {
           "id": 9300409,
@@ -5826,12 +5838,103 @@
           "name_kr": "이름없는 마수",
           "level": null,
           "source_url": "https://maple.land/board/notices/wm95k26ks5hjzyl47uzfpnwl"
+        },
+        {
+          "id": 9400573,
+          "name_kr": "아기 티폰",
+          "level": 10,
+          "hp": 100,
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 9400583,
+          "name_kr": "레프러콘",
+          "level": 45,
+          "hp": 2800,
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 9400587,
+          "name_kr": "팬텀 트리",
+          "level": 50,
+          "hp": 3500,
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 9400585,
+          "name_kr": "크림슨 트리",
+          "level": 50,
+          "hp": 3500,
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 9400576,
+          "name_kr": "윈드레이더",
+          "level": 70,
+          "hp": 16000,
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 9400581,
+          "name_kr": "스톰브레이커",
+          "level": 80,
+          "hp": 38000,
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 9400577,
+          "name_kr": "파이어브랜드",
+          "level": 90,
+          "hp": 21000,
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 9400580,
+          "name_kr": "엘더레이스",
+          "level": 95,
+          "hp": 51000,
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 9400574,
+          "name_kr": "티폰",
+          "level": 100,
+          "hp": 56000,
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 9400579,
+          "name_kr": "나이트섀도우",
+          "level": 100,
+          "hp": 70000,
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 9400582,
+          "name_kr": "크림슨 가디언",
+          "level": 120,
+          "hp": 120000,
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 9400549,
+          "name_kr": "머리없는 기수",
+          "level": 101,
+          "hp": 3500000,
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 9400575,
+          "name_kr": "빅풋",
+          "level": 110,
+          "hp": 32000000,
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
         }
       ]
     },
     "items": {
       "source_url": "https://mapledb.kr/item.php",
-      "total": 4439,
+      "total": 4786,
       "page_total": 3956,
       "records": [
         {
@@ -23956,37 +24059,37 @@
         },
         {
           "id": 4000209,
-          "name_kr": "코-크 슬라임의 방울",
+          "name_kr": "메-리 슬라임의 액체",
           "level": 0,
           "jobs": "not"
         },
         {
           "id": 4000210,
-          "name_kr": "코-크 돼지의 리본",
+          "name_kr": "메-리 돼지의 크리스마스 리본",
           "level": 0,
           "jobs": "not"
         },
         {
           "id": 4000211,
-          "name_kr": "코카-콜라 큐브",
+          "name_kr": "소다병 큐브",
           "level": 0,
           "jobs": "not"
         },
         {
           "id": 4000212,
-          "name_kr": "코-크플레이 큐브",
+          "name_kr": "소다 문양 큐브",
           "level": 0,
           "jobs": "not"
         },
         {
           "id": 4000213,
-          "name_kr": "코카-콜라 카드",
+          "name_kr": "소다 카드",
           "level": 0,
           "jobs": "not"
         },
         {
           "id": 4000214,
-          "name_kr": "코카-콜라 젬",
+          "name_kr": "소다 젬",
           "level": 0,
           "jobs": "not"
         },
@@ -23998,37 +24101,37 @@
         },
         {
           "id": 4000216,
-          "name_kr": "코카-콜라 캔",
+          "name_kr": "특제 소다 캔",
           "level": 0,
           "jobs": "not"
         },
         {
           "id": 4000217,
-          "name_kr": "코카-콜라 라이트 캔",
+          "name_kr": "특제 제로 소다 캔",
           "level": 0,
           "jobs": "not"
         },
         {
           "id": 4000218,
-          "name_kr": "얼음등딱지",
+          "name_kr": "아이스 엄티의 등껍질",
           "level": 0,
           "jobs": "not"
         },
         {
           "id": 4000219,
-          "name_kr": "코-크아이스 블록",
+          "name_kr": "아이스 골렘의 돌조각",
           "level": 0,
           "jobs": "not"
         },
         {
           "id": 4000220,
-          "name_kr": "아이스 블록",
+          "name_kr": "아이스 다크골렘의 돌조각",
           "level": 0,
           "jobs": "not"
         },
         {
           "id": 4000221,
-          "name_kr": "코-크 병뚜껑",
+          "name_kr": "소다 병뚜껑",
           "level": 0,
           "jobs": "not"
         },
@@ -32729,6 +32832,2088 @@
           "level": 100,
           "jobs": null,
           "source": "maplelog"
+        },
+        {
+          "id": 2290113,
+          "name_kr": "[마스터리북]속성강화 30",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2380000,
+          "name_kr": "달팽이 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2380001,
+          "name_kr": "파란 달팽이 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2380002,
+          "name_kr": "스포아 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2380003,
+          "name_kr": "스텀프 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2380004,
+          "name_kr": "빨간 달팽이 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2380005,
+          "name_kr": "슬라임 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2380006,
+          "name_kr": "돼지 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2380007,
+          "name_kr": "주황버섯 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2380008,
+          "name_kr": "다크 스텀프 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2380009,
+          "name_kr": "리본돼지 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2380010,
+          "name_kr": "옥토퍼스 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2380011,
+          "name_kr": "초록버섯 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2380012,
+          "name_kr": "버블링 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2380014,
+          "name_kr": "좌절한 초록버섯 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2380015,
+          "name_kr": "무루 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2380016,
+          "name_kr": "무루파 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2380017,
+          "name_kr": "무루피아 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2380018,
+          "name_kr": "무루무루 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2380019,
+          "name_kr": "무루쿤 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381000,
+          "name_kr": "엑스텀프 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381001,
+          "name_kr": "고스텀프 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381002,
+          "name_kr": "파란버섯 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381003,
+          "name_kr": "스티지 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381004,
+          "name_kr": "흰 모래토끼 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381005,
+          "name_kr": "갈색 모래토끼 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381006,
+          "name_kr": "주니어 네키 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381007,
+          "name_kr": "뿔버섯 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381008,
+          "name_kr": "다크 엑스텀프 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381009,
+          "name_kr": "핀붐 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381010,
+          "name_kr": "주니어 카투스 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381011,
+          "name_kr": "트릭스터 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381012,
+          "name_kr": "주니어 스톤볼 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381013,
+          "name_kr": "씨클 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381014,
+          "name_kr": "우드 마스크 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381015,
+          "name_kr": "벨라모아 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381016,
+          "name_kr": "좀비버섯 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381017,
+          "name_kr": "크라피 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381018,
+          "name_kr": "스톤 마스크 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381019,
+          "name_kr": "귀마개프릴드 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381020,
+          "name_kr": "모래 두더지 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381021,
+          "name_kr": "씨코 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381022,
+          "name_kr": "와일드보어 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381023,
+          "name_kr": "카투스 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381024,
+          "name_kr": "이블아이 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381025,
+          "name_kr": "목도리프릴드 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381026,
+          "name_kr": "버블피쉬 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381027,
+          "name_kr": "그린 트릭스터 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381028,
+          "name_kr": "로얄 카투스 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381029,
+          "name_kr": "플라워 피쉬 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381030,
+          "name_kr": "미요캐츠 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381031,
+          "name_kr": "스콜피언 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381032,
+          "name_kr": "스톤볼 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381033,
+          "name_kr": "페어리 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381034,
+          "name_kr": "브라운테니 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381035,
+          "name_kr": "크립 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381036,
+          "name_kr": "키요 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381037,
+          "name_kr": "아이스 스톤볼 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381038,
+          "name_kr": "파이어 스톤볼 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381082,
+          "name_kr": "히죽대는 고스텀프 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2381083,
+          "name_kr": "짜증내는 좀비버섯 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382000,
+          "name_kr": "처프 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382001,
+          "name_kr": "북치는 토끼 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382002,
+          "name_kr": "리게이터 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382003,
+          "name_kr": "파이어보어 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382004,
+          "name_kr": "핑크테니 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382005,
+          "name_kr": "라츠 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382006,
+          "name_kr": "리티 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382007,
+          "name_kr": "마스크피쉬 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382008,
+          "name_kr": "모래난쟁이 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382009,
+          "name_kr": "큐브슬라임 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382010,
+          "name_kr": "붉은 모래 난쟁이 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382011,
+          "name_kr": "주니어 샐리온 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382012,
+          "name_kr": "주니어 라이오너 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382013,
+          "name_kr": "주니어 그류핀 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382014,
+          "name_kr": "다크 리티 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382015,
+          "name_kr": "더키 패밀리 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382016,
+          "name_kr": "블랙 라츠 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382017,
+          "name_kr": "티키 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382018,
+          "name_kr": "커즈아이 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382019,
+          "name_kr": "주니어 레이스 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382020,
+          "name_kr": "스타픽시 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382021,
+          "name_kr": "주니어 부기 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382022,
+          "name_kr": "블록퍼스 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382023,
+          "name_kr": "주니어 페페 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382024,
+          "name_kr": "루모 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382025,
+          "name_kr": "팬더테니 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382026,
+          "name_kr": "치크세이버 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382027,
+          "name_kr": "스쿠버 페페 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382028,
+          "name_kr": "레츠 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382029,
+          "name_kr": "루팡 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382030,
+          "name_kr": "로랑 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382031,
+          "name_kr": "핑크세이버 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382032,
+          "name_kr": "크로노스 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382033,
+          "name_kr": "킹 블록퍼스 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382034,
+          "name_kr": "스카이세이버 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382035,
+          "name_kr": "주니어 씰 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382036,
+          "name_kr": "트리플 루모 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382037,
+          "name_kr": "트위터 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382038,
+          "name_kr": "장난감 목마 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382039,
+          "name_kr": "콜드아이 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382040,
+          "name_kr": "좀비루팡 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382041,
+          "name_kr": "틱톡 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382042,
+          "name_kr": "바나드 그레이 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382043,
+          "name_kr": "푸퍼 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382044,
+          "name_kr": "포이즌 푸퍼 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382045,
+          "name_kr": "별다람쥐 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382046,
+          "name_kr": "모래거인 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382047,
+          "name_kr": "플라이아이 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382048,
+          "name_kr": "로보토이 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382049,
+          "name_kr": "플래툰 크로노스 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382050,
+          "name_kr": "마티안 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382051,
+          "name_kr": "호저 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382052,
+          "name_kr": "네펜데스 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382053,
+          "name_kr": "아이언 호그 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382054,
+          "name_kr": "블록골렘 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382055,
+          "name_kr": "제타 그레이 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382056,
+          "name_kr": "프리져 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382057,
+          "name_kr": "아이언 뮤테 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382058,
+          "name_kr": "주니어 불독 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382059,
+          "name_kr": "스파커 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382060,
+          "name_kr": "흑저 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382061,
+          "name_kr": "플라티안 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382062,
+          "name_kr": "마스터 로보 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382063,
+          "name_kr": "스켈독 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382064,
+          "name_kr": "루나픽시 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382065,
+          "name_kr": "카파 드레이크 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382066,
+          "name_kr": "킹 블록골렘 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382067,
+          "name_kr": "울트라 그레이 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382068,
+          "name_kr": "월묘 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382069,
+          "name_kr": "아이언보어 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382070,
+          "name_kr": "청화사 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382071,
+          "name_kr": "홍화사 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382072,
+          "name_kr": "강화된 아이언 뮤테 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2382076,
+          "name_kr": "이끼달팽이 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383000,
+          "name_kr": "메카티안 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383001,
+          "name_kr": "엄티 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383002,
+          "name_kr": "마스터 크로노스 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383003,
+          "name_kr": "다크 네펜데스 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383004,
+          "name_kr": "롬바드 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383005,
+          "name_kr": "머미독 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383006,
+          "name_kr": "단지 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383007,
+          "name_kr": "미스릴 뮤테 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383008,
+          "name_kr": "레이스 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383009,
+          "name_kr": "클랑 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383010,
+          "name_kr": "삼단지 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383011,
+          "name_kr": "원로 그레이 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383012,
+          "name_kr": "드레이크 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383013,
+          "name_kr": "주니어 예티 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383014,
+          "name_kr": "호돌이 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383015,
+          "name_kr": "훈련용 짚인형 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383016,
+          "name_kr": "강화된 미스릴 뮤테",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383017,
+          "name_kr": "파이어봄 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383018,
+          "name_kr": "훈련용 나무인형 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383019,
+          "name_kr": "크로코 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383020,
+          "name_kr": "러스터픽시 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383021,
+          "name_kr": "샐리온 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383022,
+          "name_kr": "라이오너 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383023,
+          "name_kr": "그류핀 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383024,
+          "name_kr": "호걸 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383025,
+          "name_kr": "도라지 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383026,
+          "name_kr": "머신 MT-09 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383027,
+          "name_kr": "늙은 도라지 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383028,
+          "name_kr": "로이드 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383029,
+          "name_kr": "멜러디 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383030,
+          "name_kr": "스톤골렘 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383031,
+          "name_kr": "헥터 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383032,
+          "name_kr": "비급 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383033,
+          "name_kr": "다크 주니어 예티 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383034,
+          "name_kr": "삼미호 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383035,
+          "name_kr": "달곰 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383036,
+          "name_kr": "스켈레톤 사병 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383037,
+          "name_kr": "쿨리 좀비 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383038,
+          "name_kr": "마이너 좀비 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383039,
+          "name_kr": "다크 스톤골렘 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383040,
+          "name_kr": "화이트팽 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383041,
+          "name_kr": "천록 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383042,
+          "name_kr": "네오 휴로이드 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383043,
+          "name_kr": "믹스골렘 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383044,
+          "name_kr": "레드 드레이크 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383045,
+          "name_kr": "페페 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383046,
+          "name_kr": "깨비 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383047,
+          "name_kr": "판다곰 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383048,
+          "name_kr": "셰이드 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383049,
+          "name_kr": "선인인형 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383056,
+          "name_kr": "트리로드 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383057,
+          "name_kr": "이끼버섯 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383058,
+          "name_kr": "원시멧돼지 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2383059,
+          "name_kr": "스톤버그 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384000,
+          "name_kr": "버피 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384001,
+          "name_kr": "와일드 카고 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384002,
+          "name_kr": "원공 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384003,
+          "name_kr": "스켈레톤 장교 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384004,
+          "name_kr": "소울테니 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384005,
+          "name_kr": "주니어 루이넬 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384006,
+          "name_kr": "아이스 드레이크 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384007,
+          "name_kr": "다크 페페 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384008,
+          "name_kr": "게비알 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384009,
+          "name_kr": "예티 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384010,
+          "name_kr": "리치 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384011,
+          "name_kr": "호문 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384012,
+          "name_kr": "레이지 버피 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384013,
+          "name_kr": "묘선 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384014,
+          "name_kr": "마스터 소울테니 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384015,
+          "name_kr": "다크 드레이크 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384016,
+          "name_kr": "다크예티 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384017,
+          "name_kr": "크루 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384018,
+          "name_kr": "사이티 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384019,
+          "name_kr": "클라크 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384020,
+          "name_kr": "타우로마시스 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384021,
+          "name_kr": "노란 왕도깨비 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384022,
+          "name_kr": "파란 왕도깨비 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384023,
+          "name_kr": "초록 왕도깨비 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384024,
+          "name_kr": "레쉬 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384025,
+          "name_kr": "캡틴 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384026,
+          "name_kr": "불독 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384027,
+          "name_kr": "비틀 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384028,
+          "name_kr": "호브 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384029,
+          "name_kr": "스켈레톤 지휘관 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384030,
+          "name_kr": "루이넬 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384031,
+          "name_kr": "호문쿨루 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384032,
+          "name_kr": "버푼 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384033,
+          "name_kr": "다크 레쉬 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384034,
+          "name_kr": "D.로이 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384035,
+          "name_kr": "웨어울프 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384036,
+          "name_kr": "타우로스피어 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384037,
+          "name_kr": "설산의 마녀 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384038,
+          "name_kr": "자동 경비시스템 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384039,
+          "name_kr": "선비귀신 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2384040,
+          "name_kr": "루루모 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2385000,
+          "name_kr": "다크 클라크 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2385001,
+          "name_kr": "듀얼 비틀 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2385002,
+          "name_kr": "핀호브 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2385003,
+          "name_kr": "딥 버푼 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2385004,
+          "name_kr": "예티와 페페 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2385005,
+          "name_kr": "헹키 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2385006,
+          "name_kr": "라이칸스로프 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2385007,
+          "name_kr": "하프 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2385008,
+          "name_kr": "호문스큘러 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2385009,
+          "name_kr": "다크 예티와 페페 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2385010,
+          "name_kr": "파이렛 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2385011,
+          "name_kr": "블러드 하프 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2385012,
+          "name_kr": "데스테니 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2385013,
+          "name_kr": "망둥이 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2385014,
+          "name_kr": "버크 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2385015,
+          "name_kr": "듀얼 파이렛 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2385016,
+          "name_kr": "검은 켄타우로스 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2385017,
+          "name_kr": "붉은 켄타우로스 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2385018,
+          "name_kr": "푸른 켄타우로스 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2385019,
+          "name_kr": "듀얼 버크 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2385020,
+          "name_kr": "마스터 데스테니 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2385021,
+          "name_kr": "파이어독 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2385022,
+          "name_kr": "블루 드래곤터틀 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2385023,
+          "name_kr": "디트와 로이 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2385025,
+          "name_kr": "시간의 눈 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2386000,
+          "name_kr": "본 피쉬 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2386001,
+          "name_kr": "레드 드래곤터틀 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2386002,
+          "name_kr": "바이킹 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2386003,
+          "name_kr": "스퀴드 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2386004,
+          "name_kr": "팬텀워치 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2386005,
+          "name_kr": "리스튼 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2386006,
+          "name_kr": "브레스튼 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2386007,
+          "name_kr": "리셀 스퀴드 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2386008,
+          "name_kr": "레드 와이번 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2386009,
+          "name_kr": "기간틱 바이킹 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2386010,
+          "name_kr": "G.팬텀워치 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2386011,
+          "name_kr": "그린 코니언 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2386012,
+          "name_kr": "샤크 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2386013,
+          "name_kr": "블루 와이번 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2386014,
+          "name_kr": "콜드샤크 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2386015,
+          "name_kr": "다크 와이번 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2386016,
+          "name_kr": "다크 코니언 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2386017,
+          "name_kr": "뉴트주니어 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2386021,
+          "name_kr": "추억의 사제 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2386022,
+          "name_kr": "추억의 신관 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2386023,
+          "name_kr": "추억의 수호병 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2386024,
+          "name_kr": "추억의 수호대장 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2387000,
+          "name_kr": "게이트키퍼 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2387001,
+          "name_kr": "타나토스 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2387002,
+          "name_kr": "스켈레곤 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2387003,
+          "name_kr": "스켈로스 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2387004,
+          "name_kr": "네스트골렘 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2387006,
+          "name_kr": "후회의 사제 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2387007,
+          "name_kr": "후회의 신관 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2387008,
+          "name_kr": "후회의 수호병 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2387009,
+          "name_kr": "후회의 수호대장 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2387010,
+          "name_kr": "망각의 사제 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2387011,
+          "name_kr": "망각의 신관 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2387012,
+          "name_kr": "망각의 수호병 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2387013,
+          "name_kr": "망각의 수호대장 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388000,
+          "name_kr": "마노 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388001,
+          "name_kr": "킹슬라임 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388002,
+          "name_kr": "파우스트 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388003,
+          "name_kr": "킹크랑 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388004,
+          "name_kr": "알리샤르 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388005,
+          "name_kr": "타이머 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388006,
+          "name_kr": "머쉬맘 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388007,
+          "name_kr": "다일 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388008,
+          "name_kr": "좀비머쉬맘 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388009,
+          "name_kr": "구미호 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388010,
+          "name_kr": "태륜 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388011,
+          "name_kr": "데비존 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388012,
+          "name_kr": "파파 픽시 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388013,
+          "name_kr": "요괴선사 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388014,
+          "name_kr": "프랑켄 로이드 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388015,
+          "name_kr": "엘리쟈 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388016,
+          "name_kr": "스노우맨 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388017,
+          "name_kr": "크림슨 발록 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388018,
+          "name_kr": "마뇽 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388019,
+          "name_kr": "그리프 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388020,
+          "name_kr": "피아누스 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388021,
+          "name_kr": "에레고스 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388022,
+          "name_kr": "파풀라투스 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388023,
+          "name_kr": "자쿰 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388024,
+          "name_kr": "혼테일 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388025,
+          "name_kr": "스텀피 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388026,
+          "name_kr": "주니어발록 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388027,
+          "name_kr": "루돌프 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388028,
+          "name_kr": "꼬마 눈사람 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388029,
+          "name_kr": "데우 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388030,
+          "name_kr": "세르프 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388031,
+          "name_kr": "제노 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388032,
+          "name_kr": "키메라 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388033,
+          "name_kr": "레비아탄 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388039,
+          "name_kr": "포이즌 골렘 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388040,
+          "name_kr": "도도 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388041,
+          "name_kr": "릴리노흐 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388042,
+          "name_kr": "라이카 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388043,
+          "name_kr": "핑크빈 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388046,
+          "name_kr": "무공 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 2388053,
+          "name_kr": "블루 머쉬맘 카드",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 4007000,
+          "name_kr": "마법의 가루(갈색)",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 4007001,
+          "name_kr": "마법의 가루(흰색)",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 4007002,
+          "name_kr": "마법의 가루(파랑)",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 4007003,
+          "name_kr": "마법의 가루(초록)",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 4007004,
+          "name_kr": "마법의 가루(노랑)",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 4007005,
+          "name_kr": "마법의 가루(보라)",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 4007006,
+          "name_kr": "마법의 가루(빨강)",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 4007007,
+          "name_kr": "마법의 가루(검정)",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 4130018,
+          "name_kr": "투구 제작의 촉진제",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 4130019,
+          "name_kr": "상의 제작의 촉진제",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 4130020,
+          "name_kr": "하의 제작의 촉진제",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 4130021,
+          "name_kr": "전신 갑옷 제작의 촉진제",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 4130022,
+          "name_kr": "방패 제작의 촉진제",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 4032004,
+          "name_kr": "진홍색 장작",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 4032005,
+          "name_kr": "티폰의 깃털",
+          "level": 0,
+          "jobs": "not"
+        },
+        {
+          "id": 4032012,
+          "name_kr": "크림슨 하트",
+          "level": 0,
+          "jobs": "not"
         }
       ]
     },
@@ -37744,7 +39929,7 @@
     },
     "npcs": {
       "source_url": "https://mapledb.kr/npc.php",
-      "total": 826,
+      "total": 827,
       "page_total": null,
       "records": [
         {
@@ -41050,6 +43235,11 @@
         {
           "id": 2085003,
           "name_kr": "드래곤 라이더"
+        },
+        {
+          "id": 2091008,
+          "name_kr": "진진",
+          "source_url": "https://maple.land/board/notices/anm97wv2oacm6l63ilxfxz6s"
         }
       ]
     },
