@@ -19,7 +19,7 @@ interface BimaePost {
 }
 
 const JOB_GROUPS: { group: string; jobs: string[] }[] = [
-  { group: "전사", jobs: ["히어로", "팔라딘", "다크나이트"] },
+  { group: "전사", jobs: ["히어로", "팔라딘", "다크나이트", "아란"] },
   { group: "마법사", jobs: ["불독 (F/P)", "썬콜 (I/L)", "비숍"] },
   { group: "궁수", jobs: ["보우마스터", "신궁"] },
   { group: "도적", jobs: ["나이트로드", "섀도어"] },

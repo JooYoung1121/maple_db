@@ -994,6 +994,10 @@ def apply_mapleland_overrides(conn: sqlite3.Connection, override_path: Path | No
             )
             if cursor.rowcount > 0:
                 applied[table] += 1
+    # 라이브의 mobs.is_hidden 은 시드로 덮이지 않는다 → 새로 공개하는 숨김 몬스터만 여기서 푼다
+    if "mobs" in existing_tables and any(r[1] == "is_hidden" for r in conn.execute("PRAGMA table_info(mobs)")):
+        conn.executemany("UPDATE mobs SET is_hidden=0 WHERE id=? AND is_hidden=1",
+                         [(int(i),) for i in payload.get("visible_mobs", [])])
     conn.commit()
     return applied
 

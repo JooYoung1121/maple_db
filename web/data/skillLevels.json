@@ -1303,6 +1303,1734 @@
    }
   ]
  },
+ "더블 스윙": {
+  "sourceId": 21000002,
+  "maxLevel": 20,
+  "levels": [
+   {
+    "damage": 102.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 104.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 106.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 108.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 110.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 112.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 114.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 116.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 118.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 120.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 122.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 124.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 126.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 128.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 130.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 132.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 134.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 136.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 138.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 140.0,
+    "hits": 1,
+    "mobs": 12
+   }
+  ]
+ },
+ "트리플 스윙": {
+  "sourceId": 21100001,
+  "maxLevel": 20,
+  "levels": [
+   {
+    "damage": 193.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 196.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 199.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 202.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 205.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 208.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 211.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 214.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 217.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 220.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 223.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 226.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 229.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 232.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 235.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 238.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 241.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 244.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 247.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 250.0,
+    "hits": 1,
+    "mobs": 12
+   }
+  ]
+ },
+ "더블 스윙 (풀 스윙)": {
+  "sourceId": 21110002,
+  "maxLevel": 20,
+  "levels": [
+   {
+    "damage": 72.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 74.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 76.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 78.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 80.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 82.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 84.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 86.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 88.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 90.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 92.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 94.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 96.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 98.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 100.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 102.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 104.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 106.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 108.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 110.0,
+    "hits": 2,
+    "mobs": 12
+   }
+  ]
+ },
+ "트리플 스윙 (풀 스윙)": {
+  "sourceId": 21110002,
+  "maxLevel": 20,
+  "levels": [
+   {
+    "damage": 274.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 278.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 282.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 286.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 290.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 294.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 298.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 302.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 306.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 310.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 314.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 318.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 322.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 326.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 330.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 334.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 338.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 342.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 346.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 350.0,
+    "hits": 1,
+    "mobs": 12
+   }
+  ]
+ },
+ "더블 스윙 (오버 스윙)": {
+  "sourceId": 21120002,
+  "maxLevel": 30,
+  "levels": [
+   {
+    "damage": 112.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 114.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 116.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 118.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 120.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 122.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 124.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 126.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 128.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 130.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 132.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 134.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 136.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 138.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 140.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 142.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 144.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 146.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 148.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 150.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 152.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 154.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 156.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 158.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 160.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 162.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 164.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 166.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 168.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 170.0,
+    "hits": 2,
+    "mobs": 12
+   }
+  ]
+ },
+ "트리플 스윙 (오버 스윙)": {
+  "sourceId": 21120002,
+  "maxLevel": 30,
+  "levels": [
+   {
+    "damage": 186.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 188.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 189.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 191.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 192.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 194.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 195.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 197.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 198.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 200.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 202.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 204.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 206.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 208.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 210.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 212.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 214.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 216.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 218.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 220.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 222.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 224.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 226.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 228.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 230.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 232.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 234.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 236.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 238.0,
+    "hits": 2,
+    "mobs": 12
+   },
+   {
+    "damage": 240.0,
+    "hits": 2,
+    "mobs": 12
+   }
+  ]
+ },
+ "파이널 차지": {
+  "sourceId": 21100002,
+  "maxLevel": 30,
+  "levels": [
+   {
+    "damage": 50.0,
+    "hits": 1,
+    "mobs": 5
+   },
+   {
+    "damage": 51.0,
+    "hits": 1,
+    "mobs": 5
+   },
+   {
+    "damage": 52.0,
+    "hits": 1,
+    "mobs": 5
+   },
+   {
+    "damage": 53.0,
+    "hits": 1,
+    "mobs": 5
+   },
+   {
+    "damage": 54.0,
+    "hits": 1,
+    "mobs": 6
+   },
+   {
+    "damage": 55.0,
+    "hits": 1,
+    "mobs": 6
+   },
+   {
+    "damage": 56.0,
+    "hits": 1,
+    "mobs": 6
+   },
+   {
+    "damage": 57.0,
+    "hits": 1,
+    "mobs": 6
+   },
+   {
+    "damage": 58.0,
+    "hits": 1,
+    "mobs": 7
+   },
+   {
+    "damage": 59.0,
+    "hits": 1,
+    "mobs": 7
+   },
+   {
+    "damage": 60.0,
+    "hits": 1,
+    "mobs": 7
+   },
+   {
+    "damage": 61.0,
+    "hits": 1,
+    "mobs": 7
+   },
+   {
+    "damage": 62.0,
+    "hits": 1,
+    "mobs": 8
+   },
+   {
+    "damage": 63.0,
+    "hits": 1,
+    "mobs": 8
+   },
+   {
+    "damage": 64.0,
+    "hits": 1,
+    "mobs": 8
+   },
+   {
+    "damage": 65.0,
+    "hits": 1,
+    "mobs": 8
+   },
+   {
+    "damage": 66.0,
+    "hits": 1,
+    "mobs": 9
+   },
+   {
+    "damage": 67.0,
+    "hits": 1,
+    "mobs": 9
+   },
+   {
+    "damage": 68.0,
+    "hits": 1,
+    "mobs": 9
+   },
+   {
+    "damage": 70.0,
+    "hits": 1,
+    "mobs": 9
+   },
+   {
+    "damage": 72.0,
+    "hits": 1,
+    "mobs": 10
+   },
+   {
+    "damage": 74.0,
+    "hits": 1,
+    "mobs": 10
+   },
+   {
+    "damage": 76.0,
+    "hits": 1,
+    "mobs": 10
+   },
+   {
+    "damage": 78.0,
+    "hits": 1,
+    "mobs": 10
+   },
+   {
+    "damage": 80.0,
+    "hits": 1,
+    "mobs": 11
+   },
+   {
+    "damage": 82.0,
+    "hits": 1,
+    "mobs": 11
+   },
+   {
+    "damage": 84.0,
+    "hits": 1,
+    "mobs": 11
+   },
+   {
+    "damage": 86.0,
+    "hits": 1,
+    "mobs": 11
+   },
+   {
+    "damage": 88.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 90.0,
+    "hits": 1,
+    "mobs": 12
+   }
+  ]
+ },
+ "파이널 토스": {
+  "sourceId": 21110003,
+  "maxLevel": 30,
+  "levels": [
+   {
+    "damage": 52.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 54.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 56.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 58.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 60.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 62.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 64.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 66.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 68.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 70.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 72.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 74.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 76.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 78.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 80.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 82.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 84.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 86.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 88.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 90.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 92.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 94.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 96.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 98.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 100.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 102.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 104.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 106.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 108.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 110.0,
+    "hits": 1,
+    "mobs": 12
+   }
+  ]
+ },
+ "파이널 블로우": {
+  "sourceId": 21120005,
+  "maxLevel": 30,
+  "levels": [
+   {
+    "damage": 410.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 420.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 430.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 440.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 450.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 460.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 470.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 480.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 490.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 500.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 510.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 520.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 530.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 540.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 550.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 560.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 570.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 580.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 590.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 600.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 610.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 620.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 630.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 640.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 650.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 660.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 670.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 680.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 690.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 700.0,
+    "hits": 1,
+    "mobs": 12
+   }
+  ]
+ },
+ "롤링 스핀": {
+  "sourceId": 21110006,
+  "maxLevel": 20,
+  "levels": [
+   {
+    "damage": 44.0,
+    "hits": 1,
+    "mobs": 4
+   },
+   {
+    "damage": 48.0,
+    "hits": 1,
+    "mobs": 4
+   },
+   {
+    "damage": 52.0,
+    "hits": 1,
+    "mobs": 4
+   },
+   {
+    "damage": 56.0,
+    "hits": 1,
+    "mobs": 4
+   },
+   {
+    "damage": 60.0,
+    "hits": 1,
+    "mobs": 6
+   },
+   {
+    "damage": 64.0,
+    "hits": 1,
+    "mobs": 6
+   },
+   {
+    "damage": 68.0,
+    "hits": 1,
+    "mobs": 6
+   },
+   {
+    "damage": 72.0,
+    "hits": 1,
+    "mobs": 6
+   },
+   {
+    "damage": 76.0,
+    "hits": 1,
+    "mobs": 8
+   },
+   {
+    "damage": 80.0,
+    "hits": 1,
+    "mobs": 8
+   },
+   {
+    "damage": 84.0,
+    "hits": 1,
+    "mobs": 8
+   },
+   {
+    "damage": 88.0,
+    "hits": 1,
+    "mobs": 8
+   },
+   {
+    "damage": 92.0,
+    "hits": 1,
+    "mobs": 10
+   },
+   {
+    "damage": 96.0,
+    "hits": 1,
+    "mobs": 10
+   },
+   {
+    "damage": 100.0,
+    "hits": 1,
+    "mobs": 10
+   },
+   {
+    "damage": 104.0,
+    "hits": 1,
+    "mobs": 10
+   },
+   {
+    "damage": 108.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 112.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 116.0,
+    "hits": 1,
+    "mobs": 12
+   },
+   {
+    "damage": 120.0,
+    "hits": 1,
+    "mobs": 12
+   }
+  ]
+ },
+ "콤보 스매쉬": {
+  "sourceId": 21100004,
+  "maxLevel": 20,
+  "levels": [
+   {
+    "damage": 320.0,
+    "hits": 1,
+    "mobs": 4
+   },
+   {
+    "damage": 340.0,
+    "hits": 1,
+    "mobs": 4
+   },
+   {
+    "damage": 360.0,
+    "hits": 1,
+    "mobs": 4
+   },
+   {
+    "damage": 380.0,
+    "hits": 1,
+    "mobs": 4
+   },
+   {
+    "damage": 400.0,
+    "hits": 1,
+    "mobs": 5
+   },
+   {
+    "damage": 420.0,
+    "hits": 1,
+    "mobs": 5
+   },
+   {
+    "damage": 440.0,
+    "hits": 1,
+    "mobs": 5
+   },
+   {
+    "damage": 460.0,
+    "hits": 1,
+    "mobs": 6
+   },
+   {
+    "damage": 480.0,
+    "hits": 1,
+    "mobs": 6
+   },
+   {
+    "damage": 500.0,
+    "hits": 1,
+    "mobs": 6
+   },
+   {
+    "damage": 520.0,
+    "hits": 1,
+    "mobs": 7
+   },
+   {
+    "damage": 540.0,
+    "hits": 1,
+    "mobs": 7
+   },
+   {
+    "damage": 560.0,
+    "hits": 1,
+    "mobs": 7
+   },
+   {
+    "damage": 580.0,
+    "hits": 1,
+    "mobs": 8
+   },
+   {
+    "damage": 600.0,
+    "hits": 1,
+    "mobs": 8
+   },
+   {
+    "damage": 620.0,
+    "hits": 1,
+    "mobs": 8
+   },
+   {
+    "damage": 640.0,
+    "hits": 1,
+    "mobs": 9
+   },
+   {
+    "damage": 660.0,
+    "hits": 1,
+    "mobs": 9
+   },
+   {
+    "damage": 680.0,
+    "hits": 1,
+    "mobs": 9
+   },
+   {
+    "damage": 700.0,
+    "hits": 1,
+    "mobs": 10
+   }
+  ]
+ },
+ "콤보 펜릴": {
+  "sourceId": 21110004,
+  "maxLevel": 30,
+  "levels": [
+   {
+    "damage": 510.0,
+    "hits": 2,
+    "mobs": 4
+   },
+   {
+    "damage": 520.0,
+    "hits": 2,
+    "mobs": 4
+   },
+   {
+    "damage": 530.0,
+    "hits": 2,
+    "mobs": 4
+   },
+   {
+    "damage": 540.0,
+    "hits": 2,
+    "mobs": 4
+   },
+   {
+    "damage": 550.0,
+    "hits": 2,
+    "mobs": 4
+   },
+   {
+    "damage": 560.0,
+    "hits": 2,
+    "mobs": 5
+   },
+   {
+    "damage": 570.0,
+    "hits": 2,
+    "mobs": 5
+   },
+   {
+    "damage": 580.0,
+    "hits": 2,
+    "mobs": 5
+   },
+   {
+    "damage": 590.0,
+    "hits": 2,
+    "mobs": 5
+   },
+   {
+    "damage": 600.0,
+    "hits": 2,
+    "mobs": 5
+   },
+   {
+    "damage": 610.0,
+    "hits": 2,
+    "mobs": 6
+   },
+   {
+    "damage": 620.0,
+    "hits": 2,
+    "mobs": 6
+   },
+   {
+    "damage": 630.0,
+    "hits": 2,
+    "mobs": 6
+   },
+   {
+    "damage": 640.0,
+    "hits": 2,
+    "mobs": 6
+   },
+   {
+    "damage": 650.0,
+    "hits": 2,
+    "mobs": 6
+   },
+   {
+    "damage": 660.0,
+    "hits": 2,
+    "mobs": 7
+   },
+   {
+    "damage": 670.0,
+    "hits": 2,
+    "mobs": 7
+   },
+   {
+    "damage": 680.0,
+    "hits": 2,
+    "mobs": 7
+   },
+   {
+    "damage": 690.0,
+    "hits": 2,
+    "mobs": 7
+   },
+   {
+    "damage": 700.0,
+    "hits": 2,
+    "mobs": 7
+   },
+   {
+    "damage": 710.0,
+    "hits": 2,
+    "mobs": 8
+   },
+   {
+    "damage": 720.0,
+    "hits": 2,
+    "mobs": 8
+   },
+   {
+    "damage": 730.0,
+    "hits": 2,
+    "mobs": 8
+   },
+   {
+    "damage": 740.0,
+    "hits": 2,
+    "mobs": 8
+   },
+   {
+    "damage": 750.0,
+    "hits": 2,
+    "mobs": 8
+   },
+   {
+    "damage": 760.0,
+    "hits": 2,
+    "mobs": 9
+   },
+   {
+    "damage": 770.0,
+    "hits": 2,
+    "mobs": 9
+   },
+   {
+    "damage": 780.0,
+    "hits": 2,
+    "mobs": 9
+   },
+   {
+    "damage": 790.0,
+    "hits": 2,
+    "mobs": 9
+   },
+   {
+    "damage": 800.0,
+    "hits": 2,
+    "mobs": 10
+   }
+  ]
+ },
+ "콤보 템페스트": {
+  "sourceId": 21120006,
+  "maxLevel": 30,
+  "levels": [
+   {
+    "damage": 1210.0,
+    "hits": 4,
+    "mobs": 15
+   },
+   {
+    "damage": 1220.0,
+    "hits": 4,
+    "mobs": 15
+   },
+   {
+    "damage": 1230.0,
+    "hits": 4,
+    "mobs": 15
+   },
+   {
+    "damage": 1240.0,
+    "hits": 4,
+    "mobs": 15
+   },
+   {
+    "damage": 1250.0,
+    "hits": 4,
+    "mobs": 15
+   },
+   {
+    "damage": 1260.0,
+    "hits": 4,
+    "mobs": 15
+   },
+   {
+    "damage": 1270.0,
+    "hits": 4,
+    "mobs": 15
+   },
+   {
+    "damage": 1280.0,
+    "hits": 4,
+    "mobs": 15
+   },
+   {
+    "damage": 1290.0,
+    "hits": 4,
+    "mobs": 15
+   },
+   {
+    "damage": 1300.0,
+    "hits": 4,
+    "mobs": 15
+   },
+   {
+    "damage": 1310.0,
+    "hits": 4,
+    "mobs": 15
+   },
+   {
+    "damage": 1320.0,
+    "hits": 4,
+    "mobs": 15
+   },
+   {
+    "damage": 1330.0,
+    "hits": 4,
+    "mobs": 15
+   },
+   {
+    "damage": 1340.0,
+    "hits": 4,
+    "mobs": 15
+   },
+   {
+    "damage": 1350.0,
+    "hits": 4,
+    "mobs": 15
+   },
+   {
+    "damage": 1360.0,
+    "hits": 4,
+    "mobs": 15
+   },
+   {
+    "damage": 1370.0,
+    "hits": 4,
+    "mobs": 15
+   },
+   {
+    "damage": 1380.0,
+    "hits": 4,
+    "mobs": 15
+   },
+   {
+    "damage": 1390.0,
+    "hits": 4,
+    "mobs": 15
+   },
+   {
+    "damage": 1400.0,
+    "hits": 4,
+    "mobs": 15
+   },
+   {
+    "damage": 1410.0,
+    "hits": 4,
+    "mobs": 15
+   },
+   {
+    "damage": 1420.0,
+    "hits": 4,
+    "mobs": 15
+   },
+   {
+    "damage": 1430.0,
+    "hits": 4,
+    "mobs": 15
+   },
+   {
+    "damage": 1440.0,
+    "hits": 4,
+    "mobs": 15
+   },
+   {
+    "damage": 1450.0,
+    "hits": 4,
+    "mobs": 15
+   },
+   {
+    "damage": 1460.0,
+    "hits": 4,
+    "mobs": 15
+   },
+   {
+    "damage": 1470.0,
+    "hits": 4,
+    "mobs": 15
+   },
+   {
+    "damage": 1480.0,
+    "hits": 4,
+    "mobs": 15
+   },
+   {
+    "damage": 1490.0,
+    "hits": 4,
+    "mobs": 15
+   },
+   {
+    "damage": 1500.0,
+    "hits": 4,
+    "mobs": 15
+   }
+  ]
+ },
  "파이어 에로우": {
   "sourceId": 2101004,
   "maxLevel": 30,

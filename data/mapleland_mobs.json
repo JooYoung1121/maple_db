@@ -2,7 +2,7 @@
   "source": "mapledb.kr",
   "source_url": "https://mapledb.kr/mob.php",
   "fetched_at": "2026-06-05T00:33:15.507Z",
-  "total": 795,
+  "total": 812,
   "page_total": 749,
   "mobs": [
     {
@@ -4809,6 +4809,125 @@
       "level": 30,
       "hp": 950,
       "source_url": "https://peak.nexon.com/post/552"
+    },
+    {
+      "id": 9001012,
+      "name_kr": "흉터곰",
+      "level": 35,
+      "hp": 800,
+      "source_url": "https://maplestory.nexon.com/News/Update/104"
+    },
+    {
+      "id": 9001013,
+      "name_kr": "도둑까마귀",
+      "level": 80,
+      "hp": 150000,
+      "source_url": "https://maplestory.nexon.com/News/Update/104"
+    },
+    {
+      "id": 9001014,
+      "name_kr": "폭주한 마하",
+      "level": 140,
+      "hp": 3000000,
+      "source_url": "https://maplestory.nexon.com/News/Update/104"
+    },
+    {
+      "id": 9300274,
+      "name_kr": "시니컬한 주황버섯",
+      "level": 8,
+      "hp": 80,
+      "source_url": "https://maplestory.nexon.com/News/Update/104"
+    },
+    {
+      "id": 9300341,
+      "name_kr": "수련용 슬라임",
+      "level": 6,
+      "hp": 50,
+      "source_url": "https://maplestory.nexon.com/News/Update/104"
+    },
+    {
+      "id": 9300342,
+      "name_kr": "수련용 주황버섯",
+      "level": 8,
+      "hp": 80,
+      "source_url": "https://maplestory.nexon.com/News/Update/104"
+    },
+    {
+      "id": 9300343,
+      "name_kr": "수련용 돼지",
+      "level": 7,
+      "hp": 75,
+      "source_url": "https://maplestory.nexon.com/News/Update/104"
+    },
+    {
+      "id": 9300344,
+      "name_kr": "인형사",
+      "level": 28,
+      "hp": 8000,
+      "source_url": "https://maplestory.nexon.com/News/Update/104"
+    },
+    {
+      "id": 9300345,
+      "name_kr": "인형사",
+      "level": 31,
+      "hp": 12000,
+      "source_url": "https://maplestory.nexon.com/News/Update/104"
+    },
+    {
+      "id": 9300346,
+      "name_kr": "인형사",
+      "level": 37,
+      "hp": 20000,
+      "source_url": "https://maplestory.nexon.com/News/Update/104"
+    },
+    {
+      "id": 9300347,
+      "name_kr": "거대 네펜데스",
+      "level": 45,
+      "hp": 5000,
+      "source_url": "https://maplestory.nexon.com/News/Update/104"
+    },
+    {
+      "id": 9300348,
+      "name_kr": "거인",
+      "level": 45,
+      "hp": 25000,
+      "source_url": "https://maplestory.nexon.com/News/Update/104"
+    },
+    {
+      "id": 9300350,
+      "name_kr": "무공의 분신",
+      "level": 54,
+      "hp": 22000,
+      "source_url": "https://maplestory.nexon.com/News/Update/104"
+    },
+    {
+      "id": 9300351,
+      "name_kr": "그림자 무사",
+      "level": 54,
+      "hp": 44000,
+      "source_url": "https://maplestory.nexon.com/News/Update/104"
+    },
+    {
+      "id": 9300354,
+      "name_kr": "부하 늑대",
+      "level": 150,
+      "hp": 100000,
+      "source_url": "https://maplestory.nexon.com/News/Update/104"
+    },
+    {
+      "id": 9300355,
+      "name_kr": "변신술사",
+      "level": 63,
+      "hp": 75000,
+      "source_url": "https://maplestory.nexon.com/News/Update/104"
+    },
+    {
+      "id": 9300383,
+      "name_kr": "튜토리얼 무루",
+      "level": 1,
+      "hp": 8,
+      "source_url": "https://maplestory.nexon.com/News/Update/104"
     }
   ]
 }

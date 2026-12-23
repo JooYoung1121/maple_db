@@ -74,12 +74,12 @@ def _ensure_data(conn) -> bool:
 
 @router.get("/skill-sim/data")
 def sim_data(
-    job_class: str = Query(..., description="직업 계열 (전사/마법사/궁수/도적/해적)"),
+    job_class: str = Query(..., description="직업 계열 (전사/마법사/궁수/도적/해적/아란)"),
     faction: str = Query(default="adventurer"),
 ):
     """해당 계열의 전체 직업 트리 + 스킬 데이터."""
-    if faction not in {"adventurer", "cygnus"}:
-        raise HTTPException(status_code=400, detail="faction은 adventurer 또는 cygnus여야 합니다")
+    if faction not in {"adventurer", "cygnus", "aran"}:
+        raise HTTPException(status_code=400, detail="faction은 adventurer, cygnus, aran 중 하나여야 합니다")
     conn = get_connection()
     try:
         if not _ensure_data(conn):
