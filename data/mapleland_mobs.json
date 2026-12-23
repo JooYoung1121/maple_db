@@ -2,7 +2,7 @@
   "source": "mapledb.kr",
   "source_url": "https://mapledb.kr/mob.php",
   "fetched_at": "2026-06-05T00:33:15.507Z",
-  "total": 785,
+  "total": 795,
   "page_total": 749,
   "mobs": [
     {
@@ -4739,6 +4739,76 @@
       "level": 50,
       "hp": 3500,
       "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+    },
+    {
+      "id": 9400538,
+      "name_kr": "스트리트 슬라임",
+      "level": 19,
+      "hp": 320,
+      "source_url": "https://peak.nexon.com/post/552"
+    },
+    {
+      "id": 9400539,
+      "name_kr": "도시 버섯",
+      "level": 21,
+      "hp": 350,
+      "source_url": "https://peak.nexon.com/post/552"
+    },
+    {
+      "id": 9400540,
+      "name_kr": "킬라 비",
+      "level": 25,
+      "hp": 730,
+      "source_url": "https://peak.nexon.com/post/571"
+    },
+    {
+      "id": 9400542,
+      "name_kr": "파이어 터스크",
+      "level": 36,
+      "hp": 1450,
+      "source_url": "https://peak.nexon.com/post/571"
+    },
+    {
+      "id": 9400543,
+      "name_kr": "일렉트로펀트",
+      "level": 41,
+      "hp": 1600,
+      "source_url": "https://peak.nexon.com/post/552"
+    },
+    {
+      "id": 9400544,
+      "name_kr": "그리폰",
+      "level": 50,
+      "hp": 3300,
+      "source_url": "https://peak.nexon.com/post/552"
+    },
+    {
+      "id": 9400545,
+      "name_kr": "울프 스파이더",
+      "level": 80,
+      "hp": 28000,
+      "source_url": "https://maple.land/board/notices/xzf1wv88uas63q4s6thszgii"
+    },
+    {
+      "id": 9400546,
+      "name_kr": "I.AM.ROBOT",
+      "level": 44,
+      "hp": 2490,
+      "source_url": "https://peak.nexon.com/post/552"
+    },
+    {
+      "id": 9400547,
+      "name_kr": "부머",
+      "level": 27,
+      "hp": 700,
+      "source_url": "https://peak.nexon.com/post/552"
+    },
+    {
+      "id": 9400548,
+      "name_kr": "마이티 메이플 이터",
+      "level": 30,
+      "hp": 950,
+      "source_url": "https://peak.nexon.com/post/552"
     }
   ]
 }

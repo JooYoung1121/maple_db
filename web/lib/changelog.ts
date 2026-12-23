@@ -15,6 +15,22 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.47.0",
+    date: "2026-12-23",
+    type: "minor",
+    title: "마스테리아 맵 61곳 · 뉴 리프 시티 몬스터 10종",
+    pages: ["/maps", "/mobs"],
+    features: [
+      { category: "맵", items: [
+        "뉴 리프 시티 · 팬텀 포레스트 · 크림슨우드 산맥의 맵 61곳을 공지의 이름으로 추가했습니다. 지형과 몬스터 위치도 볼 수 있습니다.",
+      ] },
+      { category: "몬스터", items: [
+        "스트리트 슬라임 · 일렉트로펀트 · 그리폰 · 울프 스파이더 등 뉴 리프 시티 몬스터 10종을 추가했습니다.",
+        "티폰 · 엘더레이스 등 크림슨우드 산맥 몬스터에 출현 맵이 나옵니다. 마릿수는 원작 기준 참고값입니다.",
+      ] },
+    ],
+  },
+  {
     version: "4.46.1",
     date: "2026-12-23",
     type: "patch",
