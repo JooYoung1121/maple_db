@@ -4,7 +4,7 @@
   "entities": {
     "mobs": {
       "source_url": "https://mapledb.kr/mob.php",
-      "total": 983,
+      "total": 993,
       "page_total": 749,
       "records": [
         {
@@ -5929,6 +5929,76 @@
           "level": 110,
           "hp": 32000000,
           "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 9400538,
+          "name_kr": "스트리트 슬라임",
+          "level": 19,
+          "hp": 320,
+          "source_url": "https://peak.nexon.com/post/552"
+        },
+        {
+          "id": 9400539,
+          "name_kr": "도시 버섯",
+          "level": 21,
+          "hp": 350,
+          "source_url": "https://peak.nexon.com/post/552"
+        },
+        {
+          "id": 9400540,
+          "name_kr": "킬라 비",
+          "level": 25,
+          "hp": 730,
+          "source_url": "https://peak.nexon.com/post/571"
+        },
+        {
+          "id": 9400542,
+          "name_kr": "파이어 터스크",
+          "level": 36,
+          "hp": 1450,
+          "source_url": "https://peak.nexon.com/post/571"
+        },
+        {
+          "id": 9400543,
+          "name_kr": "일렉트로펀트",
+          "level": 41,
+          "hp": 1600,
+          "source_url": "https://peak.nexon.com/post/552"
+        },
+        {
+          "id": 9400544,
+          "name_kr": "그리폰",
+          "level": 50,
+          "hp": 3300,
+          "source_url": "https://peak.nexon.com/post/552"
+        },
+        {
+          "id": 9400545,
+          "name_kr": "울프 스파이더",
+          "level": 80,
+          "hp": 28000,
+          "source_url": "https://maple.land/board/notices/xzf1wv88uas63q4s6thszgii"
+        },
+        {
+          "id": 9400546,
+          "name_kr": "I.AM.ROBOT",
+          "level": 44,
+          "hp": 2490,
+          "source_url": "https://peak.nexon.com/post/552"
+        },
+        {
+          "id": 9400547,
+          "name_kr": "부머",
+          "level": 27,
+          "hp": 700,
+          "source_url": "https://peak.nexon.com/post/552"
+        },
+        {
+          "id": 9400548,
+          "name_kr": "마이티 메이플 이터",
+          "level": 30,
+          "hp": 950,
+          "source_url": "https://peak.nexon.com/post/552"
         }
       ]
     },
@@ -34919,7 +34989,7 @@
     },
     "maps": {
       "source_url": "https://mapledb.kr/map.php",
-      "total": 1249,
+      "total": 1310,
       "page_total": null,
       "records": [
         {
@@ -39924,6 +39994,311 @@
           "id": 802000600,
           "name_kr": "네오도쿄: 2102년 도쿄 상공",
           "source_url": "https://maple.land/board/notices/wm95k26ks5hjzyl47uzfpnwl"
+        },
+        {
+          "id": 600010004,
+          "name_kr": "뉴 리프 시티: 지하철<NLC행>",
+          "source_url": "https://maple.land/board/notices/xzf1wv88uas63q4s6thszgii"
+        },
+        {
+          "id": 600010005,
+          "name_kr": "뉴 리프 시티: 객실<NLC행>",
+          "source_url": "https://maple.land/board/notices/xzf1wv88uas63q4s6thszgii"
+        },
+        {
+          "id": 600010001,
+          "name_kr": "뉴 리프 시티: 지하철<NLC역>",
+          "source_url": "https://maple.land/board/notices/xzf1wv88uas63q4s6thszgii"
+        },
+        {
+          "id": 600010002,
+          "name_kr": "뉴 리프 시티: 지하철<커닝시티행>",
+          "source_url": "https://maple.land/board/notices/xzf1wv88uas63q4s6thszgii"
+        },
+        {
+          "id": 600010003,
+          "name_kr": "뉴 리프 시티: 객실<커닝시티행>",
+          "source_url": "https://maple.land/board/notices/xzf1wv88uas63q4s6thszgii"
+        },
+        {
+          "id": 600000000,
+          "name_kr": "뉴 리프 시티: 뉴 리프 시티",
+          "source_url": "https://maple.land/board/notices/xzf1wv88uas63q4s6thszgii"
+        },
+        {
+          "id": 600020000,
+          "name_kr": "뉴 리프 시티: 로비",
+          "source_url": "https://maple.land/board/notices/xzf1wv88uas63q4s6thszgii"
+        },
+        {
+          "id": 600020100,
+          "name_kr": "뉴 리프 시티: 신의 방",
+          "source_url": "https://maple.land/board/notices/xzf1wv88uas63q4s6thszgii"
+        },
+        {
+          "id": 600020200,
+          "name_kr": "뉴 리프 시티: 영혼의 회랑",
+          "source_url": "https://maple.land/board/notices/xzf1wv88uas63q4s6thszgii"
+        },
+        {
+          "id": 600020300,
+          "name_kr": "뉴 리프 시티: 울프 스파이더의 굴",
+          "source_url": "https://maple.land/board/notices/xzf1wv88uas63q4s6thszgii"
+        },
+        {
+          "id": 600020400,
+          "name_kr": "뉴 리프 시티: 불꽃의 방",
+          "source_url": "https://maple.land/board/notices/xzf1wv88uas63q4s6thszgii"
+        },
+        {
+          "id": 600020500,
+          "name_kr": "뉴 리프 시티: 얼음의 방",
+          "source_url": "https://maple.land/board/notices/xzf1wv88uas63q4s6thszgii"
+        },
+        {
+          "id": 600020600,
+          "name_kr": "뉴 리프 시티: 수수께끼의 방",
+          "source_url": "https://maple.land/board/notices/xzf1wv88uas63q4s6thszgii"
+        },
+        {
+          "id": 600010100,
+          "name_kr": "뉴 리프 시티: 정글 개척지",
+          "source_url": "https://maple.land/board/notices/xzf1wv88uas63q4s6thszgii"
+        },
+        {
+          "id": 600010300,
+          "name_kr": "뉴 리프 시티: 정글 계곡",
+          "source_url": "https://maple.land/board/notices/xzf1wv88uas63q4s6thszgii"
+        },
+        {
+          "id": 600010200,
+          "name_kr": "뉴 리프 시티: 크라키안 정글 분지",
+          "source_url": "https://maple.land/board/notices/xzf1wv88uas63q4s6thszgii"
+        },
+        {
+          "id": 600010400,
+          "name_kr": "뉴 리프 시티: 산비탈",
+          "source_url": "https://maple.land/board/notices/xzf1wv88uas63q4s6thszgii"
+        },
+        {
+          "id": 600010500,
+          "name_kr": "뉴 리프 시티: 낭떠러지",
+          "source_url": "https://maple.land/board/notices/xzf1wv88uas63q4s6thszgii"
+        },
+        {
+          "id": 600010600,
+          "name_kr": "뉴 리프 시티: 고원",
+          "source_url": "https://maple.land/board/notices/xzf1wv88uas63q4s6thszgii"
+        },
+        {
+          "id": 600000001,
+          "name_kr": "뉴 리프 시티: NLC 몰",
+          "source_url": "https://maple.land/board/notices/u59poew390cw27yfl21j5fdf"
+        },
+        {
+          "id": 682000000,
+          "name_kr": "팬텀 포레스트: 헌티드하우스",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 682000001,
+          "name_kr": "팬텀 포레스트: 버려진 땅",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610010000,
+          "name_kr": "팬텀 포레스트: 굽은 나무",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610010001,
+          "name_kr": "팬텀 포레스트: 저주받은 언덕",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610010002,
+          "name_kr": "팬텀 포레스트: 늪지대",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610010003,
+          "name_kr": "팬텀 포레스트: 유령의 길",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610010004,
+          "name_kr": "팬텀 포레스트: 망자의 협곡",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610010005,
+          "name_kr": "팬텀 포레스트: 잊힌 길",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610010010,
+          "name_kr": "팬텀 포레스트: 감춰진 악",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610010011,
+          "name_kr": "팬텀 포레스트: 퍼져나가는 악",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610010012,
+          "name_kr": "팬텀 포레스트: 깨어나는 악",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610010013,
+          "name_kr": "팬텀 포레스트: 되살아난 악",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610010100,
+          "name_kr": "팬텀 포레스트: 뒤틀린 길1",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610010101,
+          "name_kr": "팬텀 포레스트: 뒤틀린 길2",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610010102,
+          "name_kr": "팬텀 포레스트: 뒤틀린 길3",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610010103,
+          "name_kr": "팬텀 포레스트: 뒤틀린 길4",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610010104,
+          "name_kr": "팬텀 포레스트: 뒤틀린 길5",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610010200,
+          "name_kr": "팬텀 포레스트: 갈림길1",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610010201,
+          "name_kr": "팬텀 포레스트: 갈림길2",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610010202,
+          "name_kr": "팬텀 포레스트: 갈림길3",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610020000,
+          "name_kr": "크림슨우드 산맥: 영웅의 골짜기1",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610020001,
+          "name_kr": "크림슨우드 산맥: 영웅의 골짜기2",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610020002,
+          "name_kr": "크림슨우드 산맥: 산비탈 초입",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610020010,
+          "name_kr": "크림슨우드 산맥: 공포의 동굴",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610020011,
+          "name_kr": "크림슨우드 산맥: 고통의 동굴",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610020012,
+          "name_kr": "크림슨우드 산맥: 수치의 동굴",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610020013,
+          "name_kr": "크림슨우드 산맥: 명예의 동굴",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610020014,
+          "name_kr": "크림슨우드 산맥: 불굴의 동굴",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610020015,
+          "name_kr": "크림슨우드 산맥: 용기의 동굴",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610020003,
+          "name_kr": "크림슨우드 산맥: 힘의 길",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610020004,
+          "name_kr": "크림슨우드 산맥: 위험의 길",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610020005,
+          "name_kr": "크림슨우드 산맥: 산비탈 후반부",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610020006,
+          "name_kr": "크림슨우드 산맥: 크림슨우드 성채",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610030000,
+          "name_kr": "크림슨우드 산맥: 성채 안뜰",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610030010,
+          "name_kr": "크림슨우드 산맥: 통달의 전당",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610030011,
+          "name_kr": "크림슨우드 산맥: 폭풍의 회랑",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610030012,
+          "name_kr": "크림슨우드 산맥: 지옥불의 방",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610030013,
+          "name_kr": "크림슨우드 산맥: 밤의 분노",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610030014,
+          "name_kr": "크림슨우드 산맥: 스톰홀",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610030015,
+          "name_kr": "크림슨우드 산맥: 감시의 방",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+        },
+        {
+          "id": 610030020,
+          "name_kr": "크림슨우드 산맥: 성소로통하는길",
+          "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
         }
       ]
     },
