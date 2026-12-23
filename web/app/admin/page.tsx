@@ -92,7 +92,7 @@ export default function AdminPage() {
       if (res.ok) {
         setAuthenticated(true);
       } else {
-        setAuthError("비밀번호가 틀립니다.");
+        setAuthError(res.status === 429 ? "비밀번호를 여러 번 틀렸습니다. 15분 뒤에 다시 시도해 주세요." : "비밀번호가 틀립니다.");
       }
     } catch {
       setAuthError("서버 연결에 실패했습니다.");

@@ -2,7 +2,7 @@
   "source": "mapledb.kr",
   "source_url": "https://mapledb.kr/mob.php",
   "fetched_at": "2026-06-05T00:33:15.507Z",
-  "total": 763,
+  "total": 785,
   "page_total": 749,
   "mobs": [
     {
@@ -157,9 +157,10 @@
     },
     {
       "id": 9500144,
-      "name_kr": "코-크 달팽이",
-      "level": 10,
-      "hp": 120
+      "name_kr": "아이스 달팽이",
+      "level": 32,
+      "hp": 120,
+      "source_url": "https://maple.land/board/events/o2n8rme35zch7jvkc26dv3qn"
     },
     {
       "id": 9500167,
@@ -265,9 +266,10 @@
     },
     {
       "id": 9500151,
-      "name_kr": "코-크 슬라임",
-      "level": 15,
-      "hp": 240
+      "name_kr": "메-리 슬라임",
+      "level": 35,
+      "hp": 240,
+      "source_url": "https://maple.land/board/events/o2n8rme35zch7jvkc26dv3qn"
     },
     {
       "id": 1110100,
@@ -331,9 +333,10 @@
     },
     {
       "id": 9500152,
-      "name_kr": "코-크 버섯",
-      "level": 20,
-      "hp": 350
+      "name_kr": "메-리 버섯",
+      "level": 38,
+      "hp": 350,
+      "source_url": "https://maple.land/board/events/o2n8rme35zch7jvkc26dv3qn"
     },
     {
       "id": 9500194,
@@ -529,9 +532,10 @@
     },
     {
       "id": 9500153,
-      "name_kr": "코-크텀프",
-      "level": 25,
-      "hp": 560
+      "name_kr": "아이스 페페",
+      "level": 73,
+      "hp": 15500,
+      "source_url": "https://maple.land/board/events/o2n8rme35zch7jvkc26dv3qn"
     },
     {
       "id": 9400400,
@@ -673,9 +677,10 @@
     },
     {
       "id": 9500154,
-      "name_kr": "코-크텀프 라이트",
-      "level": 30,
-      "hp": 930
+      "name_kr": "아이스 다크페페",
+      "level": 78,
+      "hp": 20000,
+      "source_url": "https://maple.land/board/events/o2n8rme35zch7jvkc26dv3qn"
     },
     {
       "id": 3000005,
@@ -1057,9 +1062,10 @@
     },
     {
       "id": 9500143,
-      "name_kr": "코-크 돼지",
-      "level": 35,
-      "hp": 1400
+      "name_kr": "메-리 돼지",
+      "level": 38,
+      "hp": 1400,
+      "source_url": "https://maple.land/board/events/o2n8rme35zch7jvkc26dv3qn"
     },
     {
       "id": 3230300,
@@ -1255,9 +1261,10 @@
     },
     {
       "id": 9500145,
-      "name_kr": "코-크 씰",
-      "level": 38,
-      "hp": 1850
+      "name_kr": "아이스 스파커",
+      "level": 68,
+      "hp": 12000,
+      "source_url": "https://maple.land/board/events/o2n8rme35zch7jvkc26dv3qn"
     },
     {
       "id": 9410005,
@@ -1489,9 +1496,10 @@
     },
     {
       "id": 9500146,
-      "name_kr": "플레이 씰",
-      "level": 42,
-      "hp": 2250
+      "name_kr": "아이스 프리져",
+      "level": 72,
+      "hp": 15200,
+      "source_url": "https://maple.land/board/events/o2n8rme35zch7jvkc26dv3qn"
     },
     {
       "id": 4230117,
@@ -1657,9 +1665,10 @@
     },
     {
       "id": 9500148,
-      "name_kr": "이글루 터틀",
-      "level": 45,
-      "hp": 2600
+      "name_kr": "아이스 엄티",
+      "level": 75,
+      "hp": 15800,
+      "source_url": "https://maple.land/board/events/o2n8rme35zch7jvkc26dv3qn"
     },
     {
       "id": 4230400,
@@ -1843,9 +1852,10 @@
     },
     {
       "id": 9500149,
-      "name_kr": "코-크 골렘",
-      "level": 50,
-      "hp": 3600
+      "name_kr": "아이스 골렘",
+      "level": 82,
+      "hp": 28000,
+      "source_url": "https://maple.land/board/events/o2n8rme35zch7jvkc26dv3qn"
     },
     {
       "id": 5100000,
@@ -2485,9 +2495,10 @@
     },
     {
       "id": 9500150,
-      "name_kr": "아이스 골렘",
-      "level": 60,
-      "hp": 6900
+      "name_kr": "아이스 다크골렘",
+      "level": 87,
+      "hp": 36000,
+      "source_url": "https://maple.land/board/events/o2n8rme35zch7jvkc26dv3qn"
     },
     {
       "id": 6130202,
@@ -3115,9 +3126,10 @@
     },
     {
       "id": 9500147,
-      "name_kr": "예티와 코-크텀프",
-      "level": 70,
-      "hp": 20000
+      "name_kr": "아이스 예티와 페페",
+      "level": 94,
+      "hp": 43000,
+      "source_url": "https://maple.land/board/events/o2n8rme35zch7jvkc26dv3qn"
     },
     {
       "id": 9300102,
@@ -4582,6 +4594,151 @@
       "name_kr": "이름없는 마수",
       "level": null,
       "source_url": "https://maple.land/board/notices/wm95k26ks5hjzyl47uzfpnwl"
+    },
+    {
+      "id": 1150000,
+      "name_kr": "순찰로봇",
+      "level": 15,
+      "hp": 225
+    },
+    {
+      "id": 1150001,
+      "name_kr": "이상한 이정표",
+      "level": 17,
+      "hp": 275
+    },
+    {
+      "id": 1150002,
+      "name_kr": "구렁이",
+      "level": 19,
+      "hp": 325
+    },
+    {
+      "id": 3150000,
+      "name_kr": "안전제일",
+      "level": 30,
+      "hp": 990
+    },
+    {
+      "id": 7150000,
+      "name_kr": "라키",
+      "level": 70,
+      "hp": 15000
+    },
+    {
+      "id": 7150004,
+      "name_kr": "경비로봇L",
+      "level": 78,
+      "hp": 23000
+    },
+    {
+      "id": 8105000,
+      "name_kr": "라칸",
+      "level": 83,
+      "hp": 29000
+    },
+    {
+      "id": 8105004,
+      "name_kr": "고장난 DF형 안드로이드",
+      "level": 95,
+      "hp": 57000
+    },
+    {
+      "id": 8105005,
+      "name_kr": "광석 이터",
+      "level": 101,
+      "hp": 57000
+    },
+    {
+      "id": 9400549,
+      "name_kr": "머리없는 기수",
+      "level": 101,
+      "hp": 3500000,
+      "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+    },
+    {
+      "id": 9400573,
+      "name_kr": "아기 티폰",
+      "level": 10,
+      "hp": 100,
+      "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+    },
+    {
+      "id": 9400574,
+      "name_kr": "티폰",
+      "level": 100,
+      "hp": 56000,
+      "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+    },
+    {
+      "id": 9400575,
+      "name_kr": "빅풋",
+      "level": 110,
+      "hp": 32000000,
+      "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+    },
+    {
+      "id": 9400576,
+      "name_kr": "윈드레이더",
+      "level": 70,
+      "hp": 16000,
+      "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+    },
+    {
+      "id": 9400577,
+      "name_kr": "파이어브랜드",
+      "level": 90,
+      "hp": 21000,
+      "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+    },
+    {
+      "id": 9400579,
+      "name_kr": "나이트섀도우",
+      "level": 100,
+      "hp": 70000,
+      "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+    },
+    {
+      "id": 9400580,
+      "name_kr": "엘더레이스",
+      "level": 95,
+      "hp": 51000,
+      "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+    },
+    {
+      "id": 9400581,
+      "name_kr": "스톰브레이커",
+      "level": 80,
+      "hp": 38000,
+      "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+    },
+    {
+      "id": 9400582,
+      "name_kr": "크림슨 가디언",
+      "level": 120,
+      "hp": 120000,
+      "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+    },
+    {
+      "id": 9400583,
+      "name_kr": "레프러콘",
+      "level": 45,
+      "hp": 2800,
+      "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+    },
+    {
+      "id": 9400585,
+      "name_kr": "크림슨 트리",
+      "level": 50,
+      "hp": 3500,
+      "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
+    },
+    {
+      "id": 9400587,
+      "name_kr": "팬텀 트리",
+      "level": 50,
+      "hp": 3500,
+      "source_url": "https://maple.land/board/notices/ni0iwqua6h7urj76flpfvfpi"
     }
   ]
 }

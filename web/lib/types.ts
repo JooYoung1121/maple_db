@@ -48,6 +48,8 @@ export interface Item {
   name_kr?: string | null;
   /** 메이플랜드 현행 수치 — 메팁·로그지지·mapledb 스냅샷·운영자 확인을 병합 (상세 API만 채운다) */
   mapleland?: MaplelandItemStats | null;
+  /** 목록 API(with_mapleland=true)가 붙이는 요약 — 병합 옵션(incXXX)과 요구 스탯(reqXXX) */
+  mapleland_stats?: { stats: Record<string, number>; level: number | null; tuc: number | null } | null;
 }
 
 /** 아이템 수치 다중 출처 병합 결과 (api/routes/items.py → crawler/item_sources.resolve) */

@@ -5,6 +5,7 @@
 """
 from fastapi import APIRouter, Query, HTTPException
 
+from api.admin_auth import require_admin
 from crawler.db import get_connection
 from api.routes.mapleland_reference import id_filter_sql
 
@@ -119,12 +120,10 @@ def codi_parts(
 
 # ── 코디 자랑 갤러리 ──
 import json as _json
-import os as _os
 
 from fastapi import Request
 from pydantic import BaseModel
 
-_ADMIN_PW = _os.environ.get("GAME_ADMIN_PASSWORD", "")
 _MAX_OUTFIT_ITEMS = 14
 
 
@@ -239,8 +238,7 @@ def like_codi_post(post_id: int, request: Request):
 
 @router.delete("/codi/posts/{post_id}")
 def delete_codi_post(post_id: int, request: Request):
-    if request.headers.get("X-Admin-Password") != _ADMIN_PW:
-        raise HTTPException(status_code=403, detail="관리자 인증 실패")
+    require_admin(request, "관리자 인증 실패")
     try:
         conn = get_connection()
     except Exception:

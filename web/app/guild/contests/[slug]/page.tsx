@@ -16,7 +16,7 @@ import { EventRules, EventSchedule, EventsHeader, StatusBadge } from "../EventPa
 import { TeamBoard } from "../../tree-contest/TeamBoard";
 
 type Api = ReturnType<typeof eventsApi.of>;
-type Act = (fn: () => Promise<unknown>) => Promise<void>;
+type Act = (fn: () => Promise<unknown>) => Promise<boolean>;
 
 export default function GuildEventPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -43,8 +43,12 @@ export default function GuildEventPage() {
     try {
       await fn();
       await load();
+      return true;
     } catch (e) {
+      // 그사이 마감·팀 변경이 있었을 수 있어 화면도 최신으로 맞춘다
+      if ((e as { status?: number }).status === 409) await load();
       setError(String((e as Error).message));
+      return false;
     }
   }, [load]);
 
@@ -195,9 +199,9 @@ function TeamPanel({ api, space, me, act }: { api: Api; space: ParticipantSpace;
   const upload = async () => {
     if (!preview || !window.confirm("팀당 이미지는 1장만 낼 수 있고, 제출하면 바꿀 수 없어요. 제출할까요?")) return;
     setUploading(true);
-    await act(() => api.uploadImage(preview.blob));
+    const ok = await act(() => api.uploadImage(preview.blob));
     setUploading(false);
-    setPreview(null);
+    if (ok) setPreview(null); // 실패하면 고른 사진을 그대로 두어 바로 다시 낼 수 있게
   };
   const copyCode = () => {
     navigator.clipboard?.writeText(team.invite_code).then(() => {
@@ -344,7 +348,11 @@ function Gallery({ api, data, act }: { api: Api; data: EventOverview; act: Act }
             const own = t.id === me.team?.id;
             return (
               <div key={t.id} className="pixel-card overflow-hidden flex flex-col">
-                {canSee ? (
+                {canSee && !own && phase.images_open === false ? (
+                  <div className="bg-surface aspect-[4/3] flex items-center justify-center text-xs text-dim p-4 text-center">
+                    🔒 제출 완료<br />{fmtKst(settings.vote_open)} 투표가 시작되면 공개돼요
+                  </div>
+                ) : canSee ? (
                   <button type="button" onClick={() => setZoom(t)} className="block bg-surface aspect-[4/3] overflow-hidden">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={api.imageUrl(t.id, t.image_at)} alt={`${t.name} 팀 작품`} className="w-full h-full object-contain" loading="lazy" />

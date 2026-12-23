@@ -6,7 +6,6 @@
 - boss_timer_rooms는 유저 데이터 테이블 — 시드 동기화 대상 아님
 """
 import json
-import os
 import secrets
 import time
 from typing import Any, Optional
@@ -14,6 +13,7 @@ from typing import Any, Optional
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
+from api.admin_auth import require_admin
 from crawler.db import get_connection
 
 router = APIRouter()
@@ -75,9 +75,7 @@ def _is_pinned(conn, code: str) -> bool:
 
 
 def _require_admin(request: Request) -> None:
-    admin_pw = os.environ.get("GAME_ADMIN_PASSWORD", "")
-    if not admin_pw or request.headers.get("X-Admin-Password", "") != admin_pw:
-        raise HTTPException(status_code=403, detail="관리자 비밀번호가 틀립니다.")
+    require_admin(request, "관리자 비밀번호가 틀립니다.")
 
 
 def _now_ms() -> int:

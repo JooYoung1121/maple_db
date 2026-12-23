@@ -4,15 +4,14 @@ from fastapi import APIRouter, Query, HTTPException, Request
 from pydantic import BaseModel
 from typing import Optional
 
+from api.admin_auth import require_admin
 from crawler.db import get_connection
 
 router = APIRouter()
 
 
 def _require_admin(request: Request):
-    admin_pw = os.environ.get("GAME_ADMIN_PASSWORD", "")
-    if request.headers.get("X-Admin-Password", "") != admin_pw:
-        raise HTTPException(status_code=403, detail="비밀번호가 틀립니다.")
+    require_admin(request, "비밀번호가 틀립니다.")
 
 
 @router.post("/admin/verify")
@@ -323,6 +322,8 @@ def admin_db_status(request: Request):
     try:
         p = str(DB_PATH)
         out["db"]["path"] = p
+        from crawler.user_backup import list_backups
+        out["backups"] = [{"name": b.name, "size_mb": round(b.stat().st_size / 1024 / 1024, 1)} for b in list_backups()]
         out["db"]["size_mb"] = round(os.path.getsize(p) / 1024 / 1024, 1)
         real = os.path.realpath(p)
         out["db"]["realpath"] = real

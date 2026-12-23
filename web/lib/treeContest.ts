@@ -8,6 +8,8 @@ export interface ContestPhase {
   vote_ended: boolean;
   team_open?: boolean;
   now: string;
+  /** 다른 팀 이미지 공개 여부 — 투표가 시작되면 true */
+  images_open?: boolean;
 }
 
 export interface ContestSettings {
@@ -133,7 +135,11 @@ export interface AdminView {
   total_votes: number;
   results: ContestResult[] | null;
   notice_photos?: NoticePhoto[];
+  /** 참가자 게시판 글(운영진이 지울 수 있음). 팀 게시판은 팀원만 봐서 오지 않는다 */
+  posts?: AdminPost[];
 }
+
+export type AdminPost = Omit<ContestPost, "mine">;
 
 export interface LayoutItem {
   id: number;      // 아이템 ID (아이콘: /api/icon/item/{id})
@@ -226,6 +232,16 @@ export function makeContestApi(base: string) {
     },
   };
 }
+
+/** 관리자: 참가자 게시판 사진을 받아 온다. base = 관리 API 주소 앞부분 */
+export async function fetchAdminBoardPhoto(base: string, pw: string, photoId: number): Promise<Blob> {
+  const res = await fetch(`${API_BASE}${base}/board-photos/${photoId}`, { headers: { "X-Admin-Password": pw } });
+  if (!res.ok) throw new ContestApiError(res.status, "사진을 불러오지 못했어요.");
+  return res.blob();
+}
+
+export const deleteAdminPost = (base: string, pw: string, postId: number) =>
+  request<{ posts: AdminPost[] }>(`${API_BASE}${base}/posts/${postId}`, { method: "DELETE", headers: { "X-Admin-Password": pw } });
 
 type Caller = <T>(path: string, init?: RequestInit) => Promise<T>;
 
@@ -359,3 +375,10 @@ export async function shrinkImage(file: File, maxSide = 1920, quality = 0.9): Pr
 }
 
 export const itemIconUrl = (id: number) => `${API_BASE}/api/icon/item/${id}`;
+
+/** 관리자용 팀 이미지 — 투표 시작 전에도 본다. 비밀번호를 헤더로 보내야 해서 주소 링크 대신 받아서 보여 준다. */
+export async function fetchAdminTeamImage(base: string, pw: string, teamId: number): Promise<Blob> {
+  const res = await fetch(`${API_BASE}${base}/teams/${teamId}/image`, { headers: { "X-Admin-Password": pw }, cache: "no-store" });
+  if (!res.ok) throw new ContestApiError(res.status, "이미지를 불러오지 못했어요.");
+  return res.blob();
+}

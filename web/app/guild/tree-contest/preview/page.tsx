@@ -22,7 +22,7 @@ const STORAGE_KEY = "tree-contest-preview-v1";
 const ICON_PCT = 8; // 크기 1 = 무대 너비의 8% (400px 무대에서 원래 아이콘 크기 32px)
 const EXPORT_W = 900;
 const EXPORT_H = 1200;
-type Inv = "all" | "equip" | "use" | "setup" | "etc";
+type Inv = "all" | "equip" | "use" | "setup" | "etc" | "letter";
 // 메이플 인벤토리 탭 = 아이템 ID 앞자리(1 장비 · 2 소비 · 3 설치 · 4 기타). 게임에서 떨어뜨릴 수 있는 건 전부 고를 수 있다.
 const INV_TABS: { key: Inv; label: string }[] = [
   { key: "all", label: "전체" },
@@ -30,9 +30,25 @@ const INV_TABS: { key: Inv; label: string }[] = [
   { key: "use", label: "소비" },
   { key: "setup", label: "설치" },
   { key: "etc", label: "기타" },
+  { key: "letter", label: "글자" },
 ];
+// 알파벳 · 숫자 — 원작 설치 아이템(3990000~3991051). 사이트 도감에는 없어서 검색 API로 안 나온다.
+// 메랜은 이벤트에서 몬스터가 알파벳을 드롭했다(maple.land 2025-01-24 · 2026-01-23 이벤트 공지). 메랜 것과 색·모양이 같은지는 미확인.
+type Prop = Pick<Item, "id" | "name"> & { name_kr?: string | null };
+const LETTERS: Prop[] = [["빨간색", 3991000, 3990000], ["초록색", 3991026, 3990010]].flatMap(([color, alpha, digit]) => [
+  ...Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ", (c, i) => ({ id: Number(alpha) + i, name: `${color} 알파벳 ${c}` })),
+  ...Array.from("1234567890", (c, i) => ({ id: Number(digit) + i, name: `${color} 숫자 ${c}` })),
+]).concat([
+  { id: 3990020, name: "빨간색 더하기" }, { id: 3990021, name: "빨간색 빼기" },
+  { id: 3990022, name: "초록색 더하기" }, { id: 3990023, name: "초록색 빼기" },
+]);
+/** "알파벳" · "빨간색 A" · "7" 처럼 띄어쓴 말이 모두 들어간 글자를 찾는다. 한 글자(A · 7)는 그 글자만 */
+const findLetters = (text: string) => {
+  const words = text.toUpperCase().split(/\s+/).filter(Boolean);
+  return LETTERS.filter((l) => words.every((w) => (/^[A-Z0-9]$/.test(w) ? l.name.endsWith(` ${w}`) : l.name.includes(w))));
+};
 const PAGE_SIZE = 40;
-const SUGGEST = ["트리", "선물", "루돌프", "눈사람", "눈송이", "사탕", "케이크", "하트", "별", "방울", "전구"];
+const SUGGEST = ["알파벳", "트리", "선물", "루돌프", "눈사람", "눈송이", "사탕", "케이크", "하트", "별", "방울", "전구"];
 
 // 배경: 실제 게임 맵 「크리스마스의 언덕」 트리 (maplestory.io GMS v92 맵 렌더 209000002 · 209000001에서 잘라
 // 밤하늘과 합성 — web/public/tree-contest/). 리본 트리가 메이플랜드 작년 콘테스트 트리와 같은 모양.
@@ -62,7 +78,7 @@ export default function TreePreviewPage() {
   const [selected, setSelected] = useState<number | null>(null);
   const [customBg, setCustomBg] = useState<string | null>(null);
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<Item[] | null>(null);
+  const [results, setResults] = useState<Prop[] | null>(null);
   const [searching, setSearching] = useState(false);
   const [inv, setInv] = useState<Inv>("all");
   const [found, setFound] = useState<{ q: string; inv: Inv; page: number; total: number } | null>(null);
@@ -104,7 +120,7 @@ export default function TreePreviewPage() {
   const updateItem = (idx: number, patch: Partial<LayoutItem>) =>
     setLayout((l) => ({ ...l, items: l.items.map((it, i) => (i === idx ? { ...it, ...patch } : it)) }));
 
-  const addItem = (item: Item) => {
+  const addItem = (item: Prop) => {
     if (layout.items.length >= 80) {
       setError("장식은 80개까지 놓을 수 있어요.");
       return;
@@ -152,13 +168,22 @@ export default function TreePreviewPage() {
     setQuery(q);
     setInv(tab);
     if (!text && tab === "all") { setResults(null); setFound(null); return; }
+    if (tab === "letter") {
+      const letters = findLetters(text);
+      setError(null);
+      setResults(letters);
+      setFound({ q: text, inv: tab, page: 1, total: letters.length });
+      return;
+    }
+    // 전체 · 설치 탭에서 검색하면 글자도 맨 앞에 함께 보여 준다
+    const letters = text && (tab === "all" || tab === "setup") ? findLetters(text) : [];
     const page = more && found ? found.page + 1 : 1;
     setSearching(!more);
     setError(null);
     try {
       const res = await getItems({ q: text || undefined, inv: tab === "all" ? undefined : tab, per_page: PAGE_SIZE, page });
-      setResults((prev) => (more && prev ? [...prev, ...res.items] : res.items));
-      setFound({ q: text, inv: tab, page, total: res.total });
+      setResults((prev) => (more && prev ? [...prev, ...res.items] : [...letters, ...res.items]));
+      setFound({ q: text, inv: tab, page, total: res.total + letters.length });
     } catch {
       setError("아이템 검색에 실패했어요. 잠시 뒤 다시 해 주세요.");
     } finally {
@@ -401,6 +426,9 @@ export default function TreePreviewPage() {
                 <p className="text-xs text-dim">찾은 아이템이 없어요.</p>
               ) : (
                 <>
+                {results.some((r) => r.id >= 3990000 && r.id <= 3991051) && (
+                  <p className="text-xs text-dim mb-1.5">알파벳 · 숫자는 원작 그림이에요. 메랜에서는 이벤트 때 얻을 수 있었으니, 가지고 있는지 게임에서 먼저 확인해 주세요.</p>
+                )}
                 {found && <p className="text-xs text-dim mb-1.5">{found.total.toLocaleString()}개 중 {results.length}개</p>}
                 <div className="grid grid-cols-5 sm:grid-cols-6 md:grid-cols-5 gap-1.5 max-h-72 overflow-y-auto">
                   {results.map((it) => (

@@ -26,14 +26,15 @@ router = APIRouter()
 
 
 def _migrate() -> None:
-    """기존 DB에 site_nickname 컬럼 보강 (신규 DB는 SCHEMA에 포함)."""
+    """기존 DB에 나중에 생긴 컬럼 보강 (신규 DB는 SCHEMA에 포함)."""
     try:
         conn = get_connection()
-        try:
-            conn.execute("ALTER TABLE users ADD COLUMN site_nickname TEXT")
-            conn.commit()
-        except Exception:
-            pass  # 이미 존재
+        for column in ("site_nickname TEXT", "guild_checked_at INTEGER"):
+            try:
+                conn.execute(f"ALTER TABLE users ADD COLUMN {column}")
+                conn.commit()
+            except Exception:
+                pass  # 이미 존재
         conn.close()
     except Exception:
         pass
@@ -134,7 +135,11 @@ def _require_user(request: Request) -> int:
 
 def _safe_next(next_path: Optional[str]) -> str:
     """오픈 리다이렉트 방지 — 사이트 내부 경로만 허용."""
-    if next_path and next_path.startswith("/") and not next_path.startswith("//"):
+    # 브라우저는 역슬래시를 / 로 읽고 탭·줄바꿈은 지운다 → "/\\evil.com" 이 외부 주소가 된다
+    if (
+        next_path and next_path.startswith("/") and not next_path.startswith("//")
+        and "\\" not in next_path and not any(ord(c) < 32 or ord(c) == 127 for c in next_path)
+    ):
         return next_path
     return "/"
 
@@ -163,6 +168,58 @@ def discord_login(next: Optional[str] = Query(default=None)):
         status_code=307,
         headers={"Location": f"https://discord.com/oauth2/authorize?{urlencode(params)}"},
     )
+
+
+# 길드원 여부는 로그인 때만이 아니라 이벤트를 쓸 때도 다시 확인한다(세션은 30일이라 탈퇴자가 남는다).
+MEMBER_MAX_AGE = 6 * 60 * 60       # 길드원으로 확인된 뒤 다시 묻기까지
+NON_MEMBER_MAX_AGE = 3 * 60        # 길드원이 아니라고 나온 사람 — 방금 서버에 들어왔을 수 있다
+RECHECK_RETRY_SECONDS = 60         # 디스코드 조회가 실패했을 때 다시 묻기까지
+_recheck_tried: dict[int, float] = {}
+
+
+def refresh_guild_member(uid: Optional[int], max_age: int = MEMBER_MAX_AGE) -> None:
+    """오래된 길드원 확인을 디스코드에 다시 묻는다. 조회가 실패하면 기존 값을 그대로 둔다.
+
+    동기 함수 — 라우트에서는 스레드(일반 def 핸들러, run_in_threadpool)에서 부른다.
+    """
+    if uid is None:
+        return
+    bot_token = os.environ.get("DISCORD_BOT_TOKEN", "").strip()
+    guild_id = os.environ.get("DISCORD_GUILD_ID", "").strip()
+    if not bot_token or not guild_id:
+        return
+    now = time.time()
+    conn = get_connection()
+    try:
+        row = conn.execute("SELECT discord_id, guild_member, guild_checked_at FROM users WHERE id=?", (uid,)).fetchone()
+    finally:
+        conn.close()
+    if not row:
+        return
+    limit = max_age if row["guild_member"] == 1 else NON_MEMBER_MAX_AGE
+    if now - (row["guild_checked_at"] or 0) < limit or now - _recheck_tried.get(uid, 0) < RECHECK_RETRY_SECONDS:
+        return
+    _recheck_tried[uid] = now
+    try:
+        r = httpx.get(
+            f"{DISCORD_API}/guilds/{guild_id}/members/{row['discord_id']}",
+            headers={"Authorization": f"Bot {bot_token}"}, timeout=5,
+        )
+        if r.status_code == 200:
+            member, nick = 1, r.json().get("nick")
+        elif r.status_code == 404 and r.json().get("code") in (10007, 10013):  # Unknown Member · Unknown User
+            member, nick = 0, None
+        else:
+            return
+    except Exception:
+        return
+    conn = get_connection()
+    try:
+        conn.execute("UPDATE users SET guild_member=?, guild_nick=?, guild_checked_at=? WHERE id=?",
+                     (member, nick, int(now), uid))
+        conn.commit()
+    finally:
+        conn.close()
 
 
 async def _fetch_guild_profile(discord_id: str) -> dict:
@@ -245,26 +302,31 @@ async def discord_callback(code: str = Query(default=""), state: str = Query(def
         if avatar_hash else None
     )
     guild = await _fetch_guild_profile(discord_id)
+    # 조회 실패(None)면 예전 확인 결과를 지우지 않는다. 확인 시각도 비워 두어 이벤트 화면에서 다시 묻는다.
+    known = guild["member"] is not None
 
     conn = get_connection()
     try:
         conn.execute(
             """INSERT INTO users (discord_id, username, global_name, avatar_url,
-                                  guild_member, guild_nick, guild_roles, last_login_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'))
+                                  guild_member, guild_nick, guild_roles, guild_checked_at, last_login_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
                ON CONFLICT(discord_id) DO UPDATE SET
                  username=excluded.username,
                  global_name=excluded.global_name,
                  avatar_url=excluded.avatar_url,
-                 guild_member=excluded.guild_member,
-                 guild_nick=excluded.guild_nick,
-                 guild_roles=excluded.guild_roles,
+                 guild_member=CASE WHEN ? THEN excluded.guild_member ELSE users.guild_member END,
+                 guild_nick=CASE WHEN ? THEN excluded.guild_nick ELSE users.guild_nick END,
+                 guild_roles=CASE WHEN ? THEN excluded.guild_roles ELSE users.guild_roles END,
+                 guild_checked_at=CASE WHEN ? THEN excluded.guild_checked_at ELSE users.guild_checked_at END,
                  last_login_at=datetime('now')""",
             (
                 discord_id, username, global_name, avatar_url,
                 1 if guild["member"] else 0,
                 guild["nick"],
                 json.dumps(guild["roles"], ensure_ascii=False),
+                int(time.time()) if known else None,
+                known, known, known, known,
             ),
         )
         conn.commit()

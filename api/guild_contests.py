@@ -19,7 +19,7 @@ from api import tree_contest as tc
 
 STATUSES = ("draft", "published", "ended")
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{2,39}$")
-RESERVED = {"admin", "new", tc.CONTEST}
+RESERVED = {"admin", "new", "list", tc.CONTEST}  # list: /admin/list 경로와 겹친다
 LEGACY = {tc.CONTEST: "/guild/tree-contest"}  # 전용 페이지가 있는 이벤트
 
 
@@ -49,9 +49,15 @@ def _row(conn, key: str):
     return conn.execute("SELECT * FROM guild_contests WHERE key=?", (key,)).fetchone()
 
 
+def _scope(row):
+    """이벤트 키 + 종료 여부로 엔진을 고른다."""
+    return tc.use_contest(row["key"], ended=row["status"] == "ended")
+
+
 def _summary(conn, row, now: datetime) -> dict:
-    with tc.use_contest(row["key"]):
+    with _scope(row):
         settings = tc.get_settings(conn)
+        phase = tc.phase(settings, now)
     return {
         "key": row["key"],
         "title": row["title"],
@@ -63,7 +69,7 @@ def _summary(conn, row, now: datetime) -> dict:
         "first_prize": settings["first_prize"],
         "submit_deadline": settings["submit_deadline"],
         "vote_close": settings["vote_close"],
-        "phase": tc.phase(settings, now),
+        "phase": phase,
         "updated_at": row["updated_at"],
     }
 
@@ -85,7 +91,7 @@ def _public_row(conn, key: str, write: bool = False):
 
 def event_overview(conn, key: str, uid: Optional[int], now: Optional[datetime] = None) -> dict:
     row = _public_row(conn, key)
-    with tc.use_contest(key):
+    with _scope(row):
         data = tc.overview(conn, uid, now)
     data["event"] = _summary(conn, row, now or tc.now_kst())
     return data
@@ -99,8 +105,8 @@ def run_action(conn, key: str, fn, *args, **kwargs):
 
 
 def run_read(conn, key: str, fn, *args, **kwargs):
-    _public_row(conn, key)
-    with tc.use_contest(key):
+    row = _public_row(conn, key)
+    with _scope(row):
         return fn(conn, *args, **kwargs)
 
 
@@ -141,23 +147,34 @@ def create_event(conn, key: str, title: str, summary: str = "", emoji: str = "�
         "INSERT INTO guild_contests (key, title, summary, emoji, status) VALUES (?, ?, ?, ?, 'draft')",
         (key, meta["title"], meta["summary"], meta["emoji"]),
     )
+    try:
+        if settings:
+            with tc.use_contest(key):
+                tc.set_settings(conn, settings)  # 저장까지 함께 확정된다
+    except tc.ContestError:
+        conn.rollback()  # 설정이 잘못되면 빈 이벤트를 남기지 않는다
+        raise
     conn.commit()
-    if settings:
-        with tc.use_contest(key):
-            tc.set_settings(conn, settings)
     return admin_event(conn, key)
 
 
-def update_event(conn, key: str, meta: Optional[dict] = None, settings: Optional[dict] = None) -> dict:
+def update_event(conn, key: str, meta: Optional[dict] = None, settings: Optional[dict] = None,
+                 now: Optional[datetime] = None) -> dict:
     row = _row(conn, key)
     if not row:
         raise tc.ContestError(404, "없는 이벤트입니다.")
     clean = _clean_meta(**(meta or {}))
     if key in LEGACY:
         clean.pop("status", None)  # 전용 페이지 이벤트는 상태를 바꾸지 않는다
+    if row["status"] == "ended" and clean.get("status", "ended") != "ended":
+        # 종료하면서 결과가 공개됐다. 표가 있는데 투표 기간이 남아 있으면 다시 열지 않는다
+        with tc.use_contest(key):
+            after = {**tc.get_settings(conn), **tc.clean_settings(settings or {})}
+            if tc.vote_count(conn) and not tc.phase(after, now or tc.now_kst())["vote_ended"]:
+                raise tc.ContestError(409, tc.REOPEN_BLOCKED)
     if settings:
         with tc.use_contest(key):
-            tc.set_settings(conn, settings)
+            tc.set_settings(conn, settings, now)
     if clean:
         sets = ", ".join(f"{k}=?" for k in clean)
         conn.execute(f"UPDATE guild_contests SET {sets}, updated_at=datetime('now') WHERE key=?",
@@ -185,7 +202,7 @@ def admin_event(conn, key: str, now: Optional[datetime] = None) -> dict:
     row = _row(conn, key)
     if not row:
         raise tc.ContestError(404, "없는 이벤트입니다.")
-    with tc.use_contest(key):
+    with _scope(row):
         data = tc.admin_view(conn, now)
     data["event"] = _summary(conn, row, now or tc.now_kst())
     return data

@@ -6,7 +6,6 @@
 - 라이브 상태: 치지직/SOOP 비공식 API, 5분 TTL 캐시, 실패 시 null(알 수 없음)
 """
 import asyncio
-import os
 import re
 import time
 import xml.etree.ElementTree as ET
@@ -16,6 +15,7 @@ import httpx
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
+from api.admin_auth import require_admin
 from crawler.db import get_connection
 
 router = APIRouter()
@@ -54,9 +54,7 @@ DEFAULT_CHANNELS = [
 
 
 def _require_admin(request: Request):
-    admin_pw = os.environ.get("GAME_ADMIN_PASSWORD", "")
-    if request.headers.get("X-Admin-Password", "") != admin_pw:
-        raise HTTPException(status_code=403, detail="비밀번호가 틀립니다.")
+    require_admin(request, "비밀번호가 틀립니다.")
 
 
 def ensure_tables(conn):

@@ -6,6 +6,7 @@
  * - matip:     메팁 옛날 메이플 DB(matip.kr/com/db) 드롭 테이블 값 (2026-10 수집)
  * - itshim:    메랜닷컴(maple-land.itshim.dev) 드롭 목록 — 드롭 정보가 없던 몹에만 채움 (2026-12 수집)
  * - maplekibun: 옛메 블로그 참고값 (메랜 실측 아님 — 상이할 수 있음)
+ * - event:     2026 크리스마스 이벤트 기간에만 드롭 (유저 제보 정리 영상 · 확률 미공개)
  */
 const SOURCE_META: Record<string, { label: string; title: string; className: string }> = {
   official: {
@@ -17,6 +18,11 @@ const SOURCE_META: Record<string, { label: string; title: string; className: str
     label: "실측",
     title: "커뮤니티 실측 검증 (몬스터북·툴팁 스크린샷)",
     className: "border-emerald-600/60 text-emerald-700 dark:text-emerald-300",
+  },
+  event: {
+    label: "이벤트 ~1/7",
+    title: "크리스마스 이벤트(2026-12-10 ~ 2027-01-07 0시) 기간에만 드롭 — 유저 제보를 모은 영상 기준, 확률은 미공개",
+    className: "border-red-600/60 text-red-700 dark:text-red-300",
   },
   mapledb: {
     label: "메랜DB",
@@ -62,6 +68,7 @@ export function AltRateHint({ rate, source, matipRate, kibunRate }: {
   matipRate?: number | null;
   kibunRate?: number | null;
 }) {
+  if (source === "event") return null; // 원작 표의 확률은 이벤트 드롭과 무관하다
   const parts: { label: string; value: number; title: string }[] = [];
   const differs = (v: number | null | undefined) => v != null && (rate == null || Math.abs(rate - v) >= 1e-9);
   if (source !== "matip" && differs(matipRate)) {

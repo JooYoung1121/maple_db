@@ -323,7 +323,7 @@ def get_mob(mob_id: int):
             FROM mob_drops md
             JOIN items i ON i.id = md.item_id
             WHERE {' AND '.join(drop_conditions)}
-            ORDER BY (md.list_source = 'matip'), COALESCE(
+            ORDER BY (COALESCE(md.list_source, '') = 'event') DESC, (md.list_source = 'matip'), COALESCE(
                 (SELECT name_en FROM entity_names_en WHERE entity_type='item' AND entity_id=i.id AND source='kms'),
                 i.name
             )

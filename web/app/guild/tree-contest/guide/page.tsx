@@ -211,6 +211,7 @@ ${url}`;
           <ul className="list-disc pl-5 text-dim space-y-0.5">
             <li>1인 1표이고, 한 번 투표하면 바꿀 수 없어요.</li>
             <li>자기 팀에는 투표할 수 없어요.</li>
+            <li>다른 팀 트리는 투표가 시작되는 <b>{fmtKst(settings.vote_open)}</b>부터 보여요.</li>
             <li>누가 어느 팀을 골랐는지는 아무에게도 공개하지 않아요. 내 선택은 나에게만 보여요.</li>
             <li>득표수는 {fmtKst(settings.vote_close)} 마감 뒤에 공개해요.</li>
           </ul>

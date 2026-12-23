@@ -29,6 +29,7 @@ export default function TreeContestVotePage() {
       await contestApi.vote(team.id);
       load();
     } catch (e) {
+      load(); // 마감됐거나 이미 투표했을 수 있어 화면도 최신으로
       setError(String((e as Error).message));
     } finally {
       setBusy(false);
@@ -108,7 +109,11 @@ export default function TreeContestVotePage() {
             const own = t.id === myTeamId;
             return (
               <div key={t.id} className="pixel-card overflow-hidden flex flex-col">
-                {canSee ? (
+                {canSee && !own && phase.images_open === false ? (
+                  <div className="bg-surface aspect-[4/3] flex items-center justify-center text-xs text-dim p-4 text-center">
+                    🔒 제출 완료<br />{fmtKst(settings.vote_open)} 투표가 시작되면 공개돼요
+                  </div>
+                ) : canSee ? (
                   <button type="button" onClick={() => setZoom(t)} className="block bg-surface aspect-[4/3] overflow-hidden">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={contestApi.imageUrl(t.id, t.image_at)} alt={`${t.name} 팀 트리`} className="w-full h-full object-contain" loading="lazy" />

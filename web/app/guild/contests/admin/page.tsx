@@ -13,8 +13,9 @@ import {
 } from "@/lib/treeContest";
 import { ErrorText } from "../../tree-contest/Shared";
 import { EventsHeader, StatusBadge } from "../EventParts";
-import { NoticePhotoAdmin } from "../../tree-contest/Photos";
+import { AdminTeamImage, NoticePhotoAdmin } from "../../tree-contest/Photos";
 import { DateTimeField, ScheduleWarnings, scheduleWarnings } from "../../tree-contest/DateTimeField";
+import { AdminBoard } from "../../tree-contest/AdminBoard";
 
 const PW_KEY = "guild_contests_admin_pw";
 const TREE_KEY = "xmas-tree-2026";
@@ -25,6 +26,14 @@ const FEATURE_LABEL: Record<keyof ContestFeatures, string> = {
   vote: "길드원 투표 (1인 1회 · 마감 뒤 결과 공개)",
   fee: "참가비 확인 (관리자가 팀별로 체크)",
 };
+
+/** 이미지·참가비는 팀이, 투표는 이미지가 있어야 한다(서버 set_settings와 같은 규칙) */
+const cleanFeatures = (f: ContestFeatures): ContestFeatures => {
+  const image = f.image && f.teams;
+  return { ...f, image, vote: f.vote && image, fee: f.fee && f.teams };
+};
+const featureBlocked = (f: ContestFeatures, k: keyof ContestFeatures) =>
+  k === "vote" ? !f.image : k !== "teams" && !f.teams;
 
 type Form = {
   title: string; summary: string; emoji: string;
@@ -194,23 +203,24 @@ function Editor({ pw, eventKey, onChanged, onDeleted }: { pw: string; eventKey: 
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
-  const load = useCallback(async () => {
+  // 팀·참가비 같은 버튼을 눌러도 저장 전에 쓰던 내용은 그대로 둔다(form은 처음 열 때와 저장했을 때만 다시 채운다)
+  const load = useCallback(async (resetForm = true) => {
     try {
       const d = await eventsApi.admin.view(pw, eventKey);
       setData(d);
-      setForm(toForm(d));
+      setForm((prev) => (resetForm || !prev ? toForm(d) : prev));
     } catch (e) {
       setError(String((e as Error).message));
     }
   }, [pw, eventKey]);
   useEffect(() => { load(); }, [load]);
 
-  const run = async (fn: () => Promise<unknown>, after?: () => void) => {
+  const run = async (fn: () => Promise<unknown>, after?: () => void, resetForm = false) => {
     setError(null);
     setSaved(false);
     try {
       await fn();
-      await load();
+      await load(resetForm);
       onChanged();
       after?.();
     } catch (e) {
@@ -220,7 +230,7 @@ function Editor({ pw, eventKey, onChanged, onDeleted }: { pw: string; eventKey: 
 
   if (!data || !form) return <div className="pixel-panel p-4 text-sm text-dim">{error ?? "불러오는 중…"}</div>;
 
-  const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm({ ...form, [k]: v });
+  const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm((prev) => (prev ? { ...prev, [k]: v } : prev));
   const save = (status?: EventStatus) =>
     run(() => eventsApi.admin.update(pw, eventKey, {
       title: form.title.trim(),
@@ -242,7 +252,18 @@ function Editor({ pw, eventKey, onChanged, onDeleted }: { pw: string; eventKey: 
         rules: form.rules.trim(),
         features: form.features,
       },
-    }), () => setSaved(true));
+    }), () => setSaved(true), true);
+
+  // 지운 이벤트는 다시 불러올 수 없으므로 run()을 거치지 않는다
+  const removeEvent = async () => {
+    setError(null);
+    try {
+      await eventsApi.admin.remove(pw, eventKey);
+      onDeleted();
+    } catch (e) {
+      setError(String((e as Error).message));
+    }
+  };
 
   const status = data.event.status;
   const f = form.features;
@@ -263,14 +284,14 @@ function Editor({ pw, eventKey, onChanged, onDeleted }: { pw: string; eventKey: 
             <button onClick={() => window.confirm("발행하면 길드원 모두에게 보이고 참가를 받습니다. 발행할까요?") && save("published")} className="pixel-btn px-3 py-1.5 text-sm">🚀 저장하고 발행</button>
           )}
           {status === "published" && (
-            <button onClick={() => window.confirm("종료하면 참가·투표가 막히고 '지난 이벤트'로 옮겨집니다. 종료할까요?") && save("ended")} className="pixel-btn px-3 py-1.5 text-sm">🏁 종료</button>
+            <button onClick={() => window.confirm("종료하면 참가·투표가 바로 막히고, 투표 결과가 공개되고, '지난 이벤트'로 옮겨집니다. 받은 표가 있으면 결과가 공개된 뒤라 투표를 다시 열 수 없습니다. 종료할까요?") && save("ended")} className="pixel-btn px-3 py-1.5 text-sm">🏁 종료</button>
           )}
           {status === "published" && (
             <button onClick={() => window.confirm("임시 저장으로 돌리면 목록에서 숨겨집니다. 계속할까요?") && save("draft")} className="text-xs text-dim underline">발행 취소</button>
           )}
           {status === "draft" && (
             <button
-              onClick={() => window.confirm("이 임시 저장 이벤트를 지울까요? 되돌릴 수 없습니다.") && run(() => eventsApi.admin.remove(pw, eventKey), onDeleted)}
+              onClick={() => window.confirm("이 임시 저장 이벤트를 지울까요? 되돌릴 수 없습니다.") && removeEvent()}
               className="text-xs text-red-500 hover:underline"
             >
               삭제
@@ -319,11 +340,16 @@ function Editor({ pw, eventKey, onChanged, onDeleted }: { pw: string; eventKey: 
 
       <div className="pixel-panel p-4">
         <h2 className="font-pixel font-bold mb-1">🧩 기능</h2>
-        <p className="text-xs text-dim mb-3">이미지 제출과 투표는 팀 참가가 켜져 있어야 동작해요. 모두 끄면 공지만 있는 이벤트 페이지가 됩니다.</p>
+        <p className="text-xs text-dim mb-3">이미지 제출과 참가비는 팀 참가가, 투표는 이미지 제출이 켜져 있어야 고를 수 있어요. 모두 끄면 공지만 있는 이벤트 페이지가 됩니다.</p>
         <div className="grid gap-2 text-sm">
           {(Object.keys(FEATURE_LABEL) as (keyof ContestFeatures)[]).map((k) => (
-            <label key={k} className="flex items-center gap-2">
-              <input type="checkbox" checked={f[k]} onChange={(e) => set("features", { ...f, [k]: e.target.checked })} />
+            <label key={k} className={`flex items-center gap-2 ${featureBlocked(f, k) ? "opacity-50" : ""}`}>
+              <input
+                type="checkbox"
+                checked={f[k]}
+                disabled={featureBlocked(f, k)}
+                onChange={(e) => set("features", cleanFeatures({ ...f, [k]: e.target.checked }))}
+              />
               {FEATURE_LABEL[k]}
             </label>
           ))}
@@ -396,7 +422,7 @@ function Editor({ pw, eventKey, onChanged, onDeleted }: { pw: string; eventKey: 
                   )}
                   {f.image && (t.has_image ? (
                     <>
-                      <a href={eventsApi.of(eventKey).imageUrl(t.id, t.image_at)} target="_blank" rel="noreferrer" className="text-xs text-maple underline">이미지 보기</a>
+                      <AdminTeamImage base={`/api/guild-contests/admin/${encodeURIComponent(eventKey)}`} pw={pw} teamId={t.id} name={t.name} />
                       <button
                         onClick={() => window.confirm(`${t.name} 팀 이미지를 초기화할까요? 받은 표도 지워집니다.`) && run(() => eventsApi.admin.team(pw, eventKey, t.id, "reset_image"))}
                         className="text-xs text-dim hover:text-red-500 underline"
@@ -438,6 +464,10 @@ function Editor({ pw, eventKey, onChanged, onDeleted }: { pw: string; eventKey: 
             </>
           )}
         </div>
+      )}
+
+      {f.teams && (
+        <AdminBoard posts={data.posts} base={`/api/guild-contests/admin/${encodeURIComponent(eventKey)}`} pw={pw} onChanged={() => load(false)} />
       )}
 
       {data.results && f.vote && (

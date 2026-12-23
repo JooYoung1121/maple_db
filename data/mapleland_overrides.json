@@ -1,7 +1,7 @@
 {
   "profile": "mapleland-current",
   "base_version": "wz83",
-  "updated_at": "2026-10-14",
+  "updated_at": "2026-12-23",
   "notes": [
     "MapleLand live/test-server deltas belong here after source verification.",
     "The canonical rebuild uses WZ v83 as the base, then applies these overrides.",
@@ -64,6 +64,203 @@
     "9300182": {
       "level": 62,
       "hp": 10500
+    },
+    "9500144": {
+      "level": 32,
+      "hp": 120,
+      "exp": 19,
+      "mp": null,
+      "defense": null,
+      "accuracy": null,
+      "evasion": null,
+      "physical_damage": null,
+      "magic_damage": null,
+      "magic_defense": null,
+      "speed": null
+    },
+    "9500151": {
+      "level": 35,
+      "hp": 240,
+      "exp": 26,
+      "mp": null,
+      "defense": null,
+      "accuracy": null,
+      "evasion": null,
+      "physical_damage": null,
+      "magic_damage": null,
+      "magic_defense": null,
+      "speed": null
+    },
+    "9500152": {
+      "level": 38,
+      "hp": 350,
+      "exp": 32,
+      "mp": null,
+      "defense": null,
+      "accuracy": null,
+      "evasion": null,
+      "physical_damage": null,
+      "magic_damage": null,
+      "magic_defense": null,
+      "speed": null
+    },
+    "9500143": {
+      "level": 38,
+      "hp": 1400,
+      "exp": 72,
+      "mp": null,
+      "defense": null,
+      "accuracy": null,
+      "evasion": null,
+      "physical_damage": null,
+      "magic_damage": null,
+      "magic_defense": null,
+      "speed": null
+    },
+    "9500153": {
+      "level": 73,
+      "hp": 15500,
+      "exp": 488,
+      "mp": null,
+      "defense": null,
+      "accuracy": null,
+      "evasion": null,
+      "physical_damage": null,
+      "magic_damage": null,
+      "magic_defense": null,
+      "speed": null
+    },
+    "9500154": {
+      "level": 78,
+      "hp": 20000,
+      "exp": 650,
+      "mp": null,
+      "defense": null,
+      "accuracy": null,
+      "evasion": null,
+      "physical_damage": null,
+      "magic_damage": null,
+      "magic_defense": null,
+      "speed": null
+    },
+    "9500145": {
+      "level": 68,
+      "hp": 12000,
+      "exp": 378,
+      "mp": null,
+      "defense": null,
+      "accuracy": null,
+      "evasion": null,
+      "physical_damage": null,
+      "magic_damage": null,
+      "magic_defense": null,
+      "speed": null
+    },
+    "9500146": {
+      "level": 72,
+      "hp": 15200,
+      "exp": 479,
+      "mp": null,
+      "defense": null,
+      "accuracy": null,
+      "evasion": null,
+      "physical_damage": null,
+      "magic_damage": null,
+      "magic_defense": null,
+      "speed": null
+    },
+    "9500148": {
+      "level": 75,
+      "hp": 15800,
+      "exp": 498,
+      "mp": null,
+      "defense": null,
+      "accuracy": null,
+      "evasion": null,
+      "physical_damage": null,
+      "magic_damage": null,
+      "magic_defense": null,
+      "speed": null
+    },
+    "9500149": {
+      "level": 82,
+      "hp": 28000,
+      "exp": 1250,
+      "mp": null,
+      "defense": null,
+      "accuracy": null,
+      "evasion": null,
+      "physical_damage": null,
+      "magic_damage": null,
+      "magic_defense": null,
+      "speed": null
+    },
+    "9500150": {
+      "level": 87,
+      "hp": 36000,
+      "exp": 2000,
+      "mp": null,
+      "defense": null,
+      "accuracy": null,
+      "evasion": null,
+      "physical_damage": null,
+      "magic_damage": null,
+      "magic_defense": null,
+      "speed": null
+    },
+    "9500147": {
+      "level": 94,
+      "hp": 43000,
+      "exp": 2500,
+      "mp": null,
+      "defense": null,
+      "accuracy": null,
+      "evasion": null,
+      "physical_damage": null,
+      "magic_damage": null,
+      "magic_defense": null,
+      "speed": null
+    },
+    "9400573": {
+      "level": 10
+    },
+    "9400583": {
+      "level": 45
+    },
+    "9400587": {
+      "level": 50
+    },
+    "9400585": {
+      "level": 50
+    },
+    "9400576": {
+      "level": 70,
+      "exp": 650
+    },
+    "9400581": {
+      "level": 80
+    },
+    "9400577": {
+      "level": 90
+    },
+    "9400580": {
+      "level": 95
+    },
+    "9400574": {
+      "level": 100,
+      "exp": 1600
+    },
+    "9400579": {
+      "level": 100
+    },
+    "9400582": {
+      "level": 120
+    },
+    "9400549": {
+      "level": 101
+    },
+    "9400575": {
+      "level": 110
     }
   },
   "items": {
@@ -1115,8 +1312,104 @@
       "level_req": 51,
       "job_req": "",
       "upgrade_slots": 1
+    },
+    "1112585": {
+      "stats": {
+        "incPAD": 5,
+        "incMAD": 10
+      },
+      "level_req": 30,
+      "job_req": "",
+      "upgrade_slots": 0,
+      "updated_at": "2026-12-22",
+      "source_note": "공식 공지(무릉도장 랭킹 보상)의 공격력·마력 상승 수치: https://maple.land/board/notices/ze975xgn5g5p18nra6i1a6wf · 요구 레벨은 원작 값"
+    },
+    "1112586": {
+      "stats": {
+        "incPAD": 10,
+        "incMAD": 20
+      },
+      "level_req": 70,
+      "job_req": "",
+      "upgrade_slots": 0,
+      "updated_at": "2026-12-22",
+      "source_note": "공식 공지(무릉도장 랭킹 보상)의 공격력·마력 상승 수치: https://maple.land/board/notices/ze975xgn5g5p18nra6i1a6wf · 요구 레벨은 원작 값"
+    },
+    "1112663": {
+      "stats": {
+        "incPAD": 15,
+        "incMAD": 30
+      },
+      "level_req": 90,
+      "job_req": "",
+      "upgrade_slots": 0,
+      "updated_at": "2026-12-22",
+      "source_note": "공식 공지(무릉도장 랭킹 보상)의 공격력·마력 상승 수치: https://maple.land/board/notices/ze975xgn5g5p18nra6i1a6wf · 요구 레벨은 원작 값"
+    },
+    "1442067": {
+      "attack_speed": "6",
+      "updated_at": "2026-12-23",
+      "source_note": "2026-12-18 공식 패치노트 — 공격속도 느림 → 보통: https://maple.land/board/notices/anm97wv2oacm6l63ilxfxz6s"
+    },
+    "1322061": {
+      "attack_speed": "5",
+      "updated_at": "2026-12-23",
+      "source_note": "2026-12-18 공식 패치노트 — 공격속도 보통 → 빠름: https://maple.land/board/notices/anm97wv2oacm6l63ilxfxz6s"
+    },
+    "1312038": {
+      "attack_speed": "5",
+      "updated_at": "2026-12-23",
+      "source_note": "2026-12-18 공식 패치노트 — 공격속도 보통 → 빠름: https://maple.land/board/notices/anm97wv2oacm6l63ilxfxz6s"
+    },
+    "1422038": {
+      "attack_speed": "6",
+      "updated_at": "2026-12-23",
+      "source_note": "2026-12-18 공식 패치노트 — 공격속도 느림 → 보통: https://maple.land/board/notices/anm97wv2oacm6l63ilxfxz6s"
     }
   },
   "quests": {},
-  "skills": {}
+  "skills": {},
+  "renames": {
+    "mob": {
+      "9500144": "아이스 달팽이",
+      "9500151": "메-리 슬라임",
+      "9500152": "메-리 버섯",
+      "9500143": "메-리 돼지",
+      "9500153": "아이스 페페",
+      "9500154": "아이스 다크페페",
+      "9500145": "아이스 스파커",
+      "9500146": "아이스 프리져",
+      "9500148": "아이스 엄티",
+      "9500149": "아이스 골렘",
+      "9500150": "아이스 다크골렘",
+      "9500147": "아이스 예티와 페페",
+      "9400573": "아기 티폰",
+      "9400583": "레프러콘",
+      "9400587": "팬텀 트리",
+      "9400585": "크림슨 트리",
+      "9400576": "윈드레이더",
+      "9400581": "스톰브레이커",
+      "9400577": "파이어브랜드",
+      "9400580": "엘더레이스",
+      "9400574": "티폰",
+      "9400579": "나이트섀도우",
+      "9400582": "크림슨 가디언",
+      "9400549": "머리없는 기수",
+      "9400575": "빅풋"
+    },
+    "item": {
+      "4000214": "소다 젬",
+      "4000209": "메-리 슬라임의 액체",
+      "4000221": "소다 병뚜껑",
+      "4000210": "메-리 돼지의 크리스마스 리본",
+      "4000216": "특제 소다 캔",
+      "4000217": "특제 제로 소다 캔",
+      "4000211": "소다병 큐브",
+      "4000212": "소다 문양 큐브",
+      "4000218": "아이스 엄티의 등껍질",
+      "4000219": "아이스 골렘의 돌조각",
+      "4000220": "아이스 다크골렘의 돌조각",
+      "4000213": "소다 카드"
+    }
+  }
 }

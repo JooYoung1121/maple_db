@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { shrinkImage, type NoticePhoto } from "@/lib/treeContest";
+import { fetchAdminTeamImage, shrinkImage, type NoticePhoto } from "@/lib/treeContest";
 
 export const POST_PHOTO_MAX = 3; // 글 하나에 붙이는 사진 (서버 tc.POST_PHOTO_MAX와 같게)
 
@@ -242,5 +242,42 @@ function CaptionEdit({ value, disabled, onSave }: { value: string; disabled: boo
         <button onClick={() => onSave(text.trim())} disabled={disabled} className="pixel-btn px-2 py-1 text-xs">저장</button>
       )}
     </div>
+  );
+}
+
+/** 관리자: 팀이 낸 이미지 보기(투표 시작 전에도 가능) */
+export function AdminTeamImage({ base, pw, teamId, name }: { base: string; pw: string; teamId: number; name: string }) {
+  const [url, setUrl] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
+  const open = async () => {
+    setBusy(true);
+    try {
+      setUrl(URL.createObjectURL(await fetchAdminTeamImage(base, pw, teamId)));
+    } catch (e) {
+      window.alert(String((e as Error).message));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      <button onClick={open} disabled={busy} className="text-xs text-maple underline disabled:opacity-50">
+        {busy ? "여는 중…" : "이미지 보기"}
+      </button>
+      {url && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${name} 팀 이미지`}
+          onClick={() => setUrl(null)}
+          className="fixed inset-0 z-50 bg-black/80 flex flex-col items-center justify-center p-3 cursor-zoom-out"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={url} alt={`${name} 팀 이미지`} className="max-w-full max-h-[85vh] object-contain" />
+          <p className="text-xs text-white/70 mt-2">화면을 누르면 닫혀요</p>
+        </div>
+      )}
+    </>
   );
 }

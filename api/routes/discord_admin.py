@@ -1,9 +1,9 @@
 """디스코드 봇 설정 / 수동 알림 관리 API"""
-import os
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 from typing import Optional
 
+from api.admin_auth import require_admin
 from crawler.db import get_connection
 from api.discord_bot import get_bot
 
@@ -41,10 +41,7 @@ def _explain_channel_error(error: Exception) -> str:
 
 
 def _check_admin(request: Request):
-    admin_pw = os.environ.get("GAME_ADMIN_PASSWORD", "")
-    provided_pw = request.headers.get("X-Admin-Password", "")
-    if provided_pw != admin_pw:
-        raise HTTPException(status_code=403, detail="비밀번호가 틀렸습니다.")
+    require_admin(request, "비밀번호가 틀렸습니다.")
 
 
 @router.get("/discord/status")

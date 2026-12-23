@@ -539,6 +539,7 @@ CREATE TABLE IF NOT EXISTS users (
     guild_nick TEXT,                  -- 길드 서버 별명
     guild_roles TEXT,                 -- 역할 이름 JSON 배열
     site_nickname TEXT,               -- 사이트 표시 닉네임 (직접 설정, 최우선)
+    guild_checked_at INTEGER,         -- 길드 서버 멤버 여부를 마지막으로 확인한 시각(unix 초)
     created_at TEXT DEFAULT (datetime('now')),
     last_login_at TEXT
 );
@@ -997,6 +998,32 @@ def apply_mapleland_overrides(conn: sqlite3.Connection, override_path: Path | No
     return applied
 
 
+def _apply_mapleland_renames(conn: sqlite3.Connection) -> int:
+    """메이플랜드가 원작 개체를 다시 꾸민 경우(소다타운 등) 원작 한글명·이름까지 새 이름으로 맞춘다.
+
+    화면 일부는 source='kms' 이름을 쓰고, 라이브의 mobs.name·entity_names_en 은 시드로 덮이지 않아 여기서 고친다.
+    """
+    try:
+        renames = json.loads((DATA_DIR / "mapleland_overrides.json").read_text(encoding="utf-8")).get("renames", {})
+    except (OSError, json.JSONDecodeError):
+        return 0
+    changed = 0
+    for entity_type, table in (("mob", "mobs"), ("item", "items")):
+        for raw_id, name in renames.get(entity_type, {}).items():
+            entity_id = int(raw_id)
+            if not conn.execute(f"SELECT 1 FROM {table} WHERE id=?", (entity_id,)).fetchone():
+                continue
+            changed += conn.execute(
+                f"UPDATE {table} SET name=? WHERE id=? AND name!=?", (name, entity_id, name)).rowcount
+            changed += max(conn.execute(
+                """INSERT INTO entity_names_en (entity_type, entity_id, name_en, source, source_url)
+                   VALUES (?, ?, ?, 'kms', 'https://maple.land/')
+                   ON CONFLICT(entity_type, entity_id, source) DO UPDATE SET name_en=excluded.name_en
+                   WHERE entity_names_en.name_en != excluded.name_en""",
+                (entity_type, entity_id, name)).rowcount, 0)
+    return changed
+
+
 def apply_mapleland_reference_names(conn: sqlite3.Connection, reference_path: Path | None = None) -> int:
     """현행 공개 DB의 한글명을 별도 출처로 저장해 검색·표시에 우선 활용한다."""
     path = reference_path or (DATA_DIR / "mapleland_reference.json")
@@ -1047,6 +1074,8 @@ def apply_mapleland_reference_names(conn: sqlite3.Connection, reference_path: Pa
                 (entity_type, entity_id, name),
             )
             changed += max(cursor.rowcount, 0)
+    if reference_path is None:
+        changed += _apply_mapleland_renames(conn)
     # Verified additions absent from the upstream public catalog, plus search aliases.
     if reference_path is None:
         from crawler.catalog_data import equipment_notes

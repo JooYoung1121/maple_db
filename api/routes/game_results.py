@@ -1,6 +1,5 @@
 """게임 결과 저장 API"""
 import json
-import os
 from datetime import datetime, timezone, timedelta
 from fastapi import APIRouter, Query, HTTPException, Request
 from pydantic import BaseModel
@@ -8,6 +7,7 @@ from typing import Optional
 
 KST = timezone(timedelta(hours=9))
 
+from api.admin_auth import require_admin
 from crawler.db import get_connection
 
 router = APIRouter()
@@ -88,10 +88,7 @@ def create_game_result(body: GameResultCreate):
 
 @router.delete("/game-results/{result_id}")
 def delete_game_result(result_id: int, request: Request):
-    admin_pw = os.environ.get("GAME_ADMIN_PASSWORD", "")
-    provided_pw = request.headers.get("X-Admin-Password", "")
-    if provided_pw != admin_pw:
-        raise HTTPException(status_code=403, detail="비밀번호가 틀렸습니다.")
+    require_admin(request, "비밀번호가 틀렸습니다.")
 
     try:
         conn = get_connection()

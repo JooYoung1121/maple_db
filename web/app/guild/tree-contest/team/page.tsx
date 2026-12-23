@@ -48,8 +48,12 @@ export default function TreeContestTeamPage() {
       try {
         await fn();
         await load();
+        return true;
       } catch (e) {
+        // 그사이 마감·팀 변경이 있었을 수 있어 화면도 최신으로 맞춘다
+        if ((e as { status?: number }).status === 409) await load();
         setError(String((e as Error).message));
+        return false;
       }
     },
     [load],
@@ -82,7 +86,7 @@ export default function TreeContestTeamPage() {
   );
 }
 
-type Act = (fn: () => Promise<unknown>) => Promise<void>;
+type Act = (fn: () => Promise<unknown>) => Promise<boolean>;
 
 function JoinPanel({ me, submitOpen, teamOpen, act }: { me: ContestMe; submitOpen: boolean; teamOpen: boolean; act: Act }) {
   const [nickname, setNickname] = useState(me.nickname || me.suggested_nickname || "");
@@ -185,9 +189,9 @@ function Space({ space, me, act }: { space: ParticipantSpace; me: ContestMe; act
     if (!preview) return;
     if (!window.confirm("팀당 이미지는 1장만 낼 수 있고, 제출하면 바꿀 수 없어요. 이 이미지로 제출할까요?\n제출하면 팀 구성원도 더 바꿀 수 없습니다.")) return;
     setUploading(true);
-    await act(() => contestApi.uploadImage(preview.blob));
+    const ok = await act(() => contestApi.uploadImage(preview.blob));
     setUploading(false);
-    setPreview(null);
+    if (ok) setPreview(null); // 실패하면 고른 사진을 그대로 두어 바로 다시 낼 수 있게
   };
 
   const copyCode = () => {

@@ -4,6 +4,8 @@
 대신 운영 중인 공개 DB 들을 직접 가져와 출처별로 보관하고(item_source_stats), 상세 API 가 여기서 병합한다.
 
   override  data/mapleland_overrides.json — 운영자가 인게임에서 확인한 값 (최우선)
+  mlsetting 유저 제작 「메랜 세팅 시뮬레이터 v2」 등록값 — 메팁이 원작 수치만 가진 메랜 전용 장신구 몇 종만 수기로 넣는다
+            (scripts/patch_20261222_accessories.py). 넣은 아이템에서는 메팁보다 앞선다
   matip     메팁 「옛날 메이플 데이터베이스」 JSON API (matip.kr/com/db/api.php) — 메랜 전용 보정(카오스 자쿰 투구 HP/MP%) 포함
   maplelog  로그지지 아이템 DB (maplelog.gg js/item_db*.js) — 수기 관리 custom 파일에 메랜 실측값 포함
   mapledb   mapledb.kr 2024 스냅샷(item_mapleland_stats) — 재수집하지 않는 고정 스냅샷. 값은 GMS v64 와 일치
@@ -34,11 +36,12 @@ MAPLEDB_KEYS = frozenset(MAPLEDB_LABEL_TO_KEY.values())
 
 SOURCES: dict[str, dict[str, Any]] = {
     "override": {"label": "운영자 인게임 확인", "short": "인게임 확인", "url": None, "covers": None},
+    "mlsetting": {"label": "메랜 세팅 시뮬레이터 v2 (유저 제작)", "short": "유저 시뮬", "url": "https://github.com/kyhong222/mapleland-setting-v2", "covers": None},
     "matip": {"label": "메팁 옛날 메이플 DB", "short": "메팁", "url": "https://matip.kr/com/db?item={id}", "covers": None},
     "maplelog": {"label": "로그지지 아이템 DB", "short": "로그지지", "url": "https://maplelog.gg/#item/{id}", "covers": None},
     "mapledb": {"label": "mapledb.kr 2024 스냅샷", "short": "mapledb", "url": "https://mapledb.kr/search.php?q={id}&t=item", "covers": MAPLEDB_KEYS},
 }
-PRIORITY: tuple[str, ...] = ("override", "matip", "maplelog", "mapledb")
+PRIORITY: tuple[str, ...] = ("override", "mlsetting", "matip", "maplelog", "mapledb")
 ORIGINAL = "gms92"
 # 메팁 subcategory 는 무기 전체가 "무기", 장신구 전체가 "장신구"라 인게임 '장비분류'로 쓰기엔 거칠다
 _COARSE_SUBCATEGORY = {"무기", "장신구", "캐시 아이템"}

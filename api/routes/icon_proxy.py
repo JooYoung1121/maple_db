@@ -22,6 +22,8 @@ router = APIRouter()
 
 CACHE_DIR = Path(__file__).resolve().parent.parent.parent / "data" / "icon_cache"
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
+# maplestory.io 에 없는 메이플랜드 전용 그림(소다타운 등) — 저장소에 함께 배포
+BUNDLED_DIR = Path(__file__).resolve().parent.parent / "static_icons"
 
 VALID_TYPES = {"item": "items", "mob": "mobs", "npc": "npcs"}
 MAX_BYTES = 200_000  # 아이콘은 수 KB — 비정상 대용량 차단
@@ -60,6 +62,10 @@ def get_icon(entity_type: str, entity_id: str):
     if entity_type not in VALID_TYPES or not _ID_RE.match(entity_id):
         raise HTTPException(status_code=404, detail="Not found")
     eid = int(entity_id)
+
+    bundled = BUNDLED_DIR / f"{entity_type}_{eid}.png"
+    if bundled.exists():
+        return Response(content=bundled.read_bytes(), media_type="image/png", headers=CACHE_HEADERS)
 
     cache_path = CACHE_DIR / f"{entity_type}_{eid}.png"
     if cache_path.exists():

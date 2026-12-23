@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { contestApi, fmtKst, type AdminView } from "@/lib/treeContest";
 import { ContestHeader, ErrorText } from "../Shared";
-import { NoticePhotoAdmin } from "../Photos";
+import { AdminTeamImage, NoticePhotoAdmin } from "../Photos";
+import { AdminBoard } from "../AdminBoard";
 import { DateTimeField, ScheduleWarnings, scheduleWarnings } from "../DateTimeField";
 
 const DATE_FIELDS = [
@@ -21,12 +22,13 @@ export default function TreeContestAdminPage() {
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({ team_deadline: "", submit_deadline: "", vote_open: "", vote_close: "", team_min: "3", first_prize: "", organizers: "", host_label: "", fee_note: "", notice: "" });
 
-  const load = useCallback(async (password: string) => {
+  // 팀·참가비 버튼을 눌러도 저장 전에 쓰던 설정은 그대로 둔다
+  const load = useCallback(async (password: string, resetForm = true) => {
     setError(null);
     try {
       const d = await contestApi.admin.view(password);
       setData(d);
-      setForm({
+      if (resetForm) setForm({
         team_deadline: d.settings.team_deadline,
         submit_deadline: d.settings.submit_deadline,
         vote_open: d.settings.vote_open,
@@ -51,11 +53,11 @@ export default function TreeContestAdminPage() {
     if (saved) { setPw(saved); load(saved); }
   }, [load]);
 
-  const run = async (fn: () => Promise<unknown>) => {
+  const run = async (fn: () => Promise<unknown>, resetForm = false) => {
     setError(null);
     try {
       await fn();
-      await load(pw);
+      await load(pw, resetForm);
     } catch (e) {
       setError(String((e as Error).message));
     }
@@ -75,6 +77,7 @@ export default function TreeContestAdminPage() {
         fee_note: form.fee_note.trim(),
         notice: form.notice.trim(),
       }),
+      true,
     );
 
   return (
@@ -199,7 +202,7 @@ export default function TreeContestAdminPage() {
                   </label>
                   {t.has_image ? (
                     <>
-                      <a href={contestApi.imageUrl(t.id, t.image_at)} target="_blank" rel="noreferrer" className="text-xs text-maple underline">이미지 보기</a>
+                      <AdminTeamImage base="/api/tree-contest/admin" pw={pw} teamId={t.id} name={t.name} />
                       <button
                         onClick={() => window.confirm(`${t.name} 팀 이미지를 초기화할까요? 받은 표도 지워집니다.`) && run(() => contestApi.admin.team(pw, t.id, "reset_image"))}
                         className="text-xs text-dim hover:text-red-500 underline"
@@ -241,6 +244,8 @@ export default function TreeContestAdminPage() {
               ))}
             </ul>
           </div>
+
+          <AdminBoard posts={data.posts} base="/api/tree-contest/admin" pw={pw} onChanged={() => load(pw, false)} />
 
           {data.results && (
             <div className="pixel-panel p-4">

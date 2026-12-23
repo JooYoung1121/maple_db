@@ -34,6 +34,7 @@
 - [project_neo_tokyo](#project-neo-tokyo) — 네오도쿄(KMS 미출시) 데이터 출처 — 로컬 wz_data_v62(대만판) Mob_info가 디시 '테섭 기준' 수치와 일치, CMS/148은 빅뱅 후 수치
 - [project_monster_carnival2](#project-monster-carnival2) — 몬스터 카니발 2(11/13 출시) 반영 상태 — 슈혼목 업횟 1(원작 3), 소환몹 미등록 이유, 출처 이미지
 - [project_tree_contest](#project-tree-contest) — 추억길드 크리스마스 트리 꾸미기 콘테스트(/guild/tree-contest, v4.35.0) — 운영진 규칙, 사용자 결정, 비밀투표·이미지 1회 제출 설계
+- [project_gear_sim_accessories](#project-gear-sim-accessories) — 장비 세팅 시뮬레이터 데이터 흐름, 메랜 전용 장신구 추가 절차, 유저 시뮬 출처 규칙
 - [feedback_check_pr_merged](#feedback-check-pr-merged) — 열린 PR에 후속 커밋을 push하기 전 gh pr view로 머지 여부 확인 — 이미 머지됐으면 새 브랜치·새 패치 버전
 
 ---
@@ -139,7 +140,7 @@
 
 *분류: memory · 관리자 API 인증 패턴 — _require_admin(request) + X-Admin-Password 헤더*
 
-관리자 보호 엔드포인트는 핸들러에 `request: Request` 인자를 받고 `_require_admin(request)`를 호출해야 한다 (`api/routes/admin.py`). 비번은 `X-Admin-Password` 헤더로 전달, 기본값 `GAME_ADMIN_PASSWORD`(미설정 시 "<레거시 기본값>", 운영에선 환경변수 필수).
+관리자 보호 엔드포인트는 핸들러에 `request: Request` 인자를 받고 `_require_admin(request)`를 호출해야 한다 (`api/routes/admin.py`). 비번은 `X-Admin-Password` 헤더로 전달한다. 확인은 모두 `api/admin_auth.py`의 `require_admin`/`is_admin`을 거친다(기본값 없음, 주소당 서로 다른 틀린 값 10개면 15분 차단, 12자 미만이면 사이트 전체 한도도 적용). 새 라우트에서 환경변수를 직접 비교하지 않는다.
 
 프론트는 `web/lib/api.ts`의 admin 함수에 비밀번호를 첫 인자로 넘겨 헤더로 실어보낸다. 새 admin 엔드포인트 추가 시 백엔드 인증 + 프론트 헤더 전달을 **함께** 해야 깨지지 않음 (2026-06-23 admin/mobs GET·PATCH·DELETE 인증 누락분 보강 사례).
 
@@ -512,6 +513,8 @@ v4.10.0·v4.10.1 모두 머지·태그·릴리즈·배포 검증 완료 (2026-10
 
 **How to apply:** 패치나 이벤트가 나오면 공식 이벤트 게시판(maple.land/board/events)에서 기간·보상·기한을 확인한 뒤 위 형식으로 등록한다. 관련: `project_admin_auth`, `feedback-version`
 
+**이벤트 드롭 · 이름 덮어쓰기(12/23):** 기간 한정 드롭은 `mob_drops.list_source='event'`, 확률은 NULL로 넣는다(배지 '이벤트 ~1/7'). 메랜이 원작 개체를 다시 꾸민 경우 `data/mapleland_overrides.json`의 `renames`에 새 이름을 적으면 시작할 때 라이브 DB의 이름까지 바뀐다. 전용 그림은 `api/static_icons/{mob|item}_{id}.png`에 두면 프록시가 먼저 쓴다. 주문서 그림 색은 청록 100% · 붉은색 60% · 금색 10%.
+
 **2026 크리스마스(12/10) 등록:** `happy-village-christmas-2026`는 `scripts/event_20261210_christmas.py`로 만든다(dry-run 기본, `--apply`는 GET 백업 후 POST/PUT, 비밀번호는 env 또는 .env). 기간 12/10 점검 후 ~ 2027-01-07 0시, 견장 2/1 0시, 견장 혼줌 1/7 0시, 경쿠는 수령 후 7일. 1회성 경쿠 41장 = 토르의 뿔 5 + 겨울 준비 퀘스트 12개×3(디시 "경쿠 41장" 글과 일치). 퀘스트별 재료·위치·스노우보드 드롭처는 난동군 영상(ppCxmdNxb4k, 스크립트 패널+화면 자막 대조), 장비 수치·토르의 뿔 캐시샵 1메소·축복과 경쿠 중첩 불가는 사용자 제공 정리 이미지. 영상 자막과 게임 추적창이 다른 값(겨울 쉼터 돌조각 100/50)은 둘 다 표기. 남은 확인 항목은 정리의 '아직 확인 중' 절 — 실측이 나오면 스크립트 표를 고쳐 다시 `--apply`.
 
 **3주년(2026-10-27) 등록:** `mapleland-3rd-anniversary-2026`·`monster-park-returns-2026`·`maple-first-step-2026` 라이브 등록, 미리보기는 status=ended. 빌더 스크립트 패턴: 공지 본문은 maple_land_posts, 교환표는 공지 이미지(cdn.content.maple.land)와 디시 정리글 NPC 스크린샷(data-original 속성에 실제 이미지)로 교차 확인. 10/28 2차 보강: 몬파 클리어 경험치 = 버닝값 ÷ 1.5(버닝 월드는 Lv.120 미만 몬스터 경험치 1.5배, 공지 zrt6bke4vgf5ufb2lbqi8lyr; 자경구 2,898,000 실측 일치), 주문서 조각 = 무기 60% + 조각 1 + 30만 메소 → 65%, 가가 재입고 매주 화요일(난동군 영상 1Yih9Kv87vI). 영상 자막은 scratch venv의 yt-dlp --write-auto-subs로 받음. 주말 이벤트는 공식 21시(영상의 20시는 오기).
@@ -608,6 +611,10 @@ v4.10.0·v4.10.1 모두 머지·태그·릴리즈·배포 검증 완료 (2026-10
 - `/guild/tree-contest/guide`: 참가 방법. 캡처는 `web/public/guide/tree-contest/*.webp`이고, 목업 API(임시 DB)와 `next dev`로 모바일 375px에서 찍었습니다. 화면이 바뀌면 다시 찍어야 합니다. 일정 문구는 API 설정값을 씁니다.
 - `/guild/tree-contest/preview`: 트리 배치 미리보기. 장식 목록을 지어내지 않으려고 사이트 아이템 검색(`/api/items?q=`)으로 아이콘을 고릅니다. 아이콘은 같은 도메인 프록시 `/api/icon/item/{id}`를 써서 PNG 내보내기(canvas)가 됩니다. 배치는 localStorage에 자동 저장되고, 팀원이면 `tree_contest_layouts`(팀당 1행, 마지막 저장이 이김)로 팀 공유합니다. 다른 팀 배치는 API로 내보내지 않습니다. 내 스크린샷 배경은 서버에 올리지 않습니다.
 - 추천 검색어는 실제 결과가 있는 단어만 넣었습니다(양말·산타·썰매는 0건).
+- v4.45.0: 일정 순서(팀 마감 ≤ 제출 마감 ≤ 투표 시작 < 투표 마감)를 서버가 확인하고, 표가 있는데 결과가 공개된 투표는 다시 열지 않는다. 관리자는 참가자 게시판만 보고 지운다(팀 게시판은 관리자 API에도 싣지 않음). 길드원 여부는 이벤트를 쓸 때 6시간(투표는 10분)마다 디스코드에 다시 묻고, 조회가 실패하면 기존 값을 유지한다. 사진 업로드는 권한을 먼저 보고 4MB에서 읽기를 멈춘다. 미리보기 '글자' 탭은 원작 설치 아이템 3990000~3991051로, 도감 화이트리스트에는 넣지 않았다(메랜 것과 같은지 미확인).
+- 유저 데이터 백업: `crawler/user_backup.py`. 배포 직전(start.sh)과 6시간마다 볼륨 `/data/backups`에 저장하고 최근 4개 + 14일치를 남긴다. 확인은 `/api/health`의 `backup_age_hours`. 복구는 `railway ssh`에서 `python -m crawler.user_backup restore <파일> --table <표>`(미리 보기) → `--apply`. 없는 행만 되살리고 지금 있는 행은 덮어쓰지 않는다. 같은 볼륨이라 볼륨이 사라지는 사고는 못 막는다(Railway 볼륨 백업 필요).
+- v4.44.0 (12/22 사용자 결정): 투표 시작(`vote_open`) 전에는 다른 팀 이미지를 숨긴다. `phase.images_open` + `tc.team_image`가 서버에서 막고(403), 우리 팀 것만 보인다. 투표 기능이 꺼진 이벤트는 바로 공개. 운영진은 `/admin/.../teams/{id}/image`(X-Admin-Password)로 본다.
+- v4.43.0 버그 수정: 관리자가 '종료'한 이벤트는 일정과 상관없이 참가·투표를 닫고 결과를 공개한다(`tc.use_contest(key, ended=True)` → `tc.phase`). 기능 스위치는 이미지·참가비가 팀에, 투표가 이미지에 딸린다(`set_settings`가 맞춤). 팀이 사라지면 받은 표도 지운다. 관리자 화면은 저장할 때만 입력칸을 다시 채운다.
 - v4.41.0 사진: `tree_contest_photos`(contest·scope notice/board/team·team_id·post_id·user_id·caption·mime·data BLOB). 게시판 사진은 `tc.upload_photo`로 먼저 올려 id를 받고 글 쓸 때 `photo_ids`로 붙임(글당 3장, 1인 60장, 글에 안 붙은 사진은 하루 뒤 정리). 열람 `tc.get_photo`: notice=누구나, board=참가 팀 소속, team=그 팀, 미첨부=올린 사람. 공지 사진은 관리자 `/admin/notice-photos`(최대 20장) — overview/space/admin 응답의 `notice_photos`. 글·팀·임시 이벤트 삭제 시 사진도 삭제. 이벤트 사진 GET은 임시 저장 미리보기 때문에 `gc.admin_run`(존재만 확인). 프론트 `web/app/guild/tree-contest/Photos.tsx`.
 - v4.40.0 팀 게시판: `tree_contest_team_posts`(contest·team_id·user_id·body) — `tc.team_posts/add_team_post/delete_team_post`, 지금 그 팀 소속만 조회·작성, 팀 삭제·마지막 팀원 이탈 시 함께 삭제. 라우트 `/api/tree-contest/team-posts`, `/api/guild-contests/{key}/team-posts`. 프론트 `web/app/guild/tree-contest/TeamBoard.tsx`(참가자 공간 · 미리보기 · 이벤트 상세). 기존 참가자 게시판(`tree_contest_posts`)은 모든 참가 팀 공용.
 - v4.38.0 길드 이벤트 플랫폼: `api/guild_contests.py`(목록 `guild_contests` 테이블: key·title·summary·emoji·status draft/published/ended) + `api/routes/guild_contests.py`(`/api/guild-contests`, 관리 `/admin/*`는 X-Admin-Password). 참가·팀·이미지·투표는 `api/tree_contest.py` 엔진을 `use_contest(key)`로 재사용하고 설정은 `tree_contest_settings`에 contest=key로 저장. 기능 스위치 `features`(teams/image/vote/fee). 트리 콘테스트(xmas-tree-2026)는 목록에만 올리고 전용 페이지 유지. 프론트 `/guild/contests`, `/guild/contests/[slug]`, `/guild/contests/admin`. 유저 데이터 테이블이라 SEED_TABLES에 넣지 않음.
@@ -617,3 +624,17 @@ v4.10.0·v4.10.1 모두 머지·태그·릴리즈·배포 검증 완료 (2026-10
 **데이터**: `tree_contest_settings / people / teams / members / votes / posts / layouts`. 모두 유저 데이터라 SEED_TABLES에 넣지 않고, 삭제·덮어쓰기도 하지 않습니다. 대회 키는 `xmas-tree-2026`(`api/tree_contest.py`의 `CONTEST`)입니다. 내년에 재사용하려면 키와 기본 일정을 바꿉니다.
 
 **How to apply:** 규칙을 바꿀 때는 `api/tree_contest.py`를 고치고 `tests/test_tree_contest.py`에 케이스를 추가합니다(FastAPI 없이 돌아감). 일정·운영진 명단은 코드가 아니라 `/guild/tree-contest/admin`에서 바꿉니다. 관련: `project_discord_auth`, `project_admin_auth`, `feedback_never_touch_user_data`
+
+---
+
+## project_gear_sim_accessories
+
+*분류: memory · 장비 세팅 시뮬레이터(/gear-sim)와 메랜 전용 장신구 등록 규칙 (v4.43.0, 2026-12-22)*
+
+- 시뮬레이터는 `/api/items?with_mapleland=true`의 `mapleland_stats`(출처 병합값)를 쓴다. 없으면 원작 `stats`.
+- 도감에 한 줄인데 옵션이 갈리는 장비(혼테일의 목걸이 알 적용, 루돌프의 빨간코 6종)는 `web/lib/gearVariants.ts`에 둔다. 도감에는 따로 안 만든다.
+- 스태프는 한손(방패 가능). 아대+방패 가능 여부는 확인하지 못해 예전처럼 막지 않는다.
+- 장신구를 더할 때는 세 곳이 모두 맞아야 보인다: `items` 행(`is_hidden=0`) · 화이트리스트 JSON 두 개 · 한글 이름. 선례는 `scripts/patch_20261222_accessories.py`.
+- 출처 `mlsetting`(유저 제작 메랜 세팅 시뮬레이터 v2)은 공식 값이 아니다. 메팁이 원작 수치만 가진 메랜 전용 장신구에만 수기로 넣는다. 공식 값이나 실측이 나오면 overrides로 올린다.
+- 아이디: 얼음결정 페이스페인팅 `1019901`, 크리스마스 견장 LUK `1159999`는 로그지지의 임시 번호다(게임 코드 미확인).
+- 넣지 않은 것: 월묘 견장 · 황금 송편 목걸이(기간 만료), 메이플 펜던트 · 이올렛 벨트/견장 · 렉스의 이어링 · 카오스 혼테일의 목걸이(메랜 출시 근거 없음).

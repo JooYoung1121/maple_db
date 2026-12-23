@@ -1,15 +1,14 @@
 """자유게시판 API — 글/댓글/추천"""
 import json
-import os
 from fastapi import APIRouter, Query, HTTPException, Request, Header
 from pydantic import BaseModel
 from typing import Optional
 
+from api.admin_auth import require_admin
 from crawler.db import get_connection
 
 router = APIRouter()
 
-ADMIN_PW = os.environ.get("GAME_ADMIN_PASSWORD", "")
 
 
 class PostCreate(BaseModel):
@@ -111,9 +110,7 @@ def get_post(
 # ── 글 삭제 (Admin) ──────────────────────────────────────
 @router.delete("/guild/board/posts/{post_id}")
 def delete_post(post_id: int, request: Request):
-    password = request.headers.get("X-Admin-Password", "")
-    if password != ADMIN_PW:
-        raise HTTPException(status_code=403, detail="비밀번호가 틀립니다.")
+    require_admin(request, "비밀번호가 틀립니다.")
 
     try:
         conn = get_connection()
@@ -164,9 +161,7 @@ def create_comment(post_id: int, body: CommentCreate):
 # ── 댓글 삭제 (Admin) ────────────────────────────────────
 @router.delete("/guild/board/comments/{comment_id}")
 def delete_comment(comment_id: int, request: Request):
-    password = request.headers.get("X-Admin-Password", "")
-    if password != ADMIN_PW:
-        raise HTTPException(status_code=403, detail="비밀번호가 틀립니다.")
+    require_admin(request, "비밀번호가 틀립니다.")
 
     try:
         conn = get_connection()

@@ -13,6 +13,7 @@ from typing import Optional
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
+from api.admin_auth import is_admin
 from crawler.db import get_connection
 
 router = APIRouter()
@@ -64,12 +65,9 @@ def _row_public(row, include_token: bool = False) -> dict:
 
 
 def _is_owner(row, request: Request, body_token: Optional[str]) -> bool:
-    import os
-
     if body_token and secrets.compare_digest(body_token, row["owner_token"]):
         return True
-    pw = request.headers.get("X-Admin-Password", "")
-    if pw and pw == os.environ.get("GAME_ADMIN_PASSWORD", ""):
+    if is_admin(request):
         return True
     from api.routes.auth import current_user_id
 
