@@ -176,7 +176,28 @@ const EDELSTEIN_MOB_DIFFS: CanonDiffEntry[] = EDELSTEIN_MOB_IDS.map((id) => ({
   entityId: id,
 }));
 
-export const ENTITY_CANON_DIFFS: CanonDiffEntry[] = [...MOB_DIFFS, ...ITEM_DIFFS, ...SKILL_DIFFS, ...EDELSTEIN_MOB_DIFFS];
+const ARAN_MOB_IDS = [
+  9001012, 9001013, 9001014, 9300274, 9300341, 9300342, 9300343, 9300344, 9300345,
+  9300346, 9300347, 9300348, 9300350, 9300351, 9300354, 9300355, 9300383,
+];
+
+const ARAN_MOB_DIFFS: CanonDiffEntry[] = ARAN_MOB_IDS.map((id) => ({
+  id: `mob.aran-provenance.${id}`,
+  path: "/aran",
+  pending: true,
+  subject: "아란 퀘스트 몬스터 데이터 판본",
+  status: "version" as const,
+  mapleland: "메이플랜드 공지는 12/24 신규 직업군 아란 출시와 콤보·커맨드 조작만 알렸습니다. 스킬 수치, 드롭, 퀘스트 조건은 아직 공개되지 않았습니다.",
+  original: "이름과 레벨은 KMS 1.2.78(2009-07-09) 공지, 세부 수치는 GMS v83, 맵 구조는 GMS v92 원작 자료입니다.",
+  note: "아란 퀘스트용 몬스터입니다. HP·경험치·출현 맵은 출시 후 게임에서 확인해야 합니다.",
+  sourceLabel: "메이플랜드 12/22 공지",
+  sourceUrl: "https://maple.land/board/notices/h5bnj7g4kfik5r1vw6aqdgx6",
+  verifiedAt: "2026-12-23",
+  entityType: "mob" as const,
+  entityId: id,
+}));
+
+export const ENTITY_CANON_DIFFS: CanonDiffEntry[] = [...MOB_DIFFS, ...ITEM_DIFFS, ...SKILL_DIFFS, ...EDELSTEIN_MOB_DIFFS, ...ARAN_MOB_DIFFS];
 
 export function getEntityCanonDiffs(type: CanonEntityType, id?: number, name?: string): CanonDiffEntry[] {
   const normalizedName = name ? normalizeName(name) : "";

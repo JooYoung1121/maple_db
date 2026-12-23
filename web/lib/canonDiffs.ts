@@ -7,6 +7,8 @@ export interface CanonDiffEntry {
   path: string;
   subject: string;
   status: CanonDiffStatus;
+  /** 메이플랜드 값이 아직 공개되지 않아 원작 값을 보여주는 항목 */
+  pending?: boolean;
   mapleland: string;
   original: string;
   note?: string;
@@ -190,6 +192,19 @@ export const CANON_DIFFS: Record<string, CanonDiffEntry> = {
     sourceLabel: "메이플랜드 9/7 패치노트 (KMST 기준 명시)",
     sourceUrl: "https://maple.land/board/notices/nbudy1h3t2wjeqrx8i94yupm",
     verifiedAt: "2026-09-11",
+    entityType: "map",
+  },
+  "aran.data-provenance": {
+    id: "aran.data-provenance",
+    path: "/aran",
+    subject: "아란·리엔 데이터 판본",
+    status: "version",
+    mapleland: "메이플랜드 공지는 12/24 신규 직업군 아란 출시와 콤보·커맨드 조작만 알렸습니다. 스킬 수치, 드롭, 퀘스트 조건은 아직 공개되지 않았습니다.",
+    original: "이름과 레벨은 KMS 1.2.78(2009-07-09) 공지, 세부 수치는 GMS v83, 맵 구조는 GMS v92 원작 자료입니다.",
+    note: "이 화면의 맵 구조·젠·수치는 원작 참고값입니다. 출시 후 패치노트와 실측으로 고칩니다.",
+    sourceLabel: "메이플랜드 12/22 공지",
+    sourceUrl: "https://maple.land/board/notices/h5bnj7g4kfik5r1vw6aqdgx6",
+    verifiedAt: "2026-12-23",
     entityType: "map",
   },
   "data.map-id-collision": {

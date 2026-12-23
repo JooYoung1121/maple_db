@@ -373,6 +373,22 @@
   ]
  },
  {
+  "href": "/aran",
+  "label": "아란 가이드",
+  "homeLabel": "아란",
+  "description": "스킬 · 마북 드롭 · 전직 · 퀘스트 · 류호 · 장비",
+  "keywords": [
+   "아란",
+   "리엔",
+   "류호",
+   "폴암",
+   "마하",
+   "리린",
+   "콤보",
+   "마북"
+  ]
+ },
+ {
   "href": "/medals",
   "label": "훈장 가이드",
   "homeLabel": null,

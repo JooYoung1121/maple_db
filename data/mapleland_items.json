@@ -2,7 +2,7 @@
  "source": "mapledb.kr",
  "source_url": "https://mapledb.kr/item.php",
  "fetched_at": "2026-06-05T00:33:15.507Z",
- "total": 4559,
+ "total": 4613,
  "page_total": 3956,
  "items": [
   {
@@ -23918,7 +23918,7 @@
   },
   {
    "id": 2280011,
-   "name_kr": "[스킬북] 돌진",
+   "name_kr": "고대 얼음 가루",
    "level": 0,
    "jobs": "공용",
    "source": "maplelog"
@@ -27620,6 +27620,383 @@
    "name_kr": "방패 제작의 촉진제",
    "level": 0,
    "jobs": "not"
+  },
+  {
+   "id": 1442077,
+   "name_kr": "연습용 폴암",
+   "level": 10,
+   "jobs": "전사",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 1442080,
+   "name_kr": "스틸 폴암",
+   "level": 30,
+   "jobs": "전사",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 1442081,
+   "name_kr": "트루의 미스릴 폴암",
+   "level": 29,
+   "jobs": "전사",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 1042167,
+   "name_kr": "수수한 무사 상의",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 1062115,
+   "name_kr": "수수한 무사 하의",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 1112405,
+   "name_kr": "리린의 반지",
+   "level": 10,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 1142129,
+   "name_kr": "깨어난 아란",
+   "level": 10,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 1142130,
+   "name_kr": "기억속의 아란",
+   "level": 30,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 1142131,
+   "name_kr": "시련속의 아란",
+   "level": 70,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 1142132,
+   "name_kr": "희망속의 아란",
+   "level": 120,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 1142133,
+   "name_kr": "영웅 아란",
+   "level": 200,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 1142134,
+   "name_kr": "콤보 매니아의 훈장",
+   "level": 10,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 1142135,
+   "name_kr": "콤보의 달인의 훈장",
+   "level": 10,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 1142136,
+   "name_kr": "콤보왕의 훈장",
+   "level": 10,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 1902015,
+   "name_kr": "류호",
+   "level": 50,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 1902016,
+   "name_kr": "류호",
+   "level": 100,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 1902017,
+   "name_kr": "류호",
+   "level": 150,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 1902018,
+   "name_kr": "류호",
+   "level": 200,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 1912011,
+   "name_kr": "늑대 안장",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 2280013,
+   "name_kr": "[스킬북] 파이널 블로우",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 2280014,
+   "name_kr": "[스킬북] 하이 디펜스",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 2280015,
+   "name_kr": "[스킬북] 콤보 템페스트",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 2280016,
+   "name_kr": "[스킬북] 콤보 배리어",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 4001271,
+   "name_kr": "길 잃은 아이",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 2000022,
+   "name_kr": "리엔 특제 빨간 포션",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 4032309,
+   "name_kr": "대나무 한 단",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 4032310,
+   "name_kr": "목재",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 2000023,
+   "name_kr": "리엔 특제 파란 포션",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 4032311,
+   "name_kr": "자격의 증표",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 4032312,
+   "name_kr": "홍주옥",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 4032331,
+   "name_kr": "아기 늑대용 영양제",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 4032332,
+   "name_kr": "아기 늑대용 영양식",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 4032333,
+   "name_kr": "사춘기 늑대용 영양제",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 4032334,
+   "name_kr": "늑대의 생명수",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 4032335,
+   "name_kr": "늑대의 이빨",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 4032338,
+   "name_kr": "리린의 편지",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 4032313,
+   "name_kr": "트루의 택시 이용권",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 4032314,
+   "name_kr": "주황버섯의 뿔",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 4032340,
+   "name_kr": "돼지의 꼬리",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 4032315,
+   "name_kr": "시니컬한 주황버섯 인형",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 4032316,
+   "name_kr": "좌절한 초록버섯 인형",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 4032319,
+   "name_kr": "히죽대는 고스텀프 인형",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 4032320,
+   "name_kr": "열 마리의 부기의 보고서",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 4032321,
+   "name_kr": "짜증내는 좀비버섯 인형",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 4032323,
+   "name_kr": "빅토리아 아일랜드의 봉인석",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 4032324,
+   "name_kr": "급성 성장 촉진제",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 4220151,
+   "name_kr": "족자",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 4032342,
+   "name_kr": "특수 먹물",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 4032343,
+   "name_kr": "족자",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 4032326,
+   "name_kr": "나무 열쇠",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 4032328,
+   "name_kr": "낡은 편지",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 4032330,
+   "name_kr": "리린의 편지",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 4032423,
+   "name_kr": "관절염 치료제",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maplestory.nexon.com/News/Update/104"
+  },
+  {
+   "id": 2280012,
+   "name_kr": "[스킬북] 돌진",
+   "level": 0,
+   "jobs": "공용"
   }
  ]
 }

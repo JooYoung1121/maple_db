@@ -811,6 +811,7 @@ export const JOB_GROUPS: JobGroup[] = [
     { key: "히어로", label: "히어로" },
     { key: "팔라딘", label: "팔라딘" },
     { key: "다크나이트", label: "다크나이트" },
+    { key: "아란", label: "아란" },
   ]},
   { group: "마법사", jobs: [
     { key: "썬콜", label: "썬콜" },
@@ -947,6 +948,9 @@ export const LEVELING_SPOTS: LevelingSpot[] = [
   { levelMin: 90, levelMax: 120, map: "피아누스", region: "아쿠아로드 심해", monsters: ["피아누스"], tip: "90렙+ 도전, 무자본 메소벌이로 유명. 2025 패치로 입장퀘 추가(클리어 시 7일 1회).", source: "https://gameweekee.com", common: true, kind: "boss" },
   { levelMin: 100, levelMax: 130, map: "크림슨 발록", region: "발록의 배 (오르비스↔엘리니아)", monsters: ["크림슨 발록"], tip: "보스 100렙. 입문보다 중상급 도전 단계, 강한 마공 보유.", source: "https://maple.inven.co.kr/dataninfo/monster/detail.php?code=8150000", common: true, kind: "boss" },
 
+  // ── ❄️ 리엔 (12/24 아란 출시 — 몹 · 마릿수는 원작 참고값) ──
+  { levelMin: 1, levelMax: 10, map: "눈 덮인 벌판1~3 · 얼음 벌판", region: "리엔", monsters: ["무루파", "무루피아", "무루무루", "무루쿤"], tip: "리린의 '기초 체력 단련' 퀘스트를 따라가면 무루파 10 · 무루피아 15 · 무루무루 20 · 무루쿤 5마리를 차례로 잡는다. 원작 퀘스트 기준.", source: "원작 GMS v83 퀘스트", jobs: ["아란"] },
+  { levelMin: 10, levelMax: 13, map: "수련장1~3", region: "리엔 수련장 입구", monsters: ["수련용 슬라임", "수련용 주황버섯", "수련용 돼지"], tip: "푸오의 '수련만이 살 길이다!' 1~3 퀘스트로 한 종류씩 30마리를 잡는다. 원작 퀘스트 기준.", source: "원작 GMS v83 퀘스트", jobs: ["아란"] },
   // ── ⚙️ 에델슈타인 (9/7 추가 — 레지스탕스 배틀메이지 육성 루트, 몹 레벨은 원본 공지 1.2.105 확정값) ──
   { levelMin: 1, levelMax: 10, map: "에델슈타인 시티즌 스토리 퀘스트", region: "에델슈타인", monsters: ["새싹 화분", "나팔꽃 화분", "포도주스병"], tip: "레지스탕스는 에델슈타인에서 시작 — 눈앞의 NPC 스토리라인을 따라가면 Lv10 전직까지 자연 진행(퀘스트 전부 클리어 필수). 화분류(Lv5~8)는 공원·산책로에.", source: "https://maple.land/board/notices/nbudy1h3t2wjeqrx8i94yupm", jobs: ["배틀메이지"] },
   { levelMin: 10, levelMax: 14, map: "지하 트레이닝 룸 A~D", region: "에델슈타인 레지스탕스 본부", monsters: ["훈련로봇A", "훈련로봇B", "훈련로봇C", "훈련로봇D"], tip: "본부 지하 2~5층 훈련로봇(Lv10~13). 일렉스의 강화 프로그램 퀘스트(순발력·공격력·인내심·종합)와 병행.", source: "https://archive.maplestory.nexon.com/News/Update/147", jobs: ["배틀메이지"] },
@@ -965,8 +969,14 @@ export const LEVELING_SPOTS: LevelingSpot[] = [
   { levelMin: 90, levelMax: 200, map: "타르가 & 스칼리온 (스푸키 월드)", region: "말레이시아", monsters: ["타르가", "스칼리온"], tip: "10/8 신규 보스 — 선행퀘 + Lv90 + '판타지 테마파크의 영혼', 7일 1회. 혼돈의 주문서 드랍 확정. 원본 기준 3페이즈(최종 HP 1억 5천만).", source: "https://maple.land/board/notices/h0ifyesthgb4e79hecngkcgh", common: true, kind: "boss" },
 ];
 
+// 아란 실측이 쌓일 때까지 전사 3직업이 모두 추천받은 곳을 함께 보여준다
+for (const spot of LEVELING_SPOTS) {
+  if (["히어로", "팔라딘", "다크나이트"].every((job) => spot.jobs?.includes(job))) spot.jobs?.push("아란");
+}
+
 // ─── 직업별 특성 메모 ───
 export const JOB_NOTES: Record<string, string> = {
+  "아란": "12/24 신규 직업. 폴암으로 여러 마리를 함께 때리고 콤보를 쌓아 스킬을 쓴다. 아란 사냥 기록이 아직 없어 리엔 초반 구간과 전사 3직업 공통 사냥터를 보여준다. 리엔 구간은 원작 기준이라 출시 후 확인이 필요하다.",
   "배틀메이지": "9/7 신규 직업. 블로우 계열 광역 근접 + 오라 유지가 핵심 — 사냥은 옐로우 오라(공속), 위험 구간은 블루 오라. 텔레포트 마스터리(3차)로 기동+딜 겸용. 에델슈타인 스토리 퀘스트가 전직 필수라 초반은 퀘스트 위주 진행. 수치는 빅뱅 이전 KMST 기준이라 실측 갱신 예정.",
   "히어로": "브랜디쉬 다수 타격으로 같은 자리에서 사냥 효율이 전사 3직업 중 최상. 공용 자리(차벌·골렘숲·906)에서 체감 효율이 높다.",
   "팔라딘": "디바인 스티그마·생츄어리·묠니르 등 광역 보조기로 몹 밀집맵(골렘숲·차벌·듀파)에서 다수 처리에 강하다. 단일 극딜은 히어로에 밀림.",
@@ -998,6 +1008,7 @@ export const BANDS = [
 
 // 몬스터 한글명 → 레벨 (data/maple.db KMS 기준에서 추출, 보스는 제외)
 export const MOB_LV: Record<string, number> = {
+  "무루파": 3, "무루피아": 5, "무루무루": 7, "무루쿤": 9, "수련용 슬라임": 6, "수련용 주황버섯": 8, "수련용 돼지": 7,
   "달팽이": 1, "파란달팽이": 2, "슬라임": 6, "돼지": 7, "주황버섯": 8, "리본돼지": 10,
   "주니어 네키": 21, "뿔버섯": 22, "좀비버섯": 24, "모래두더지": 24, "와일드보어": 25, "이블아이": 27,
   "북치는토끼": 30, "파이어 보어": 32, "파이어보어": 32, "다크 엑스텀프": 22, "리게이터": 32, "주니어 부기": 35, "주니어 페페": 35, "커즈아이": 35,
