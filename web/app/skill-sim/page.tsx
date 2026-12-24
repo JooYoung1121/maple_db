@@ -395,7 +395,7 @@ export default function SkillSimPage() {
 
       {faction === "aran" && (
         <p className="pixel-card mb-4 p-3 text-xs leading-relaxed text-dim">
-          아란 스킬 수치는 원작(GMS v83) 참고값입니다. 메이플랜드 패치노트가 나오면 고칩니다. SP 규칙은 모험가와 같다고 보고 계산합니다.{" "}
+          스킬 6종의 마스터 레벨 값은 12/24 패치노트 기준이고, 나머지는 원작(GMS v83) 참고값입니다. SP 규칙은 모험가와 같다고 보고 계산합니다.{" "}
           <Link href="/aran" className="text-maple hover:underline">아란 가이드 →</Link>
         </p>
       )}

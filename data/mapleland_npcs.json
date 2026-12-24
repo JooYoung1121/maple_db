@@ -2,7 +2,7 @@
   "source": "mapledb.kr",
   "source_url": "https://mapledb.kr/npc.php",
   "fetched_at": "2026-06-05T00:33:15.507Z",
-  "total": 900,
+  "total": 906,
   "page_total": null,
   "npcs": [
     {
@@ -3790,6 +3790,54 @@
       "name_kr": "에드먼드",
       "source_url": "https://maple.land/board/events/rdk5v4uj3nptv3v4whx13618",
       "note": "할로윈 이벤트(2026-10-16 ~ 2026-11-14)에 나온 NPC입니다."
+    },
+    {
+      "id": 9000073,
+      "name_kr": "룽 대사",
+      "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w",
+      "map_ids": [
+        950100000
+      ]
+    },
+    {
+      "id": 9000075,
+      "name_kr": "찬",
+      "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w",
+      "map_ids": [
+        950100000
+      ]
+    },
+    {
+      "id": 9000076,
+      "name_kr": "따이",
+      "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w",
+      "map_ids": [
+        950100000
+      ]
+    },
+    {
+      "id": 9000077,
+      "name_kr": "토니쟈",
+      "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w",
+      "map_ids": [
+        950100000
+      ]
+    },
+    {
+      "id": 9000078,
+      "name_kr": "유스",
+      "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w",
+      "map_ids": [
+        950100000
+      ]
+    },
+    {
+      "id": 9000080,
+      "name_kr": "다오",
+      "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w",
+      "map_ids": [
+        950100000
+      ]
     }
   ]
 }

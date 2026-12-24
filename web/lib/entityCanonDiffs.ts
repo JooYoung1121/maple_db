@@ -187,17 +187,37 @@ const ARAN_MOB_DIFFS: CanonDiffEntry[] = ARAN_MOB_IDS.map((id) => ({
   pending: true,
   subject: "아란 퀘스트 몬스터 데이터 판본",
   status: "version" as const,
-  mapleland: "메이플랜드 공지는 12/24 신규 직업군 아란 출시와 콤보·커맨드 조작만 알렸습니다. 스킬 수치, 드롭, 퀘스트 조건은 아직 공개되지 않았습니다.",
+  mapleland: "12/24 패치노트로 아란이 출시됐습니다. 공개된 수치는 스킬 6종의 조정값뿐이고 드롭, 퀘스트 조건, 몬스터 수치는 없습니다.",
   original: "이름과 레벨은 KMS 1.2.78(2009-07-09) 공지, 세부 수치는 GMS v83, 맵 구조는 GMS v92 원작 자료입니다.",
-  note: "아란 퀘스트용 몬스터입니다. HP·경험치·출현 맵은 출시 후 게임에서 확인해야 합니다.",
-  sourceLabel: "메이플랜드 12/22 공지",
-  sourceUrl: "https://maple.land/board/notices/h5bnj7g4kfik5r1vw6aqdgx6",
-  verifiedAt: "2026-12-23",
+  note: "아란 퀘스트용 몬스터입니다. HP·경험치·출현 맵은 게임에서 확인해야 합니다.",
+  sourceLabel: "메이플랜드 12/24 패치노트",
+  sourceUrl: "https://maple.land/board/notices/eprczvb2pqzqttbcvsujojpa",
+  verifiedAt: "2026-12-24",
   entityType: "mob" as const,
   entityId: id,
 }));
 
-export const ENTITY_CANON_DIFFS: CanonDiffEntry[] = [...MOB_DIFFS, ...ITEM_DIFFS, ...SKILL_DIFFS, ...EDELSTEIN_MOB_DIFFS, ...ARAN_MOB_DIFFS];
+const TEMPLE_MOB_IDS = [9500383, 9500384, 9500385, 9500386, 9500387, 9500388, 9500389];
+
+const TEMPLE_MOB_DIFFS: CanonDiffEntry[] = TEMPLE_MOB_IDS.map((id) => ({
+  id: `mob.golden-temple.${id}`,
+  path: "/events/golden-temple-2026",
+  pending: true,
+  subject: "황금사원 몬스터 데이터 판본",
+  status: "version" as const,
+  mapleland: "이름, 레벨, 나오는 맵은 12/24 이벤트 공지의 대화창과 같습니다. HP와 경험치, 드롭은 공개되지 않았습니다.",
+  original: "HP와 경험치는 빅뱅 전 KMS 자료, 마릿수는 GMS v92 원작 자료입니다.",
+  note: "2027년 2월 1일 0시까지 열리는 이벤트 던전의 몬스터입니다. 골든 티켓이 있어야 들어갑니다.",
+  sourceLabel: "메이플랜드 이벤트 공지 · 황금사원으로의 초대",
+  sourceUrl: "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w",
+  originalSourceLabel: "기분안기모띠 · 황금사원 몬스터",
+  originalSourceUrl: "https://maplekibun.tistory.com/655",
+  verifiedAt: "2026-12-24",
+  entityType: "mob" as const,
+  entityId: id,
+}));
+
+export const ENTITY_CANON_DIFFS: CanonDiffEntry[] = [...MOB_DIFFS, ...ITEM_DIFFS, ...SKILL_DIFFS, ...EDELSTEIN_MOB_DIFFS, ...ARAN_MOB_DIFFS, ...TEMPLE_MOB_DIFFS];
 
 export function getEntityCanonDiffs(type: CanonEntityType, id?: number, name?: string): CanonDiffEntry[] {
   const normalizedName = name ? normalizeName(name) : "";

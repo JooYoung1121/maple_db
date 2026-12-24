@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from scripts.patch_20261223_aran import BOOK_DROPS, GEAR, MAPS, MOBS, SKILL_BOOKS, SKILLS  # noqa: E402
+from scripts.patch_20261223_aran import BOOK_DROPS, GEAR, MAPS, MOBS, OFFICIAL, SKILL_BOOKS, SKILLS  # noqa: E402
 
 OUT = ROOT / "web" / "data" / "aranGuide.json"
 FIELD_MOBS = (100130, 100131, 100132, 100133, 100134)
@@ -29,7 +29,8 @@ def build(conn) -> dict:
         branch, master, levels = conn.execute(
             "SELECT job_branch, master_level, level_data FROM skills WHERE id=?", (skill_ids[name],)).fetchone()
         skills.append({"id": skill_ids[name], "icon": sid, "branch": branch, "name": name, "kind": kind, "master": master,
-                       "description": desc, "effect": json.loads(levels)[-1]["effect"]})
+                       "description": desc, "effect": json.loads(levels)[-1]["effect"],
+                       "adjusted": OFFICIAL[sid][1] if sid in OFFICIAL else None})
     item_name = lambda i: conn.execute(  # noqa: E731
         "SELECT name_en FROM entity_names_en WHERE entity_type='item' AND entity_id=? AND source='kms'", (i,)).fetchone()[0]
     books = []

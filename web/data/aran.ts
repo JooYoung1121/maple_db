@@ -6,9 +6,11 @@ export const ARAN_GUIDE = guide;
 export type Evidence = "official" | "original" | "unknown";
 
 export const ARAN_SOURCES = [
-  { label: "메이플랜드 12/22 공지 · 아란 출시와 점검", href: "https://maple.land/board/notices/h5bnj7g4kfik5r1vw6aqdgx6" },
+  { label: "메이플랜드 12/24 패치노트 · 아란 출시, 스킬 조정", href: "https://maple.land/board/notices/eprczvb2pqzqttbcvsujojpa" },
+  { label: "메이플랜드 · 아란 성장 지원 이벤트", href: "https://maple.land/board/events/h0yilmafqk7vvi0yiqo4t8m2" },
   { label: "메이플랜드 5/19 테스트 서버 공지", href: "https://maple.land/board/notices/zarq8pvdw1l304ktu78aqqt9" },
   { label: "KMS 1.2.78 공지 (2009-07-09 아란 출시)", href: "https://maplestory.nexon.com/News/Update/104" },
+  { label: "넥슨 아카이브 · 2009년 아란 장비와 훈장", href: "https://archive.maplestory.nexon.com/MapleArt/Story/22687007?p=17&c=3" },
   { label: "기분안기모띠 · 아란 마스터리북 드롭", href: "https://maplekibun.tistory.com/99" },
 ] as const;
 
@@ -50,17 +52,24 @@ export const ARAN_WOLF = [
 ] as const;
 
 export const ARAN_ADDITIONS: { title: string; body: string; evidence: Evidence }[] = [
-  { title: "드롭", evidence: "original", body: "원작에서는 마스터리북 14종과 스킬북 4종이 기존 몬스터의 드롭에 추가됐습니다. 리엔 전용 장비가 필드에서 떨어진다는 자료는 찾지 못했습니다." },
+  { title: "드롭", evidence: "original", body: "12/24 패치노트에 새 드롭은 나오지 않았습니다. 원작에서는 마스터리북 14종과 스킬북 4종이 기존 몬스터의 드롭에 추가됐습니다. 리엔 전용 장비가 필드에서 떨어진다는 자료는 찾지 못했습니다." },
   { title: "퀘스트", evidence: "original", body: "아란 전용 퀘스트 103종을 찾았습니다. 전직 · 블랙윙 스토리 · 류호 라이딩이 중심입니다." },
-  { title: "파티퀘스트", evidence: "original", body: "새 파티퀘스트는 찾지 못했습니다. 원작의 아란 출시 공지에도 없습니다." },
-  { title: "출시 이벤트", evidence: "unknown", body: "메이플랜드가 아직 공개하지 않았습니다. 원작에서는 '콤보의 달인'과 '리린의 반지' 이벤트가 있었습니다." },
+  { title: "파티퀘스트", evidence: "original", body: "12/24 패치노트와 원작의 아란 출시 공지 어디에도 새 파티퀘스트가 없습니다." },
+  { title: "이벤트", evidence: "official", body: "아란 성장 지원 이벤트와 황금사원이 2027년 2월 1일 0시까지 열립니다." },
 ];
 
 export const ARAN_TO_CHECK = [
-  "스킬 수치와 스킬 레벨 제한이 원작과 같은지",
+  "패치노트가 조정한 6종을 뺀 나머지 스킬 수치",
+  "조정된 스킬의 중간 레벨 값 (마스터 레벨 값만 공개)",
   "공격 데미지를 맞은 몬스터들이 나눠 받는 방식이 그대로인지",
   "스킬북 · 마스터리북이 실제로 어느 몬스터에게서 나오는지 (몬스터북 확인)",
-  "교환 불가 아이템 목록 — 원작에서는 리린의 반지가 창고 이동만 됐습니다",
   "'정보원의 일' · '인형사의 초대' · '인형사를 퇴치하라!'의 조건과 보상",
-  "훈장 '시련속의 아란'의 착용 레벨 (자료마다 60 · 70)",
+  "콤보 이벤트 훈장을 받는 콤보 수 (원작은 50 · 200 · 500)",
+] as const;
+
+export const ARAN_EVENTS = [
+  { title: "아란 성장 지원 상자", who: "Lv.10 이상 아란", npc: "리엔 · 리린", reward: "경험치 3배 쿠폰(15분) 4장씩, 하루 1번 · 총 10번" },
+  { title: "아란 오픈 기념 선물", who: "모든 직업 · 계정당 1번", npc: "리엔 · 리린", reward: "경험치 3배 쿠폰(15분) 10장" },
+  { title: "리린의 선물", who: "Lv.80 달성한 아란", npc: "각 마을 · 메이플 운영자", reward: "리린의 반지 (계정 내 이동만 가능)" },
+  { title: "콤보 능력자를 찾아라", who: "Lv.15 이상 아란", npc: "각 마을 · 카산드라", reward: "콤보 매니아 · 콤보의 달인 · 콤보왕 훈장" },
 ] as const;

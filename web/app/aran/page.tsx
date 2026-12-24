@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  ARAN_ADDITIONS, ARAN_ADVANCEMENTS, ARAN_BUILD, ARAN_COMMANDS, ARAN_GUIDE, ARAN_SOURCES, ARAN_TO_CHECK, ARAN_WOLF,
+  ARAN_ADDITIONS, ARAN_ADVANCEMENTS, ARAN_BUILD, ARAN_COMMANDS, ARAN_EVENTS, ARAN_GUIDE, ARAN_SOURCES, ARAN_TO_CHECK, ARAN_WOLF,
   type Evidence,
 } from "@/data/aran";
 
@@ -53,12 +53,12 @@ export default function AranGuidePage() {
       <header>
         <div className="mb-2 flex flex-wrap items-center gap-2">
           <EvidenceBadge level="official" />
-          <span className="text-xs text-dim">2026-12-24 07:00~12:00 점검 후 출시 예정</span>
+          <span className="text-xs text-dim">2026-12-24 출시 · 최대 레벨 200</span>
         </div>
         <h1 className="font-pixel text-2xl font-bold text-ink">아란 종합 가이드</h1>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-dim">
           폴암을 휘둘러 콤보를 쌓고, 방향키와 공격 키를 조합해 스킬을 쓰는 직업입니다.
-          메이플랜드가 공개한 것은 출시 일정과 조작 방식뿐이라, 아래 수치 · 드롭 · 퀘스트는 빅뱅 전 원작 자료입니다. 출시 후 패치노트에 맞춰 고칩니다.
+          스킬 6종은 12/24 패치노트의 조정값이고, 나머지 수치 · 드롭 · 퀘스트는 빅뱅 전 원작 자료입니다. 조정된 스킬 5종의 변경 전 값이 원작과 같아서, 나머지도 원작과 비슷할 것으로 봅니다.
         </p>
         <nav className="mt-4 flex flex-wrap gap-2" aria-label="아란 바로가기">
           <Link href="/skill-sim#f=r&j=아란" className="pixel-btn px-3 py-2 text-xs">스킬 시뮬레이터</Link>
@@ -71,7 +71,7 @@ export default function AranGuidePage() {
       </header>
 
       <section>
-        <SectionTitle>무엇이 추가되나</SectionTitle>
+        <SectionTitle>무엇이 추가됐나</SectionTitle>
         <dl className="divide-y divide-edge border-y border-edge">
           {ARAN_ADDITIONS.map((row) => (
             <div key={row.title} className="grid gap-1 py-3 sm:grid-cols-[9rem_1fr]">
@@ -80,6 +80,35 @@ export default function AranGuidePage() {
             </div>
           ))}
         </dl>
+      </section>
+
+      <section>
+        <SectionTitle level="official">12/24 패치노트의 스킬 조정</SectionTitle>
+        <ul className="divide-y divide-edge border-y border-edge">
+          {skills.filter((s) => s.adjusted).map((s) => (
+            <li key={s.id} className="grid gap-1 py-3 text-sm sm:grid-cols-[9rem_1fr]">
+              <Link href={`/skills/${s.id}`} className="font-semibold text-ink hover:text-maple">{s.name}</Link>
+              <span className="text-dim">{s.adjusted}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 text-xs leading-relaxed text-dim">마스터 레벨 값만 공개됐습니다. 중간 레벨은 원작 값으로 보여주고 따로 표시합니다.</p>
+      </section>
+
+      <section>
+        <SectionTitle level="official">이벤트 · 2027년 2월 1일 0시까지</SectionTitle>
+        <ul className="divide-y divide-edge border-y border-edge">
+          {ARAN_EVENTS.map((e) => (
+            <li key={e.title} className="grid gap-1 py-3 text-sm sm:grid-cols-[11rem_1fr]">
+              <span className="font-semibold text-ink">{e.title}</span>
+              <div><p className="text-ink">{e.reward}</p><p className="mt-1 text-xs text-dim">{e.who} · {e.npc}</p></div>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          <Link href="/events/aran-growth-2026" className="text-maple underline">아란 성장 지원 이벤트</Link>
+          <Link href="/events/golden-temple-2026" className="text-maple underline">황금사원으로의 초대</Link>
+        </p>
       </section>
 
       <section>
@@ -116,7 +145,7 @@ export default function AranGuidePage() {
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={`/skill-icons/${s.icon}.png`} alt="" width={32} height={32} className="h-8 w-8 shrink-0" loading="lazy" />
                       <div className="min-w-0">
-                        <p className="text-sm"><Link href={`/skills/${s.id}`} className="font-semibold text-ink hover:text-maple">{s.name}</Link> <span className="text-xs text-maple">마스터 {s.master}</span></p>
+                        <p className="text-sm"><Link href={`/skills/${s.id}`} className="font-semibold text-ink hover:text-maple">{s.name}</Link> <span className="text-xs text-maple">마스터 {s.master}</span>{s.adjusted && <> <EvidenceBadge level="official" /></>}</p>
                         <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-dim">{s.description}</p>
                         <p className="mt-1 text-xs leading-relaxed text-skill">{s.effect}</p>
                       </div>
@@ -231,7 +260,7 @@ export default function AranGuidePage() {
       </section>
 
       <section>
-        <SectionTitle level="unknown">출시 후 확인할 것</SectionTitle>
+        <SectionTitle level="unknown">게임에서 확인할 것</SectionTitle>
         <ul className="list-disc space-y-1 pl-5 text-sm leading-relaxed text-dim">{ARAN_TO_CHECK.map((t) => <li key={t}>{t}</li>)}</ul>
       </section>
 
@@ -240,7 +269,7 @@ export default function AranGuidePage() {
         <ul className="space-y-2 text-sm">
           {ARAN_SOURCES.map((s) => <li key={s.href}><a href={s.href} target="_blank" rel="noreferrer" className="text-maple hover:underline">{s.label} ↗</a></li>)}
         </ul>
-        <p className="mt-2 text-xs leading-relaxed text-dim">스킬 레벨표와 퀘스트 조건은 GMS v83, 맵 구조는 GMS v92 데이터입니다.</p>
+        <p className="mt-2 text-xs leading-relaxed text-dim">스킬 레벨표와 퀘스트 조건은 GMS v83, 맵 구조는 GMS v92 데이터입니다. 이벤트 반지와 훈장 수치는 공지에 첨부된 툴팁 값입니다.</p>
       </section>
     </div>
   );

@@ -1,4 +1,4 @@
-"""아란(12/24) 선반영 데이터 — DB · 화이트리스트 · 계산기 · 가이드 표가 서로 맞는지 검사."""
+"""아란(12/24 출시) 데이터 — DB · 화이트리스트 · 계산기 · 가이드 표가 서로 맞는지 검사."""
 import json
 import re
 import sqlite3
@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 from crawler.db import SCHEMA, apply_mapleland_overrides
-from scripts import export_aran_guide, patch_20261223_aran as aran
+from scripts import export_aran_guide, patch_20261223_aran as aran, patch_20261224_launch as launch
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -44,13 +44,35 @@ class AranDataTest(unittest.TestCase):
             self.assertIn("원작", desc, name)
             self.assertNotIn("#", levels, name)
 
+    def test_patchnote_values_apply_to_the_master_level_only(self):
+        curves = {r[0]: json.loads(r[1]) for r in self.rows("SELECT id, level_properties FROM sim_skills WHERE job_id BETWEEN 2100 AND 2112")}
+        for sid, (top, _) in aran.OFFICIAL.items():
+            levels = curves[sid]
+            self.assertLessEqual(top.items(), levels[-1].items(), sid)
+            if top:  # 중간 레벨은 공개되지 않았다 → 원작 값이라고 표시한다
+                self.assertEqual(levels[-1]["src"], "", sid)
+                self.assertTrue(all("원작 값" in lv["src"] for lv in levels[:-1]), sid)
+        self.assertEqual({lv["cap"] for lv in curves[21100005]}, {"5"})
+        for (desc,) in self.rows("SELECT description FROM skills WHERE job_class='아란' AND skill_name IN ('파이널 토스','하이 디펜스')"):
+            self.assertIn(aran.ADJUSTED, desc)
+
+    def test_event_gear_uses_the_official_tooltip(self):
+        for iid, stats in launch.EVENT_GEAR.items():
+            self.assertEqual(json.loads(self.rows("SELECT stats FROM items WHERE id=?", iid)[0][0]), stats, iid)
+
+    def test_golden_temple_is_visible(self):
+        for kind, ids in (("maps", launch.MAPS), ("mobs", launch.MOBS), ("npcs", launch.NPCS), ("items", launch.ITEMS)):
+            self.assertLessEqual(set(ids), {r["id"] for r in self.ref[kind]["records"]}, kind)
+        for mid, (_, level, hp, exp) in launch.MOBS.items():
+            self.assertEqual(self.rows("SELECT level, hp, exp, is_hidden FROM mobs WHERE id=?", mid), [(level, hp, exp, 0)])
+
     def test_quests_are_marked_unconfirmed(self):
         rows = self.rows("SELECT name, is_mapleland, note, quest_conditions FROM quests WHERE category='아란'")
         self.assertEqual(len(rows), 103)
         self.assertEqual(len({r[0] for r in rows}), 103)
         for name, live, note, cond in rows:
             self.assertEqual(live, 0, name)
-            self.assertTrue(note.startswith("[아란 12/24 선반영]"), name)
+            self.assertTrue(note.startswith(aran.QUEST_TAG), name)
             self.assertTrue(json.loads(cond), name)
 
     def test_only_cross_checked_book_drops_lose_the_unconfirmed_mark(self):
@@ -85,7 +107,7 @@ class AranDataTest(unittest.TestCase):
     def test_calculator_uses_the_right_swing_values(self):
         curves = json.loads((ROOT / "web" / "data" / "skillLevels.json").read_text(encoding="utf-8"))
         want = {"더블 스윙 (풀 스윙)": (110, 2), "트리플 스윙 (풀 스윙)": (350, 1),
-                "더블 스윙 (오버 스윙)": (170, 2), "트리플 스윙 (오버 스윙)": (240, 2), "콤보 템페스트": (1500, 4)}
+                "더블 스윙 (오버 스윙)": (170, 2), "트리플 스윙 (오버 스윙)": (240, 2), "파이널 토스": (160, 1), "콤보 템페스트": (1500, 4)}
         for name, (damage, hits) in want.items():
             top = curves[name]["levels"][-1]
             self.assertEqual((top["damage"], top["hits"]), (damage, hits), name)

@@ -426,12 +426,12 @@ const JOB_PATHS: JobPath[] = [
   },
   {
     // 12/24 신규 직업군 — 전직 레벨·퀘스트 이름은 KMS 1.2.78(2009-07-09) 공지, 조건은 GMS v83 원작 데이터
-    // https://maplestory.nexon.com/News/Update/104 · 출시 후 확인 필요
+    // https://maplestory.nexon.com/News/Update/104 · 12/24 패치노트는 Lv.10 1차 전직과 [필수] 퀘스트 완료 조건만 공개
     id: "aran",
     name: "아란",
     icon: "❄️",
     color: "blue",
-    description: "얼음 속에서 깨어난 폴암 영웅 — 12/24 출시, 아래 내용은 원작 기준이며 출시 후 확인이 필요합니다",
+    description: "얼음 속에서 깨어난 폴암 영웅 — 2026-12-24 출시. [필수] 퀘스트를 모두 끝내야 전직할 수 있습니다. 아래 퀘스트와 조건은 원작 기준입니다",
     branches: [
       {
         name: "아란",
