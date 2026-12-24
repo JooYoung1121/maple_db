@@ -15,6 +15,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.52.0",
+    date: "2026-12-24",
+    type: "minor",
+    title: "링크를 공유하면 페이지마다 다른 미리보기 이미지",
+    pages: ["/aran", "/neo-tokyo", "/items", "/mobs", "/maps", "/npcs", "/quests", "/skills", "/events"],
+    features: [
+      { category: "링크 미리보기", items: [
+        "카카오톡 · 디스코드에 링크를 붙이면 페이지마다 내용에 맞는 그림 · 제목 · 설명이 나옵니다. 아란 가이드는 아란 캐릭터, 네오도쿄 가이드는 보스 베르가모트가 보입니다.",
+        "아이템 · 몬스터 · 맵 · NPC · 퀘스트 · 스킬 · 이벤트 상세 링크는 그 항목의 이름과 그림으로 미리보기를 만듭니다.",
+        "참가자 공간 · 길드 게시글 · 관리 화면 링크는 내용이 드러나지 않게 공통 이미지만 보여 줍니다.",
+      ] },
+    ],
+  },
+  {
     version: "4.51.0",
     date: "2026-12-24",
     type: "minor",

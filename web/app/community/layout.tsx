@@ -1,9 +1,6 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/og";
 
-export const metadata: Metadata = {
-  title: "투표",
-  description: "유저 투표",
-};
+export const metadata = pageMetadata("/community");
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;

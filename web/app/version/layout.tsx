@@ -1,9 +1,6 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/og";
 
-export const metadata: Metadata = {
-  title: "버전 노트",
-  description: "사이트 업데이트 내역",
-};
+export const metadata = pageMetadata("/version");
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;

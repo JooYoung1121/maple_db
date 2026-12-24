@@ -1,9 +1,6 @@
-import type { Metadata } from "next";
+import { privateMetadata } from "@/lib/og";
 
-export const metadata: Metadata = {
-  title: "관리자",
-  robots: { index: false, follow: false, nocache: true },
-};
+export const metadata = privateMetadata("관리자");
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return children;

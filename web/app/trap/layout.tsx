@@ -1,9 +1,6 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/og";
 
-export const metadata: Metadata = {
-  title: "함정 타이머",
-  description: "함정 주기 타이머",
-};
+export const metadata = pageMetadata("/trap");
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;

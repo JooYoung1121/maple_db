@@ -1,9 +1,6 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/og";
 
-export const metadata: Metadata = {
-  title: "추억길드",
-  description: "길드 공지 · 명단 · 보스 · 게시판",
-};
+export const metadata = pageMetadata("/guild");
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;

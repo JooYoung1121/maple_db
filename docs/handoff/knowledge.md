@@ -36,6 +36,7 @@
 - [project_tree_contest](#project-tree-contest) — 추억길드 크리스마스 트리 꾸미기 콘테스트(/guild/tree-contest, v4.35.0) — 운영진 규칙, 사용자 결정, 비밀투표·이미지 1회 제출 설계
 - [project_gear_sim_accessories](#project-gear-sim-accessories) — 장비 세팅 시뮬레이터 데이터 흐름, 메랜 전용 장신구 추가 절차, 유저 시뮬 출처 규칙
 - [feedback_check_pr_merged](#feedback-check-pr-merged) — 열린 PR에 후속 커밋을 push하기 전 gh pr view로 머지 여부 확인 — 이미 머지됐으면 새 브랜치·새 패치 버전
+- [project_og_preview](#project-og-preview) — 링크 미리보기(OG) 이미지·제목·설명 관리 방법 (v4.52.0)
 
 ---
 
@@ -653,3 +654,16 @@ v4.10.0·v4.10.1 모두 머지·태그·릴리즈·배포 검증 완료 (2026-10
 - **숨은 몬스터**: 라이브 `mobs`는 시드로 `is_hidden`이 바뀌지 않는다. `mapleland_overrides.json`의 `visible_mobs`에 넣으면 서버 시작 때 풀린다.
 - **직업 순서**: `web/lib/jobs.ts`의 JOB_TREE와 `jobSkillData.ts`의 JOB_GROUPS는 전사 순서가 같아야 한다. 프로필이 순번으로 계산기 직업을 고른다.
 - 미확정 목록은 패치 스크립트의 `UNMATCHED`, 유저용 목록은 `web/data/aran.ts`의 `ARAN_TO_CHECK`에 있다.
+
+---
+
+## project_og_preview
+
+*분류: memory · 링크 미리보기(OG) — 고정 페이지는 미리 만든 PNG, 상세 페이지는 API가 그린다 (v4.52.0)*
+
+- **고정 페이지**: 제목 · 설명 · 카드 문구 · 그림은 `web/data/ogPages.json` 한 곳에 있다. 페이지 `layout.tsx`(또는 서버 `page.tsx`)는 `pageMetadata("/경로")`만 부른다. 새 페이지를 만들거나 문구를 바꾸면 JSON을 고치고 `.venv/bin/python scripts/build_og_images.py /경로`를 돌린 뒤 `web/public/og/*.png`와 `web/data/ogImages.json`을 함께 커밋한다. 빠뜨리면 `tests/test_og_preview.py`가 실패한다.
+- **상세 페이지**: `api/routes/og.py`의 `/api/og/meta/{kind}/{id}`와 `/api/og/image/{kind}/{id}`. 그림은 아이콘 프록시와 미니맵을 한 번만 받아 `data/icon_cache`에 둔다. 항목 · 그림 · API가 없어도 공통 카드를 200으로 준다.
+- **비공개 화면**: 관리자 · 참가자 공간은 `privateMetadata`. 길드 게시글 · 길드 이벤트 상세는 제목도 넣지 않고 상위 페이지 것을 그대로 쓴다.
+- **`htmlLimitedBots: /.*/`** (`web/next.config.ts`): Next 15는 목록에 없는 수집기(텔레그램 등)에 메타 태그를 본문 뒤로 흘려보낸다. 지우면 상세 페이지 미리보기가 일부 앱에서 빈다.
+- 그림은 `api/assets/og_art`(네오도쿄 몬스터는 maplestory.io JMS/403, 혼테일은 머리 셋을 합친 것), 글꼴은 `api/assets/fonts`의 갈무리(OFL). 카드 디자인을 바꾸면 `api/og_cards.py`의 `RENDER_VERSION`을 올린다.
+- 카카오톡은 예전 미리보기를 캐시한다. 이미 공유한 링크는 카카오 개발자 도구의 공유 디버거에서 초기화한다.

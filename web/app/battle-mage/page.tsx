@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/og";
 import Link from "next/link";
 import BattleMageKnownIssue from "@/components/BattleMageKnownIssue";
 import MasteryChecklist from "@/components/MasteryChecklist";
@@ -15,10 +15,7 @@ import {
   type EvidenceLevel,
 } from "@/data/battleMage";
 
-export const metadata: Metadata = {
-  title: "배틀메이지 종합 가이드",
-  description: "메이플랜드 배틀메이지 스킬, 마스터리북 드롭, 에델슈타인 퀘스트와 육성 루트",
-};
+export const metadata = pageMetadata("/battle-mage");
 
 const EVIDENCE: Record<EvidenceLevel, { label: string; className: string }> = {
   official: { label: "메랜 공식", className: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300" },

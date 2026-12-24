@@ -1,17 +1,12 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/og";
 import Link from "next/link";
 import UsageFlow from "@/components/UsageFlow";
 import GuideShare from "@/components/GuideShare";
 import { USAGE_FLOWS } from "@/lib/usageGuide";
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://memorymapledb.up.railway.app").replace(/\/$/, "");
-const TITLE = "메랜 할 때, 이렇게 써보세요";
-const DESCRIPTION = "검색·보스와 사냥 타이머·아이템 시세부터 시뮬레이터, 주간 메랜, 놀이터까지. 필요한 기능만 골라 보는 추억길드 메랜DB 사용 안내.";
-export const metadata: Metadata = {
-  title: TITLE, description: DESCRIPTION,
-  alternates: { canonical: `${SITE}/guide` },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: `${SITE}/guide`, type: "website", siteName: "추억길드 메랜DB", images: [{ url: `${SITE}/mascot.png`, alt: "추억길드 메랜DB" }] },
-};
+export const metadata: Metadata = { ...pageMetadata("/guide"), alternates: { canonical: `${SITE}/guide` } };
 
 const GROUPS = [
   { id: "find", number: "01", title: "플레이하면서 바로 꺼내 쓰기", description: "궁금한 정보와 챙겨야 할 시간을 먼저.", flows: ["search", "timers"] },

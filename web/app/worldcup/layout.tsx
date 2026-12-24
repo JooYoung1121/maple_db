@@ -1,9 +1,6 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/og";
 
-export const metadata: Metadata = {
-  title: "메랜 이상형 월드컵",
-  description: "몬스터·아이템 이상형 월드컵 — 최애를 가리고 전체 통계로 비교",
-};
+export const metadata = pageMetadata("/worldcup");
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;
