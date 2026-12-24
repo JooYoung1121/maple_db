@@ -1,0 +1,1259 @@
+{
+ "/": {
+  "title": "추억길드 메랜DB — 메이플랜드 정보 조회",
+  "description": "메이플랜드 아이템 · 몬스터 · 맵 · 퀘스트 도감과 계산기 · 시뮬레이터 · 보스 공략을 한곳에서 찾아보세요.",
+  "absolute": true,
+  "card": {
+   "label": "메이플랜드",
+   "title": "추억길드 메랜DB",
+   "subtitle": "도감 · 계산기 · 시뮬레이터 · 공략을 한곳에서",
+   "theme": "guild",
+   "art": [
+    "asset:default"
+   ]
+  }
+ },
+ "/brain": {
+  "title": "메랜 브레인",
+  "description": "내 캐릭터를 중심으로 사냥터·퀘스트·드랍을 그래프로 탐색하는 메이플랜드 지식 지도",
+  "card": {
+   "label": "브레인",
+   "title": "메랜 브레인",
+   "subtitle": "내 캐릭터로 이어 보는 사냥터 · 퀘스트 · 드랍 지도",
+   "theme": "night",
+   "art": [
+    "npc:2020005"
+   ]
+  }
+ },
+ "/me": {
+  "title": "마이페이지",
+  "description": "계정 · 캐릭터 · 즐겨찾기 · 추천을 한 곳에서 봅니다.",
+  "card": {
+   "label": "마이",
+   "title": "마이페이지",
+   "subtitle": "계정 · 캐릭터 · 즐겨찾기를 한곳에서",
+   "theme": "field",
+   "art": [
+    "asset:default"
+   ]
+  }
+ },
+ "/my-maple": {
+  "title": "내 메랜",
+  "description": "내 캐릭터 레벨과 목표에 맞춰 메이플랜드 정보 바로가기를 정리합니다.",
+  "card": {
+   "label": "마이",
+   "title": "내 메랜",
+   "subtitle": "내 레벨과 목표에 맞춘 정보 바로가기",
+   "theme": "field",
+   "art": [
+    "asset:default"
+   ]
+  }
+ },
+ "/items": {
+  "title": "아이템 도감",
+  "description": "메이플랜드 아이템 정보 · 스탯 · 드롭처 검색",
+  "card": {
+   "label": "도감",
+   "title": "아이템 도감",
+   "subtitle": "직업 · 레벨별 장비, 옵션과 드롭처 검색",
+   "theme": "field",
+   "art": [
+    "item:1002357",
+    "item:1122000",
+    "item:1302064",
+    "item:2000005"
+   ],
+   "slot": true
+  }
+ },
+ "/mobs": {
+  "title": "몬스터 도감",
+  "description": "메이플랜드 몬스터 정보 · 드롭 · 출현맵",
+  "card": {
+   "label": "도감",
+   "title": "몬스터 도감",
+   "subtitle": "능력치 · 드롭 아이템 · 출현 맵",
+   "theme": "field",
+   "art": [
+    "mob:1210102",
+    "mob:210100"
+   ]
+  }
+ },
+ "/bosses": {
+  "title": "보스 도감",
+  "description": "메이플랜드 보스의 레벨 · HP · 드롭 아이템 정보",
+  "card": {
+   "label": "도감",
+   "title": "보스 도감",
+   "subtitle": "메이플랜드 보스 정보와 드롭",
+   "theme": "boss",
+   "art": [
+    "mob:8800000"
+   ]
+  }
+ },
+ "/maps": {
+  "title": "맵 정보",
+  "description": "메이플랜드 사냥터 · 마을 · 던전 정보",
+  "card": {
+   "label": "도감",
+   "title": "맵 정보",
+   "subtitle": "사냥터 · 마을 · 던전 찾아보기",
+   "theme": "field",
+   "art": [
+    "item:4001119"
+   ],
+   "slot": true
+  }
+ },
+ "/npcs": {
+  "title": "NPC 도감",
+  "description": "메이플랜드 NPC 정보",
+  "card": {
+   "label": "도감",
+   "title": "NPC 도감",
+   "subtitle": "상점과 퀘스트 NPC, 있는 곳까지",
+   "theme": "field",
+   "art": [
+    "npc:1012100",
+    "npc:1032001"
+   ]
+  }
+ },
+ "/quests": {
+  "title": "퀘스트",
+  "description": "메이플랜드 퀘스트 조건 · 보상 검색",
+  "card": {
+   "label": "도감",
+   "title": "퀘스트",
+   "subtitle": "조건과 보상, 이어지는 퀘스트 검색",
+   "theme": "field",
+   "art": [
+    "item:4220023"
+   ],
+   "slot": true
+  }
+ },
+ "/quests-beta": {
+  "title": "퀘스트 (베타)",
+  "description": "메이플랜드 퀘스트 검색 베타",
+  "card": {
+   "label": "도감",
+   "title": "퀘스트 (베타)",
+   "subtitle": "메이플랜드 퀘스트 검색",
+   "theme": "field",
+   "art": [
+    "item:4220023"
+   ],
+   "slot": true
+  }
+ },
+ "/quest-roadmap": {
+  "title": "퀘스트 로드맵",
+  "description": "메이플랜드 2.0 퀘스트 778종 — 내 레벨에 맞는 퀘스트, 레벨 구간별 로드맵, 선행 체인·보상 정리",
+  "card": {
+   "label": "가이드",
+   "title": "퀘스트 로드맵",
+   "subtitle": "내 레벨에 맞는 퀘스트와 선행 순서",
+   "theme": "field",
+   "art": [
+    "npc:2082008"
+   ]
+  }
+ },
+ "/skills": {
+  "title": "스킬 정보",
+  "description": "직업별 스킬 · 레벨별 효과",
+  "card": {
+   "label": "도감",
+   "title": "스킬 정보",
+   "subtitle": "직업별 스킬과 레벨별 효과",
+   "theme": "field",
+   "art": [
+    "skill:2121007",
+    "skill:1121008",
+    "skill:4121007",
+    "skill:3121004"
+   ],
+   "slot": true
+  }
+ },
+ "/route": {
+  "title": "길찾기",
+  "description": "맵 사이 최단 이동 경로 — 포털·배·NPC 이동 포함",
+  "card": {
+   "label": "도감",
+   "title": "길찾기",
+   "subtitle": "맵 사이 가장 짧은 길 · 포털 · 배 · NPC 이동",
+   "theme": "field",
+   "art": [
+    "npc:9000020"
+   ]
+  }
+ },
+ "/drop-search": {
+  "title": "아이템 획득 경로",
+  "description": "아이템을 드롭하는 몬스터와 그 몬스터가 출현하는 맵을 한 번에 찾습니다.",
+  "card": {
+   "label": "도감",
+   "title": "아이템 획득 경로",
+   "subtitle": "아이템 → 몬스터 → 출현 맵",
+   "theme": "field",
+   "art": [
+    "mob:6130101"
+   ]
+  }
+ },
+ "/maker": {
+  "title": "메이커",
+  "description": "전문기술 메이커 재료 · 제작 정보 · 강화 시뮬 · 재료 획득처. 리버스 기대값·보석 가공 시뮬은 리버스 시뮬레이터에서.",
+  "card": {
+   "label": "제작",
+   "title": "메이커",
+   "subtitle": "재료 · 제작 정보 · 강화 시뮬 · 획득처",
+   "theme": "sunset",
+   "art": [
+    "item:4260008",
+    "item:4250002",
+    "item:4021009",
+    "item:4021007"
+   ],
+   "slot": true
+  }
+ },
+ "/market": {
+  "title": "아이템 시세",
+  "description": "메이플랜드 아이템 집계 시세와 가격 추이, 매물 비교",
+  "card": {
+   "label": "시세",
+   "title": "아이템 시세",
+   "subtitle": "집계 시세와 가격 추이, 매물 비교",
+   "theme": "sunset",
+   "art": [
+    "item:1002419",
+    "item:1102041",
+    "item:2070006",
+    "item:4031138"
+   ],
+   "slot": true
+  }
+ },
+ "/differences": {
+  "title": "메이플랜드 원작 차이",
+  "description": "메이플랜드와 빅뱅 전 메이플스토리의 검증된 수치·보상·표기 차이와 출처를 한곳에서 확인합니다.",
+  "card": {
+   "label": "도감",
+   "title": "메이플랜드 원작 차이",
+   "subtitle": "원작과 달라진 수치 · 보상 · 표기 정리",
+   "theme": "field",
+   "art": [
+    "mob:1210102",
+    "mob:2110200"
+   ]
+  }
+ },
+ "/damage": {
+  "title": "스공 계산기",
+  "description": "순수 스탯, 장비 옵션, 메이플 용사와 공격력 버프를 반영해 메이플랜드 상태창 공격 범위를 계산하고 비교합니다.",
+  "card": {
+   "label": "계산기",
+   "title": "스공 계산기",
+   "subtitle": "스탯 · 장비 · 메용 · 도핑까지 반영",
+   "theme": "sunset",
+   "art": [
+    "item:1302064"
+   ],
+   "slot": true
+  }
+ },
+ "/scroll": {
+  "title": "주문서 계산기",
+  "description": "주문서 성공 확률·기대값 계산과 장비별 주문서 스탯 참고표. 직접 발라보는 시뮬레이션은 주문서 시뮬레이터에서.",
+  "card": {
+   "label": "계산기",
+   "title": "주문서 계산기",
+   "subtitle": "성공 확률 · 기대값 · 주문서 스탯표",
+   "theme": "sunset",
+   "art": [
+    "item:2040804"
+   ],
+   "slot": true
+  }
+ },
+ "/exp": {
+  "title": "경험치 계산기",
+  "description": "레벨업까지 필요한 경험치와 걸리는 시간을 계산합니다.",
+  "card": {
+   "label": "계산기",
+   "title": "경험치 계산기",
+   "subtitle": "다음 레벨까지 얼마나 남았을까",
+   "theme": "sunset",
+   "art": [
+    "mob:3230200"
+   ]
+  }
+ },
+ "/nhit": {
+  "title": "엔방컷 계산기",
+  "description": "몬스터를 몇 방에 잡는지, 필요한 데미지는 얼마인지 계산합니다.",
+  "card": {
+   "label": "계산기",
+   "title": "엔방컷 계산기",
+   "subtitle": "몇 방에 잡힐까? 몬스터 젠컷 계산",
+   "theme": "sunset",
+   "art": [
+    "mob:5130101"
+   ]
+  }
+ },
+ "/fee": {
+  "title": "공대 분배 계산기",
+  "description": "보스 드랍 아이템 판매금과 수수료를 반영해 파티원별 분배금을 계산합니다.",
+  "card": {
+   "label": "계산기",
+   "title": "공대 분배 계산기",
+   "subtitle": "판매금 · 수수료 · 패널티까지 N빵 정산",
+   "theme": "sunset",
+   "art": [
+    "item:4031138"
+   ],
+   "slot": true
+  }
+ },
+ "/chaos": {
+  "title": "혼줌 시뮬레이터 (혼돈의 주문서)",
+  "description": "혼돈의 주문서 60% 시뮬레이터 — 무릉도장 허리띠(검은색 허리띠 등) 악세서리에 혼줌을 발랐을 때의 스탯 분포·목표 달성 확률·기대 비용을 계산하고 직접 발라볼 수 있습니다.",
+  "card": {
+   "label": "시뮬레이터",
+   "title": "혼줌 시뮬레이터",
+   "subtitle": "혼돈의 주문서 60%, 직접 발라 보기",
+   "theme": "night",
+   "art": [
+    "item:2049100",
+    "item:1132004"
+   ],
+   "slot": true
+  }
+ },
+ "/scroll-sim": {
+  "title": "주문서 시뮬레이터",
+  "description": "주문서 강화(작) 시뮬레이터 — 장비를 고르고 10·30·60·70·100% 주문서를 한 장씩 발라보는 연출 무대. 몇 트에 몇 작이 나왔는지 기록이 쌓이고, 결과를 랭킹에 등록할 수 있습니다.",
+  "card": {
+   "label": "시뮬레이터",
+   "title": "주문서 시뮬레이터",
+   "subtitle": "한 장씩 발라 보고 랭킹까지",
+   "theme": "night",
+   "art": [
+    "item:2040804",
+    "item:1302064"
+   ],
+   "slot": true
+  }
+ },
+ "/reverse-sim": {
+  "title": "리버스 시뮬레이터",
+  "description": "리버스 무기 제작 시뮬레이터 — 촉매 파괴, 레벨업 옵션, 주문서까지 리버스 무기 한 자루의 기대값·분포를 굴려보고, 메이커 보석 가공 결과도 시뮬레이션합니다.",
+  "card": {
+   "label": "시뮬레이터",
+   "title": "리버스 시뮬레이터",
+   "subtitle": "리버스 무기 기대값 · 보석 가공",
+   "theme": "night",
+   "art": [
+    "item:1302086",
+    "item:4260008"
+   ],
+   "slot": true
+  }
+ },
+ "/skill-sim": {
+  "title": "스킬 시뮬레이터",
+  "description": "직업별 스킬 트리 SP 배분 시뮬레이터",
+  "card": {
+   "label": "시뮬레이터",
+   "title": "스킬 시뮬레이터",
+   "subtitle": "직업별 스킬 트리와 SP 배분",
+   "theme": "night",
+   "art": [
+    "skill:2321008",
+    "skill:1221009",
+    "skill:4221007",
+    "skill:5121007"
+   ],
+   "slot": true
+  }
+ },
+ "/gear-sim": {
+  "title": "장비 세팅 시뮬레이터",
+  "description": "메이플랜드 장비를 조합해 스탯 합계와 기본 데미지를 계산해 보세요. 직업·레벨별 장비 검색과 프리셋 저장을 지원합니다.",
+  "card": {
+   "label": "시뮬레이터",
+   "title": "장비 세팅 시뮬레이터",
+   "subtitle": "장비 조합 스탯과 데미지 계산",
+   "theme": "night",
+   "art": [
+    "item:1002357",
+    "item:1102041",
+    "item:1332025",
+    "item:1122000"
+   ],
+   "slot": true
+  }
+ },
+ "/codi": {
+  "title": "코디 시뮬레이터",
+  "description": "헤어·성형·장비를 캐릭터에 입혀보는 메이플랜드 코디 시뮬레이터 — 프리셋 저장·비교·공유",
+  "card": {
+   "label": "시뮬레이터",
+   "title": "코디 시뮬레이터",
+   "subtitle": "헤어 · 성형 · 장비를 입혀 보기",
+   "theme": "play",
+   "art": [
+    "char:archmage",
+    "char:bowmaster"
+   ]
+  }
+ },
+ "/guide": {
+  "title": "메랜 할 때, 이렇게 써보세요",
+  "description": "검색·보스와 사냥 타이머·아이템 시세부터 시뮬레이터, 주간 메랜, 놀이터까지. 필요한 기능만 골라 보는 추억길드 메랜DB 사용 안내.",
+  "card": {
+   "label": "사용 안내",
+   "title": "메랜 할 때, 이렇게 써보세요",
+   "subtitle": "필요한 기능만 골라 보는 사이트 안내",
+   "theme": "guild",
+   "art": [
+    "asset:default"
+   ]
+  }
+ },
+ "/pq": {
+  "title": "파티퀘스트 가이드",
+  "description": "메이플랜드 파티퀘스트 입장 조건 · 단계별 공략 · 보상",
+  "card": {
+   "label": "가이드",
+   "title": "파티퀘스트 가이드",
+   "subtitle": "입장 조건 · 단계별 공략 · 보상",
+   "theme": "boss",
+   "art": [
+    "mob:9300012"
+   ]
+  }
+ },
+ "/pq/amorian-solver": {
+  "title": "아모리안 웨딩 파퀘 조합 도우미",
+  "description": "아모리안 챌린지 밧줄·발판 조합과 이동 인원 안내. NPC 결과 입력, 되돌리기, 진행 자동저장.",
+  "card": {
+   "label": "파티퀘스트",
+   "title": "웨딩 파퀘 조합 도우미",
+   "subtitle": "아모리안 챌린지 밧줄 · 발판 풀이",
+   "theme": "play",
+   "art": [
+    "npc:9201000"
+   ]
+  }
+ },
+ "/neo-tokyo": {
+  "title": "네오도쿄 Part. 1 — 입장·사냥터·몬스터·드롭·퀘스트",
+  "description": "11/27 메이플랜드 네오도쿄 업데이트. 121레벨 입장, 지역 진행, 몬스터, 크리스탈 일비 등 메이커 제작 정보를 공식·제보·원작 참고로 나누어 확인하세요.",
+  "card": {
+   "label": "가이드",
+   "title": "네오도쿄 가이드",
+   "subtitle": "입장 · 맵 · 몬스터 · 보스 · 드롭 · 퀘스트",
+   "theme": "night",
+   "art": [
+    "mob:9400263"
+   ]
+  }
+ },
+ "/hunt": {
+  "title": "사냥터 추천",
+  "description": "레벨별 사냥터 가이드",
+  "card": {
+   "label": "가이드",
+   "title": "사냥터 추천",
+   "subtitle": "내 레벨에 맞는 사냥터 찾기",
+   "theme": "field",
+   "art": [
+    "mob:6130102",
+    "mob:6300000"
+   ]
+  }
+ },
+ "/hp-exp": {
+  "title": "체경비 사냥터",
+  "description": "체력 대비 경험치(체경비)로 찾는 꿀 사냥터 — 맵별 몹 마릿수·분포 기반 추천",
+  "card": {
+   "label": "가이드",
+   "title": "체경비 사냥터",
+   "subtitle": "체력 대비 경험치로 찾는 꿀 사냥터",
+   "theme": "field",
+   "art": [
+    "mob:8190003"
+   ]
+  }
+ },
+ "/leveling": {
+  "title": "직업별 사냥터",
+  "description": "직업 · 레벨 구간별 육성 루트",
+  "card": {
+   "label": "가이드",
+   "title": "직업별 사냥터",
+   "subtitle": "직업 · 레벨 구간별 육성 루트",
+   "theme": "field",
+   "art": [
+    "char:nightlord",
+    "char:paladin"
+   ]
+  }
+ },
+ "/events": {
+  "title": "이벤트 정리",
+  "description": "진행 중 이벤트 요약 · 아카이브",
+  "card": {
+   "label": "소식",
+   "title": "이벤트 정리",
+   "subtitle": "진행 중인 메이플랜드 이벤트 한눈에",
+   "theme": "snow",
+   "art": [
+    "npc:9010000"
+   ]
+  }
+ },
+ "/job": {
+  "title": "전직 가이드",
+  "description": "직업별 전직 경로와 준비 사항을 정리했습니다.",
+  "card": {
+   "label": "가이드",
+   "title": "전직 가이드",
+   "subtitle": "직업별 전직 경로와 준비물",
+   "theme": "field",
+   "art": [
+    "char:hero",
+    "char:bishop"
+   ]
+  }
+ },
+ "/skill-quests": {
+  "title": "스킬 획득 퀘스트",
+  "description": "직업별 스킬 해금 조건과 선행 퀘스트, 준비물, 진행 순서를 정리했습니다.",
+  "card": {
+   "label": "가이드",
+   "title": "스킬 획득 퀘스트",
+   "subtitle": "스킬 해금 · 선행 퀘스트 · 준비물",
+   "theme": "field",
+   "art": [
+    "item:2290084"
+   ],
+   "slot": true
+  }
+ },
+ "/battle-mage": {
+  "title": "배틀메이지 종합 가이드",
+  "description": "메이플랜드 배틀메이지 스킬, 마스터리북 드롭, 에델슈타인 퀘스트와 육성 루트",
+  "card": {
+   "label": "직업 가이드",
+   "title": "배틀메이지 종합 가이드",
+   "subtitle": "스킬 · 마북 드롭 · 에델슈타인 퀘스트 · 육성",
+   "theme": "night",
+   "art": [
+    "char:battlemage"
+   ]
+  }
+ },
+ "/aran": {
+  "title": "아란 종합 가이드",
+  "description": "메이플랜드 아란 스킬, 마스터리북 드롭, 전직과 리엔 퀘스트, 류호, 장비 정리",
+  "card": {
+   "label": "직업 가이드",
+   "title": "아란 종합 가이드",
+   "subtitle": "스킬 · 마북 드롭 · 전직 · 퀘스트 · 류호 · 장비",
+   "theme": "snow",
+   "art": [
+    "char:aran"
+   ]
+  }
+ },
+ "/medals": {
+  "title": "훈장 가이드",
+  "description": "메이플랜드 훈장 획득 조건과 스탯 — 탐험가 트리 · 기부왕 · 레벨 훈장",
+  "card": {
+   "label": "가이드",
+   "title": "훈장 가이드",
+   "subtitle": "훈장 획득 조건과 스탯",
+   "theme": "sunset",
+   "art": [
+    "item:1142007",
+    "item:1142002"
+   ],
+   "slot": true
+  }
+ },
+ "/quest-specialist": {
+  "title": "퀘스트 스페셜리스트",
+  "description": "퀘스트 800개 완료 훈장 가이드 — 레벨 제한 퀘스트 · 전달형 즉시 완료 목록 · 연계 퀘스트 준비물 총량 · 몹 시너지 동선",
+  "card": {
+   "label": "가이드",
+   "title": "퀘스트 스페셜리스트",
+   "subtitle": "퀘스트 800개 훈장 도전 가이드",
+   "theme": "sunset",
+   "art": [
+    "npc:9000040"
+   ]
+  }
+ },
+ "/ship": {
+  "title": "배 시간표",
+  "description": "메이플랜드 정기선 운항 시간과 다음 출발 시각",
+  "card": {
+   "label": "가이드",
+   "title": "배 시간표",
+   "subtitle": "다음 배는 언제? 정기선 운항 시간",
+   "theme": "field",
+   "art": [
+    "npc:2012001"
+   ]
+  }
+ },
+ "/trap": {
+  "title": "함정 타이머",
+  "description": "함정 주기에 맞춰 알려 주는 타이머",
+  "card": {
+   "label": "타이머",
+   "title": "함정 타이머",
+   "subtitle": "함정 주기에 맞춰 알려 주는 타이머",
+   "theme": "boss",
+   "art": [
+    "item:4001003"
+   ],
+   "slot": true
+  }
+ },
+ "/wedding": {
+  "title": "결혼 시스템 가이드",
+  "description": "메이플랜드 결혼(아모리아) — 준비물 · 절차 · 채플 vs 대성당 · 하객 보상(오닉스 애플)까지 사전 정리",
+  "card": {
+   "label": "가이드",
+   "title": "결혼 시스템 가이드",
+   "subtitle": "준비물 · 절차 · 채플과 대성당 · 하객 보상",
+   "theme": "play",
+   "art": [
+    "npc:9201002",
+    "npc:9201005"
+   ]
+  }
+ },
+ "/charlie": {
+  "title": "찰리중사 교환",
+  "description": "오르비스 찰리중사 물물교환 — 전리품 100개 교환 보상 테이블 · 확률 · 시세 연동 효율 계산기",
+  "card": {
+   "label": "가이드",
+   "title": "찰리중사 교환",
+   "subtitle": "전리품 100개 교환 보상 · 확률 · 효율",
+   "theme": "field",
+   "art": [
+    "npc:2010000"
+   ]
+  }
+ },
+ "/horntail": {
+  "title": "혼테일 공략",
+  "description": "추억길드 혼테일 헤딩 실측 정리 — 패턴·직업별 준비물·파츠별 딜 위치·필요 명중률",
+  "card": {
+   "label": "보스 공략",
+   "title": "혼테일 공략",
+   "subtitle": "패턴 · 직업별 준비물 · 딜 위치 · 필요 명중률",
+   "theme": "boss",
+   "art": [
+    "mob:8810018"
+   ]
+  }
+ },
+ "/pinkbean": {
+  "title": "핑크빈 공략",
+  "description": "시간의 신전 원정대 보스 핑크빈 — 입장 경로 · 석상 6단계 · 본체 패턴 · 메이플랜드 구조상 클리어 가능성 분석",
+  "card": {
+   "label": "보스 공략",
+   "title": "핑크빈 공략",
+   "subtitle": "입장 경로 · 석상 6단계 · 본체 패턴",
+   "theme": "play",
+   "art": [
+    "mob:8820001"
+   ]
+  }
+ },
+ "/boss-timer": {
+  "title": "보스 타이머 (혼테일 · 카오스 자쿰)",
+  "description": "혼테일·카오스 자쿰 공대용 쿨타임 보드 — 리저렉션, 단체유혹, 공무, 버프해제 타이머를 반복 알림·음성(TTS)·PIP와 함께 공대원과 실시간 공유하세요.",
+  "card": {
+   "label": "타이머",
+   "title": "보스 타이머",
+   "subtitle": "혼테일 · 카오스 자쿰 · 사냥 쿨타임 공유",
+   "theme": "boss",
+   "art": [
+    "mob:8800002"
+   ]
+  }
+ },
+ "/field-boss": {
+  "title": "필드보스 채널",
+  "description": "필드보스를 잡은 채널·시각을 공유하고 채널 로테이션에 참고하세요.",
+  "card": {
+   "label": "보스",
+   "title": "필드보스 채널",
+   "subtitle": "처치 채널과 시각을 함께 공유",
+   "theme": "sunset",
+   "art": [
+    "mob:8220009"
+   ]
+  }
+ },
+ "/dojo": {
+  "title": "무릉도장 공략",
+  "description": "메이플랜드 무릉도장 38층 보스·누적 점수·솔플 효율 계산기·파티 조합·허리띠와 한정 훈장 보상 정리",
+  "card": {
+   "label": "보스",
+   "title": "무릉도장 공략",
+   "subtitle": "38층 보스 · 점수 효율 · 허리띠 보상",
+   "theme": "sunset",
+   "art": [
+    "mob:9300215"
+   ]
+  }
+ },
+ "/guild-war": {
+  "title": "샤레니안 길드대항전 공략",
+  "description": "메이플랜드 길드대항전(샤레니안 길드퀘스트) 공략 — 스테이지별 플레이 방식 · 인원수별 상자 구역 배분 · 제물 맞추기(야구게임) 솔버 · 분배금 정산기",
+  "card": {
+   "label": "길드",
+   "title": "길드대항전 공략",
+   "subtitle": "샤레니안 단계별 공략 · 상자 배분 · 정산",
+   "theme": "guild",
+   "art": [
+    "mob:9300028"
+   ]
+  }
+ },
+ "/news": {
+  "title": "메랜 공홈 소식",
+  "description": "메이플랜드 공지 · 이벤트 · 패치노트",
+  "card": {
+   "label": "소식",
+   "title": "메랜 공홈 소식",
+   "subtitle": "메이플랜드 공지 · 이벤트 · 패치노트",
+   "theme": "field",
+   "art": [
+    "item:5071000"
+   ],
+   "slot": true
+  }
+ },
+ "/weekly": {
+  "title": "주간 메랜 — 주간 메이플랜드 신문",
+  "description": "메이플랜드의 한 주를 신문으로 정리합니다.",
+  "absolute": true,
+  "card": {
+   "label": "주간 메랜",
+   "title": "주간 메랜",
+   "subtitle": "메이플랜드의 한 주를 신문으로",
+   "theme": "sunset",
+   "art": [
+    "item:4031573"
+   ],
+   "slot": true
+  }
+ },
+ "/weekly/archive": {
+  "title": "주간 메랜 과월호 — 전체 발행 목록",
+  "description": "주간 메랜의 지난 발행본을 표지와 발행 주차로 찾아봅니다.",
+  "absolute": true,
+  "card": {
+   "label": "주간 메랜",
+   "title": "주간 메랜 과월호",
+   "subtitle": "지난 발행본 모아 보기",
+   "theme": "sunset",
+   "art": [
+    "item:4031573"
+   ],
+   "slot": true
+  }
+ },
+ "/channels": {
+  "title": "스트리머 · 유튜버",
+  "description": "메랜 방송 · 영상 · 커뮤니티 모음",
+  "card": {
+   "label": "커뮤니티",
+   "title": "스트리머와 유튜버",
+   "subtitle": "메랜 방송 · 영상 · 커뮤니티 모음",
+   "theme": "play",
+   "art": [
+    "item:5072000"
+   ],
+   "slot": true
+  }
+ },
+ "/recruit-card": {
+  "title": "구인구직 카드 메이커",
+  "description": "스탯창·캐릭터 캡쳐와 몇 가지 정보만 넣으면 공대 구인·구직 홍보 카드를 만들어 드립니다 — 이미지는 브라우저에서만 처리",
+  "card": {
+   "label": "커뮤니티",
+   "title": "구인구직 카드 메이커",
+   "subtitle": "캡처만 넣으면 공대 홍보 카드 완성",
+   "theme": "night",
+   "art": [
+    "charai:hero"
+   ]
+  }
+ },
+ "/bimae": {
+  "title": "비매박제",
+  "description": "메이플랜드 비매너 유저 제보 게시판",
+  "card": {
+   "label": "커뮤니티",
+   "title": "비매박제",
+   "subtitle": "비매너 유저 제보 게시판",
+   "theme": "boss",
+   "art": [
+    "mob:9400300"
+   ]
+  }
+ },
+ "/community": {
+  "title": "투표",
+  "description": "추억길드 유저 투표에 참여하고 결과를 확인하세요.",
+  "card": {
+   "label": "커뮤니티",
+   "title": "투표",
+   "subtitle": "추억길드 유저 투표 참여하기",
+   "theme": "play",
+   "art": [
+    "mob:210100",
+    "mob:1210100"
+   ]
+  }
+ },
+ "/version": {
+  "title": "버전 노트",
+  "description": "사이트 업데이트 내역",
+  "card": {
+   "label": "업데이트",
+   "title": "버전 노트",
+   "subtitle": "메랜DB에 새로 생긴 기능과 수정 내역",
+   "theme": "field",
+   "art": [
+    "item:4001126"
+   ],
+   "slot": true
+  }
+ },
+ "/playground": {
+  "title": "놀이터 모아보기",
+  "description": "오늘의 몬스터 · 추억틀 · 퀴즈부터 룰렛 · 대전 게임까지, 메이플랜드 미니게임 모음.",
+  "card": {
+   "label": "놀이터",
+   "title": "놀이터 모아보기",
+   "subtitle": "오늘의 게임 · 파티 도구 · 미니게임",
+   "theme": "play",
+   "art": [
+    "item:4080000",
+    "item:4080100"
+   ],
+   "slot": true
+  }
+ },
+ "/play": {
+  "title": "놀이터 — 룰렛 · 주사위",
+  "description": "룰렛 · 주사위 · 핀볼 · 사다리",
+  "card": {
+   "label": "놀이터",
+   "title": "룰렛 · 주사위",
+   "subtitle": "룰렛 · 주사위 · 핀볼 · 사다리",
+   "theme": "play",
+   "art": [
+    "npc:2042000"
+   ]
+  }
+ },
+ "/lotto": {
+  "title": "로또",
+  "description": "행운의 번호를 무작위로 뽑아 보세요.",
+  "card": {
+   "label": "놀이터",
+   "title": "로또",
+   "subtitle": "행운의 번호 뽑기",
+   "theme": "play",
+   "art": [
+    "mob:1210101"
+   ]
+  }
+ },
+ "/fortune": {
+  "title": "오늘의 운세",
+  "description": "오늘의 메이플 운세를 확인하세요.",
+  "card": {
+   "label": "놀이터",
+   "title": "오늘의 운세",
+   "subtitle": "오늘 메이플 운은 어떨까?",
+   "theme": "night",
+   "art": [
+    "npc:1032001"
+   ]
+  }
+ },
+ "/quiz": {
+  "title": "메이플 퀴즈",
+  "description": "스피드퀴즈 연습 · 실루엣 퀴즈",
+  "card": {
+   "label": "놀이터",
+   "title": "메이플 퀴즈",
+   "subtitle": "스피드 퀴즈 · 실루엣 퀴즈",
+   "theme": "play",
+   "art": [
+    "dark:mob:6130101"
+   ]
+  }
+ },
+ "/daily-mob": {
+  "title": "오늘의 몬스터",
+  "description": "매일 바뀌는 몬스터 추리 게임",
+  "card": {
+   "label": "놀이터",
+   "title": "오늘의 몬스터",
+   "subtitle": "매일 바뀌는 몬스터 맞히기",
+   "theme": "play",
+   "art": [
+    "dark:mob:6300000"
+   ]
+  }
+ },
+ "/highlow": {
+  "title": "메랜 하이로우",
+  "description": "두 몬스터의 레벨 · HP · 경험치 중 어느 쪽이 높은지 맞히며 연승에 도전하세요.",
+  "card": {
+   "label": "놀이터",
+   "title": "메랜 하이로우",
+   "subtitle": "레벨 · HP · 경험치, 어느 쪽이 높을까?",
+   "theme": "play",
+   "art": [
+    "mob:210100",
+    "mob:5130101"
+   ]
+  }
+ },
+ "/map-guess": {
+  "title": "미니맵 어디게?",
+  "description": "미니맵 모양만 보고 메이플랜드 장소를 맞히는 게임.",
+  "card": {
+   "label": "놀이터",
+   "title": "미니맵 어디게?",
+   "subtitle": "미니맵만 보고 장소 맞히기",
+   "theme": "play",
+   "art": [
+    "item:4001119"
+   ],
+   "slot": true
+  }
+ },
+ "/drop-chain": {
+  "title": "드랍 연결 퍼즐",
+  "description": "몬스터와 드랍 아이템, 사냥터를 알맞게 이어 보는 퍼즐.",
+  "card": {
+   "label": "놀이터",
+   "title": "드랍 연결 퍼즐",
+   "subtitle": "몬스터 · 드랍템 · 사냥터를 이어 보기",
+   "theme": "play",
+   "art": [
+    "item:4030001",
+    "item:4001119"
+   ],
+   "slot": true
+  }
+ },
+ "/route-quiz": {
+  "title": "몇 번 만에 갈까?",
+  "description": "두 맵 사이 최단 이동 횟수 맞히기 — 매일 5문제",
+  "card": {
+   "label": "놀이터",
+   "title": "몇 번 만에 갈까?",
+   "subtitle": "두 맵 사이 최단 이동 횟수, 매일 5문제",
+   "theme": "play",
+   "art": [
+    "npc:9000020"
+   ]
+  }
+ },
+ "/mob-cards": {
+  "title": "몬스터 카드 배틀",
+  "description": "레벨·HP·경험치를 골라 겨루는 몬스터 카드 대결",
+  "card": {
+   "label": "놀이터",
+   "title": "몬스터 카드 배틀",
+   "subtitle": "레벨 · HP · 경험치로 겨루는 카드 대결",
+   "theme": "play",
+   "art": [
+    "item:4080100"
+   ],
+   "slot": true
+  }
+ },
+ "/mapletle": {
+  "title": "추억틀",
+  "description": "매일 바뀌는 메이플랜드 단어를 의미 유사도로 추리하는 꼬맨틀 스타일 게임",
+  "card": {
+   "label": "놀이터",
+   "title": "추억틀",
+   "subtitle": "단어 유사도로 맞히는 메랜 단어 게임",
+   "theme": "play",
+   "art": [
+    "item:4031573"
+   ],
+   "slot": true
+  }
+ },
+ "/worldcup": {
+  "title": "메랜 이상형 월드컵",
+  "description": "몬스터·아이템 이상형 월드컵 — 최애를 가리고 전체 통계로 비교",
+  "card": {
+   "label": "놀이터",
+   "title": "메랜 이상형 월드컵",
+   "subtitle": "몬스터 · 아이템 최애 가리기",
+   "theme": "play",
+   "art": [
+    "mob:1210102",
+    "mob:210100",
+    "mob:3230200"
+   ]
+  }
+ },
+ "/versus": {
+  "title": "대전 게임",
+  "description": "길드원끼리 방을 만들어 오목 · 짝맞추기 · 원카드 · 윷놀이 대전 — 관전 자유, 방 코드로 초대",
+  "card": {
+   "label": "놀이터",
+   "title": "대전 게임",
+   "subtitle": "오목 · 짝맞추기 · 원카드 · 윷놀이",
+   "theme": "play",
+   "art": [
+    "item:4080000"
+   ],
+   "slot": true
+  }
+ },
+ "/chosung": {
+  "title": "초성퀴즈 검색기",
+  "description": "초성으로 메이플랜드 몬스터·아이템·맵·NPC 이름을 검색하세요. 인게임 초성퀴즈 대비용.",
+  "card": {
+   "label": "놀이터",
+   "title": "초성퀴즈 검색기",
+   "subtitle": "초성으로 몬스터 · 아이템 · 맵 이름 찾기",
+   "theme": "play",
+   "art": [
+    "npc:2091005"
+   ]
+  }
+ },
+ "/ox": {
+  "title": "OX퀴즈 족보",
+  "description": "메이플랜드 3주년 토요일 OX퀴즈 문제·정답 검색",
+  "card": {
+   "label": "놀이터",
+   "title": "OX퀴즈 족보",
+   "subtitle": "3주년 토요일 OX퀴즈 문제와 정답",
+   "theme": "play",
+   "art": [
+    "npc:9000021"
+   ]
+  }
+ },
+ "/museum": {
+  "title": "이세계 도감",
+  "description": "메이플랜드에 없는 몹 · 아이템 구경",
+  "card": {
+   "label": "놀이터",
+   "title": "이세계 도감",
+   "subtitle": "메이플랜드에 없는 몬스터 · 아이템 구경",
+   "theme": "play",
+   "art": [
+    "mob:8300001"
+   ]
+  }
+ },
+ "/tespia-bosses": {
+  "title": "2.0 보스 가이드",
+  "description": "카오스 자쿰 · 카오스 혼테일 · 핑크빈 · 마왕 발록",
+  "card": {
+   "label": "유물창고",
+   "title": "2.0 보스 가이드",
+   "subtitle": "카오스 자쿰 · 카오스 혼테일 · 핑크빈 · 마왕 발록",
+   "theme": "boss",
+   "art": [
+    "mob:8830000"
+   ]
+  }
+ },
+ "/guild": {
+  "title": "추억길드",
+  "description": "길드 공지 · 명단 · 보스 · 게시판",
+  "card": {
+   "label": "추억길드",
+   "title": "추억길드",
+   "subtitle": "공지 · 길드원 · 보스 · 게시판",
+   "theme": "guild",
+   "art": [
+    "asset:default"
+   ]
+  }
+ },
+ "/guild/contests": {
+  "title": "길드 이벤트",
+  "description": "추억길드 이벤트 — 진행 중인 이벤트 참가 · 길드원 투표 · 지난 이벤트 결과",
+  "card": {
+   "label": "추억길드",
+   "title": "길드 이벤트",
+   "subtitle": "진행 중인 이벤트 참가와 지난 결과",
+   "theme": "guild",
+   "art": [
+    "item:4001168"
+   ],
+   "slot": true
+  }
+ },
+ "/guild/events": {
+  "title": "이벤트 모집",
+  "description": "길드원이 직접 이벤트를 열고 지원받고, 마감 후 룰렛 추첨·클리어 처리까지.",
+  "card": {
+   "label": "추억길드",
+   "title": "이벤트 모집",
+   "subtitle": "길드원이 여는 이벤트 지원 · 추첨",
+   "theme": "guild",
+   "art": [
+    "npc:9001100"
+   ]
+  }
+ },
+ "/guild/tree-contest": {
+  "title": "트리 꾸미기 콘테스트",
+  "description": "추억길드 크리스마스 트리 꾸미기 팀전 — 참가 신청 · 디스코드 인증 투표",
+  "card": {
+   "label": "추억길드",
+   "title": "트리 꾸미기 콘테스트",
+   "subtitle": "크리스마스 팀전 · 참가 신청 · 길드원 투표",
+   "theme": "snow",
+   "art": [
+    "web:tree-contest/bg-ribbon.webp"
+   ],
+   "slot": true
+  }
+ },
+ "/guild/tree-contest/guide": {
+  "title": "트리 콘테스트 참가 방법",
+  "description": "팀 만들기부터 트리 이미지 제출, 투표까지 화면으로 따라 하는 안내",
+  "card": {
+   "label": "트리 콘테스트",
+   "title": "트리 콘테스트 참가 방법",
+   "subtitle": "팀 만들기부터 제출 · 투표까지",
+   "theme": "snow",
+   "art": [
+    "web:tree-contest/bg-ribbon.webp"
+   ],
+   "slot": true
+  }
+ },
+ "/guild/tree-contest/preview": {
+  "title": "트리 배치 미리보기",
+  "description": "장식 아이콘을 트리 위에 놓아 보며 배치를 미리 맞춰 보세요.",
+  "card": {
+   "label": "트리 콘테스트",
+   "title": "트리 배치 미리보기",
+   "subtitle": "장식을 트리 위에 미리 놓아 보기",
+   "theme": "snow",
+   "art": [
+    "web:tree-contest/bg-bulb.webp"
+   ],
+   "slot": true
+  }
+ },
+ "/guild/members": {
+  "title": "길드원 명단",
+  "description": "추억길드 길드원 정보",
+  "card": {
+   "label": "추억길드",
+   "title": "길드원 명단",
+   "subtitle": "추억길드 길드원 정보",
+   "theme": "guild",
+   "art": [
+    "asset:default"
+   ]
+  }
+ },
+ "/guild/attendance": {
+  "title": "길드 출석부",
+  "description": "추억길드 출석 체크 — 하루 한 번 출석 도장, 월간 랭킹과 연속 출석 기록.",
+  "card": {
+   "label": "추억길드",
+   "title": "길드 출석부",
+   "subtitle": "하루 한 번 출석 도장 · 월간 랭킹",
+   "theme": "guild",
+   "art": [
+    "item:1142002"
+   ],
+   "slot": true
+  }
+ },
+ "/guild/boss": {
+  "title": "길드 보스",
+  "description": "추억길드 보스 파티 모집과 기록",
+  "card": {
+   "label": "추억길드",
+   "title": "길드 보스",
+   "subtitle": "보스 파티 모집과 기록",
+   "theme": "boss",
+   "art": [
+    "mob:8810018"
+   ]
+  }
+ },
+ "/guild/board": {
+  "title": "자유게시판",
+  "description": "추억길드 길드원 소통 공간",
+  "card": {
+   "label": "추억길드",
+   "title": "자유게시판",
+   "subtitle": "길드원 소통 공간",
+   "theme": "guild",
+   "art": [
+    "mob:1210102"
+   ]
+  }
+ },
+ "/guild/info": {
+  "title": "정보공유",
+  "description": "추억길드 공략과 자료 공유 게시판",
+  "card": {
+   "label": "추억길드",
+   "title": "정보공유",
+   "subtitle": "길드 공략과 자료 모음",
+   "theme": "guild",
+   "art": [
+    "item:4031573"
+   ],
+   "slot": true
+  }
+ },
+ "/guild/discord": {
+  "title": "디스코드 봇",
+  "description": "추억길드 디스코드 챗봇과 알림 안내",
+  "card": {
+   "label": "추억길드",
+   "title": "디스코드 봇",
+   "subtitle": "대화형 챗봇과 알림 안내",
+   "theme": "guild",
+   "art": [
+    "asset:default"
+   ]
+  }
+ }
+}

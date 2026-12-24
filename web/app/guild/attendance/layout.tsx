@@ -1,9 +1,6 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/og";
 
-export const metadata: Metadata = {
-  title: "길드 출석부",
-  description: "추억길드 출석 체크 — 하루 한 번 출석 도장, 월간 랭킹과 연속 출석 기록.",
-};
+export const metadata = pageMetadata("/guild/attendance");
 
 export default function AttendanceLayout({ children }: { children: React.ReactNode }) {
   return children;

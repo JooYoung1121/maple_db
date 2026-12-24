@@ -1,9 +1,6 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/og";
 
-export const metadata: Metadata = {
-  title: "메이플 퀴즈",
-  description: "스피드퀴즈 연습 · 실루엣 퀴즈",
-};
+export const metadata = pageMetadata("/quiz");
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;

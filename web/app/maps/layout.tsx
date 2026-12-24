@@ -1,9 +1,6 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/og";
 
-export const metadata: Metadata = {
-  title: "맵 정보",
-  description: "메이플랜드 사냥터 · 마을 · 던전 정보",
-};
+export const metadata = pageMetadata("/maps");
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;

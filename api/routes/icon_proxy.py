@@ -57,42 +57,43 @@ def _content_type(data: bytes) -> str:
     return "image/png"
 
 
-@router.get("/icon/{entity_type}/{entity_id}")
-def get_icon(entity_type: str, entity_id: str):
-    if entity_type not in VALID_TYPES or not _ID_RE.match(entity_id):
-        raise HTTPException(status_code=404, detail="Not found")
-    eid = int(entity_id)
-
+def load_icon(entity_type: str, eid: int, timeout: float = 10, tries: int = 2) -> bytes | None:
+    """동봉 그림 → 파일 캐시 → 원본 순서로 아이콘을 읽는다. 원본까지 실패하면 None."""
     bundled = BUNDLED_DIR / f"{entity_type}_{eid}.png"
     if bundled.exists():
-        return Response(content=bundled.read_bytes(), media_type="image/png", headers=CACHE_HEADERS)
+        return bundled.read_bytes()
 
     cache_path = CACHE_DIR / f"{entity_type}_{eid}.png"
     if cache_path.exists():
         data = cache_path.read_bytes()
         if _looks_like_image(data):
-            return Response(content=data, media_type=_content_type(data), headers=CACHE_HEADERS)
+            return data
         cache_path.unlink(missing_ok=True)  # 손상 캐시 제거 후 재수집
 
     src = _source_url(entity_type, eid)
-    data = None
-    for _ in range(2):
+    for _ in range(tries):
         try:
             req = urllib.request.Request(src, headers={"User-Agent": "mapledb-icon-proxy/1.0"})
-            with urllib.request.urlopen(req, timeout=10) as r:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
                 body = r.read(MAX_BYTES + 1)
-            if len(body) <= MAX_BYTES and _looks_like_image(body):
-                data = body
-                break
         except Exception:
             continue
+        if len(body) <= MAX_BYTES and _looks_like_image(body):
+            try:
+                cache_path.write_bytes(body)
+            except Exception:
+                pass  # 캐시 실패해도 서빙은 계속
+            return body
+    return None
 
+
+@router.get("/icon/{entity_type}/{entity_id}")
+def get_icon(entity_type: str, entity_id: str):
+    if entity_type not in VALID_TYPES or not _ID_RE.match(entity_id):
+        raise HTTPException(status_code=404, detail="Not found")
+    eid = int(entity_id)
+    data = load_icon(entity_type, eid)
     if data is None:
         # 원본이 죽어 있으면 클라이언트가 직접 시도하도록 위임 (기존 핫링크와 동일한 동작)
-        return RedirectResponse(src, status_code=302)
-
-    try:
-        cache_path.write_bytes(data)
-    except Exception:
-        pass  # 캐시 실패해도 서빙은 계속
+        return RedirectResponse(_source_url(entity_type, eid), status_code=302)
     return Response(content=data, media_type=_content_type(data), headers=CACHE_HEADERS)

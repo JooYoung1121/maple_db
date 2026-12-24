@@ -1,14 +1,11 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/og";
 import Link from "next/link";
 import {
   ARAN_ADDITIONS, ARAN_ADVANCEMENTS, ARAN_BUILD, ARAN_COMMANDS, ARAN_EVENTS, ARAN_GUIDE, ARAN_SOURCES, ARAN_TO_CHECK, ARAN_WOLF,
   type Evidence,
 } from "@/data/aran";
 
-export const metadata: Metadata = {
-  title: "아란 종합 가이드",
-  description: "메이플랜드 아란 스킬, 마스터리북 드롭, 전직과 리엔 퀘스트, 류호, 장비 정리",
-};
+export const metadata = pageMetadata("/aran");
 
 const EVIDENCE: Record<Evidence, { label: string; className: string }> = {
   official: { label: "메랜 공식", className: "text-slime bg-[color-mix(in_srgb,var(--c-slime)_16%,transparent)]" },

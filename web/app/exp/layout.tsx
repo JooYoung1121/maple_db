@@ -1,9 +1,6 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/og";
 
-export const metadata: Metadata = {
-  title: "경험치 계산기",
-  description: "레벨업 경험치 계산",
-};
+export const metadata = pageMetadata("/exp");
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;

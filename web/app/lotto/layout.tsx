@@ -1,9 +1,6 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/og";
 
-export const metadata: Metadata = {
-  title: "로또",
-  description: "랜덤 번호 생성",
-};
+export const metadata = pageMetadata("/lotto");
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;
