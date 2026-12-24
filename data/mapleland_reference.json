@@ -5351,43 +5351,50 @@
           "id": 9500383,
           "name_kr": "사나운 원숭이",
           "level": 15,
-          "hp": 250
+          "hp": 250,
+          "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
         },
         {
           "id": 9500384,
           "name_kr": "어미 원숭이",
           "level": 21,
-          "hp": 350
+          "hp": 350,
+          "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
         },
         {
           "id": 9500385,
           "name_kr": "흰털 아기 원숭이",
-          "level": 20,
-          "hp": 650
+          "level": 27,
+          "hp": 650,
+          "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
         },
         {
           "id": 9500386,
           "name_kr": "흰털 어미 원숭이",
           "level": 34,
-          "hp": 1040
+          "hp": 1040,
+          "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
         },
         {
           "id": 9500387,
           "name_kr": "파란 도깨비",
           "level": 43,
-          "hp": 2200
+          "hp": 2200,
+          "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
         },
         {
           "id": 9500388,
           "name_kr": "빨간 도깨비",
           "level": 54,
-          "hp": 4150
+          "hp": 4150,
+          "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
         },
         {
           "id": 9500389,
           "name_kr": "힘센 돌 도깨비",
           "level": 66,
-          "hp": 9300
+          "hp": 9300,
+          "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
         },
         {
           "id": 9500400,
@@ -6179,7 +6186,7 @@
     },
     "items": {
       "source_url": "https://mapledb.kr/item.php",
-      "total": 4840,
+      "total": 4842,
       "page_total": 3956,
       "records": [
         {
@@ -35536,12 +35543,26 @@
           "name_kr": "[스킬북] 돌진",
           "level": 0,
           "jobs": "공용"
+        },
+        {
+          "id": 4001431,
+          "name_kr": "골든 티켓",
+          "level": 0,
+          "jobs": "공용",
+          "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
+        },
+        {
+          "id": 4032605,
+          "name_kr": "골든 티켓의 조각",
+          "level": 0,
+          "jobs": "공용",
+          "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
         }
       ]
     },
     "maps": {
       "source_url": "https://mapledb.kr/map.php",
-      "total": 1389,
+      "total": 1397,
       "page_total": null,
       "records": [
         {
@@ -41246,12 +41267,52 @@
           "id": 682000900,
           "name_kr": "헌티드하우스: 인형공방",
           "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+        },
+        {
+          "id": 950100000,
+          "name_kr": "황금사원: 황금사원",
+          "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
+        },
+        {
+          "id": 950100100,
+          "name_kr": "황금사원: 원숭이 사원1",
+          "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
+        },
+        {
+          "id": 950100200,
+          "name_kr": "황금사원: 원숭이 사원2",
+          "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
+        },
+        {
+          "id": 950100300,
+          "name_kr": "황금사원: 원숭이 사원3",
+          "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
+        },
+        {
+          "id": 950100400,
+          "name_kr": "황금사원: 원숭이 사원4",
+          "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
+        },
+        {
+          "id": 950100500,
+          "name_kr": "황금사원: 도깨비 동굴1",
+          "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
+        },
+        {
+          "id": 950100600,
+          "name_kr": "황금사원: 도깨비 동굴2",
+          "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
+        },
+        {
+          "id": 950100700,
+          "name_kr": "황금사원: 도깨비 동굴3",
+          "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
         }
       ]
     },
     "npcs": {
       "source_url": "https://mapledb.kr/npc.php",
-      "total": 900,
+      "total": 906,
       "page_total": null,
       "records": [
         {
@@ -45039,6 +45100,54 @@
           "name_kr": "에드먼드",
           "source_url": "https://maple.land/board/events/rdk5v4uj3nptv3v4whx13618",
           "note": "할로윈 이벤트(2026-10-16 ~ 2026-11-14)에 나온 NPC입니다."
+        },
+        {
+          "id": 9000073,
+          "name_kr": "룽 대사",
+          "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w",
+          "map_ids": [
+            950100000
+          ]
+        },
+        {
+          "id": 9000075,
+          "name_kr": "찬",
+          "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w",
+          "map_ids": [
+            950100000
+          ]
+        },
+        {
+          "id": 9000076,
+          "name_kr": "따이",
+          "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w",
+          "map_ids": [
+            950100000
+          ]
+        },
+        {
+          "id": 9000077,
+          "name_kr": "토니쟈",
+          "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w",
+          "map_ids": [
+            950100000
+          ]
+        },
+        {
+          "id": 9000078,
+          "name_kr": "유스",
+          "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w",
+          "map_ids": [
+            950100000
+          ]
+        },
+        {
+          "id": 9000080,
+          "name_kr": "다오",
+          "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w",
+          "map_ids": [
+            950100000
+          ]
         }
       ]
     },

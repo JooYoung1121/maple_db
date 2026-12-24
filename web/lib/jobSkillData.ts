@@ -134,7 +134,7 @@ export const JOB_SKILL_DATA: Record<string, JobSkillData> = {
       },
     ],
   },
-  // 아란 — 원작 GMS v83 스킬 레벨표 참고값 (12/24 출시, 메랜 패치노트 확인 후 갱신)
+  // 아란 — 원작 GMS v83 스킬 레벨표 참고값. 파이널 토스 · 콤보 크리티컬은 12/24 메랜 패치노트 값
   // 트리플 스윙은 세 번째 타격, 콤보 템페스트는 보스 데미지. 풀 스윙·오버 스윙은 배우면 스윙 수치를 바꾸는 패시브
   "아란": {
     label: "아란",
@@ -152,7 +152,7 @@ export const JOB_SKILL_DATA: Record<string, JobSkillData> = {
       { name: "더블 스윙 (오버 스윙)", damage: 170, hits: 2, mobs: 12, type: "active", minDamage: 112, maxLevel: 30 },
       { name: "트리플 스윙 (오버 스윙)", damage: 240, hits: 2, mobs: 12, type: "active", minDamage: 186, maxLevel: 30 },
       { name: "파이널 차지", damage: 90, hits: 1, mobs: 12, type: "active", minDamage: 50, maxLevel: 30 },
-      { name: "파이널 토스", damage: 110, hits: 1, mobs: 12, type: "active", minDamage: 52, maxLevel: 30 },
+      { name: "파이널 토스", damage: 160, hits: 1, mobs: 12, type: "active", minDamage: 52, maxLevel: 30 },
       { name: "파이널 블로우", damage: 700, hits: 1, mobs: 12, type: "active", minDamage: 410, maxLevel: 30 },
       { name: "롤링 스핀", damage: 120, hits: 1, mobs: 12, type: "active", minDamage: 44, maxLevel: 20 },
       { name: "콤보 스매쉬", damage: 700, hits: 1, mobs: 10, type: "active", minDamage: 320, maxLevel: 20 },
@@ -160,7 +160,7 @@ export const JOB_SKILL_DATA: Record<string, JobSkillData> = {
       { name: "콤보 템페스트", damage: 1500, hits: 4, mobs: 15, type: "active", minDamage: 1210, maxLevel: 30 },
     ],
     buffs: [
-      { name: "콤보 크리티컬 (콤보 100)", type: "passive", description: "3차 마스터 · 콤보 100 기준 크리티컬 확률 +60%, 크리티컬 데미지 +100% (원작 데이터 해석)", critRateBonus: 60, critDmgBonus: 100 },
+      { name: "콤보 크리티컬 (콤보 100)", type: "passive", description: "3차 마스터 · 콤보 100 기준 크리티컬 확률 +50%, 크리티컬 데미지 +70% (10마다 5% · 7%는 12/24 패치노트, 최대 10단계는 원작 데이터 해석)", critRateBonus: 50, critDmgBonus: 70 },
       { name: "스노우 차지", type: "passive", description: "3차 마스터 · 데미지 110%. 얼음 약점 보정은 넣지 않음 (원작 참고값)", damageMultiplier: 1.1 },
       { name: "메이플 용사", type: "passive", description: "모든 스탯 +10%", statMultiplier: 1.10 },
     ],

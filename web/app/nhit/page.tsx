@@ -1331,7 +1331,7 @@ function CalcTab({
         <h2 className="font-pixel font-bold text-lg mb-4">스킬 선택</h2>
         {jobData?.label === "아란" && (
           <p className="mb-4 rounded border border-edge bg-surface2 p-3 text-xs leading-relaxed text-dim">
-            아란 수치는 원작 참고값입니다. 원작 공지에서는 아란의 공격이 <b className="text-ink">총 데미지를 맞은 몬스터들에게 나눠</b> 들어가고, 콤보를 쓰는 스킬만 예외입니다.
+            파이널 토스 Lv.30과 콤보 크리티컬은 12/24 패치노트 값이고, 나머지 아란 수치는 원작 참고값입니다. 원작 공지에서는 아란의 공격이 <b className="text-ink">총 데미지를 맞은 몬스터들에게 나눠</b> 들어가고, 콤보를 쓰는 스킬만 예외입니다.
             그래서 스윙 · 파이널 계열의 여러 마리 사냥은 아래 결과보다 타수가 더 들 수 있습니다. 나누는 식은 공개되지 않아 1마리를 때릴 때를 기준으로 계산합니다.
           </p>
         )}

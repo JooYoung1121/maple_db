@@ -85,16 +85,16 @@ const ETC_MEDALS: Medal[] = [
   { id: 1142032, name: "저주를 푼 자의 훈장", level: 0, stats: "올스탯+4 · 이속+10 · 점프+5", condition: "할로윈 이벤트 최종 보상 (가면 수집 → 퍼즐 → NPC 순회)", note: "기간 한정 이벤트 훈장" },
 ];
 
-// 착용 레벨은 KMS 1.2.78 공지, 능력치는 원작 데이터. 출시 후 확인
+// 레벨 훈장은 원작(KMS 1.2.78 공지 · 넥슨 아카이브), 콤보 훈장 3종은 메이플랜드 이벤트 공지의 툴팁 값
 const ARAN_MEDALS: Medal[] = [
   { id: 1142129, name: "깨어난 아란", level: 10, stats: "HP+50 · MP+50", condition: "아란 레벨 달성 (원작 기준)" },
   { id: 1142130, name: "기억속의 아란", level: 30, stats: "HP+100 · MP+100", condition: "아란 레벨 달성 (원작 기준)" },
-  { id: 1142131, name: "시련속의 아란", level: 70, stats: "올스탯+1 · HP+150 · MP+150", condition: "아란 레벨 달성 (원작 기준)", note: "착용 레벨이 자료마다 60 · 70으로 달라 확인 필요" },
+  { id: 1142131, name: "시련속의 아란", level: 70, stats: "올스탯+1 · HP+150 · MP+150", condition: "아란 레벨 달성 (원작 기준)" },
   { id: 1142132, name: "희망속의 아란", level: 120, stats: "올스탯+2 · HP+200 · MP+200", condition: "아란 레벨 달성 (원작 기준)" },
   { id: 1142133, name: "영웅 아란", level: 200, stats: "공격력+3 · 명중+5 · HP+50", condition: "Lv.200 퀘스트 '무기는 주인을 인정한다'" },
-  { id: 1142134, name: "콤보 매니아의 훈장", level: 10, stats: "올스탯+1 · 명중+2", condition: "원작 '콤보의 달인' 이벤트", note: "메랜 진행 여부 미공개" },
-  { id: 1142135, name: "콤보의 달인의 훈장", level: 10, stats: "올스탯+2 · 명중+3", condition: "원작 '콤보의 달인' 이벤트", note: "메랜 진행 여부 미공개" },
-  { id: 1142136, name: "콤보왕의 훈장", level: 10, stats: "올스탯+3 · 명중+5 · HP+50", condition: "원작 '콤보의 달인' 이벤트", note: "메랜 진행 여부 미공개" },
+  { id: 1142134, name: "콤보 매니아의 훈장", level: 10, stats: "명중+2", condition: "'콤보 능력자를 찾아라' 이벤트 (2027-02-01 0시까지)", note: "교환 불가 · 콤보 수는 미공개, 원작은 50콤보" },
+  { id: 1142135, name: "콤보의 달인의 훈장", level: 10, stats: "올스탯+1 · 명중+3", condition: "'콤보 능력자를 찾아라' 이벤트 (2027-02-01 0시까지)", note: "교환 불가 · 콤보 수는 미공개, 원작은 200콤보" },
+  { id: 1142136, name: "콤보왕의 훈장", level: 10, stats: "올스탯+2 · 명중+5 · HP+50", condition: "'콤보 능력자를 찾아라' 이벤트 (2027-02-01 0시까지)", note: "교환 불가 · 콤보 수는 미공개, 원작은 500콤보" },
 ];
 
 const DOJO_SPECIAL: Medal[] = [
@@ -201,7 +201,7 @@ export default function MedalsPage() {
       <section className="mb-8">
         <h2 className="font-pixel text-lg font-semibold mb-1 text-ink">❄️ 아란 훈장</h2>
         <p className="text-xs text-dim mb-3">
-          12/24 출시할 아란 전용 훈장입니다. 이름과 능력치는 원작 참고값이라 출시 후 확인이 필요합니다.{" "}
+          아란 전용 훈장입니다. 콤보 훈장 3종은 메이플랜드 공지 값이고, 레벨 훈장 5종은 원작 참고값입니다.{" "}
           <Link href="/aran" className="text-maple underline">아란 가이드</Link>
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

@@ -643,8 +643,10 @@ v4.10.0·v4.10.1 모두 머지·태그·릴리즈·배포 검증 완료 (2026-10
 ---
 
 ## project_aran
-2026-12-24 출시. v4.48.0에서 원작 자료로 먼저 넣었다. 출시 후 고치는 순서는 아래와 같다.
-- **수치 정본은 `scripts/patch_20261223_aran.py`와 `data/research/aran/*.json`이다.** 고친 뒤 `--apply` → `scripts/export_skill_levels.py` → `scripts/export_aran_guide.py` 순서로 돌린다. `tests/test_aran_data.py`가 셋의 일치를 검사한다.
+2026-12-24 출시. v4.48.0에서 원작 자료로 먼저 넣고 v4.51.0에서 패치노트를 반영했다. 수치를 고치는 순서는 아래와 같다.
+- **공식 조정값**: `patch_20261223_aran.py`의 `OFFICIAL`에 마스터 레벨 값만 넣는다. 중간 레벨은 `src`로 원작 값이라고 표시된다. 다시 적용할 때는 퀘스트 ID가 바뀌지 않는 `scripts/patch_20261224_launch.py --apply`를 쓴다.
+- **공지 이미지**: 이벤트 횟수와 아이템 능력치는 본문이 아니라 첨부 이미지에만 있었다. 우리 `/news` 화면에서 글을 펼치면 볼 수 있다(maple.land robots.txt는 전체 차단).
+- **수치 정본은 `scripts/patch_20261223_aran.py`와 `data/research/aran/*.json`이다.** 고친 뒤 launch 스크립트 `--apply` → `scripts/export_skill_levels.py` → `scripts/export_aran_guide.py` 순서로 돌린다. `tests/test_aran_data.py`가 셋의 일치를 검사한다.
 - **강화 스윙**: 풀 스윙(21110002) · 오버 스윙(21120002)은 패시브이고 실제 수치는 숨은 스킬 행(21110007 · 8, 21120009 · 10)에 있다. `damage`는 트리플, `doubleDamage`는 더블 스윙이다. 더블 스윙의 타격 수는 행에 없어 `export_skill_levels.py`의 `SWINGS`가 정한다.
 - **데미지 분배**: 원작 공지는 아란의 공격이 총 데미지를 맞은 몬스터에게 나눠 준다고 했다(콤보 소모 스킬 제외). 식을 몰라 계산기는 1마리 기준이고 화면에 안내만 있다.
 - **마북 드롭**: 빅뱅 전 KMS 자료와 메팁이 겹친 32건만 확인으로 두고, 메팁에만 있는 행은 `list_source='matip'`(미확인)으로 남겼다. 확률은 전부 메팁 값이다.

@@ -2,7 +2,7 @@
  "source": "mapledb.kr",
  "source_url": "https://mapledb.kr/item.php",
  "fetched_at": "2026-06-05T00:33:15.507Z",
- "total": 4613,
+ "total": 4615,
  "page_total": 3956,
  "items": [
   {
@@ -27997,6 +27997,20 @@
    "name_kr": "[스킬북] 돌진",
    "level": 0,
    "jobs": "공용"
+  },
+  {
+   "id": 4001431,
+   "name_kr": "골든 티켓",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
+  },
+  {
+   "id": 4032605,
+   "name_kr": "골든 티켓의 조각",
+   "level": 0,
+   "jobs": "공용",
+   "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
   }
  ]
 }

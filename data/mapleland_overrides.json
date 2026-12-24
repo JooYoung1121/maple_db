@@ -1,7 +1,7 @@
 {
   "profile": "mapleland-current",
   "base_version": "wz83",
-  "updated_at": "2026-12-23",
+  "updated_at": "2026-12-24",
   "notes": [
     "MapleLand live/test-server deltas belong here after source verification.",
     "The canonical rebuild uses WZ v83 as the base, then applies these overrides.",
@@ -261,6 +261,10 @@
     },
     "9400575": {
       "level": 110
+    },
+    "9500385": {
+      "level": 27,
+      "source_note": "2026-12-24 official event notice: https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
     }
   },
   "items": {
@@ -1365,6 +1369,46 @@
       "attack_speed": "6",
       "updated_at": "2026-12-23",
       "source_note": "2026-12-18 공식 패치노트 — 공격속도 느림 → 보통: https://maple.land/board/notices/anm97wv2oacm6l63ilxfxz6s"
+    },
+    "1112405": {
+      "stats": {
+        "incSTR": 3,
+        "incDEX": 3,
+        "incINT": 3,
+        "incLUK": 3,
+        "incPAD": 1,
+        "incMAD": 4,
+        "incMHP": 30,
+        "incMMP": 30
+      },
+      "source_note": "2026-12-24 official event notice: https://maple.land/board/events/h0yilmafqk7vvi0yiqo4t8m2"
+    },
+    "1142134": {
+      "stats": {
+        "incACC": 2
+      },
+      "source_note": "2026-12-24 official event notice: https://maple.land/board/events/h0yilmafqk7vvi0yiqo4t8m2"
+    },
+    "1142135": {
+      "stats": {
+        "incSTR": 1,
+        "incDEX": 1,
+        "incINT": 1,
+        "incLUK": 1,
+        "incACC": 3
+      },
+      "source_note": "2026-12-24 official event notice: https://maple.land/board/events/h0yilmafqk7vvi0yiqo4t8m2"
+    },
+    "1142136": {
+      "stats": {
+        "incSTR": 2,
+        "incDEX": 2,
+        "incINT": 2,
+        "incLUK": 2,
+        "incACC": 5,
+        "incMHP": 50
+      },
+      "source_note": "2026-12-24 official event notice: https://maple.land/board/events/h0yilmafqk7vvi0yiqo4t8m2"
     }
   },
   "quests": {},
@@ -1447,6 +1491,13 @@
     9300351,
     9300354,
     9300355,
-    9300383
+    9300383,
+    9500383,
+    9500384,
+    9500385,
+    9500386,
+    9500387,
+    9500388,
+    9500389
   ]
 }

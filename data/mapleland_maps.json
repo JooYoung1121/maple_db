@@ -2,7 +2,7 @@
   "source": "mapledb.kr",
   "source_url": "https://mapledb.kr/map.php",
   "fetched_at": "2026-06-05T00:33:15.507Z",
-  "total": 1230,
+  "total": 1238,
   "page_total": null,
   "maps": [
     {
@@ -5071,6 +5071,46 @@
       "id": 682000900,
       "name_kr": "헌티드하우스: 인형공방",
       "source_url": "https://maple.land/board/notices/divstulm9zktgp8sbljleudu"
+    },
+    {
+      "id": 950100000,
+      "name_kr": "황금사원: 황금사원",
+      "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
+    },
+    {
+      "id": 950100100,
+      "name_kr": "황금사원: 원숭이 사원1",
+      "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
+    },
+    {
+      "id": 950100200,
+      "name_kr": "황금사원: 원숭이 사원2",
+      "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
+    },
+    {
+      "id": 950100300,
+      "name_kr": "황금사원: 원숭이 사원3",
+      "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
+    },
+    {
+      "id": 950100400,
+      "name_kr": "황금사원: 원숭이 사원4",
+      "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
+    },
+    {
+      "id": 950100500,
+      "name_kr": "황금사원: 도깨비 동굴1",
+      "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
+    },
+    {
+      "id": 950100600,
+      "name_kr": "황금사원: 도깨비 동굴2",
+      "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
+    },
+    {
+      "id": 950100700,
+      "name_kr": "황금사원: 도깨비 동굴3",
+      "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
     }
   ]
 }

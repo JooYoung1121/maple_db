@@ -2,7 +2,7 @@
   "source": "mapledb.kr",
   "source_url": "https://mapledb.kr/mob.php",
   "fetched_at": "2026-06-05T00:33:15.507Z",
-  "total": 820,
+  "total": 827,
   "page_total": 749,
   "mobs": [
     {
@@ -4984,6 +4984,55 @@
       "level": 40,
       "hp": 1930,
       "source_url": "https://maplelandhub.com/monster/9400563"
+    },
+    {
+      "id": 9500383,
+      "name_kr": "사나운 원숭이",
+      "level": 15,
+      "hp": 250,
+      "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
+    },
+    {
+      "id": 9500384,
+      "name_kr": "어미 원숭이",
+      "level": 21,
+      "hp": 350,
+      "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
+    },
+    {
+      "id": 9500385,
+      "name_kr": "흰털 아기 원숭이",
+      "level": 27,
+      "hp": 650,
+      "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
+    },
+    {
+      "id": 9500386,
+      "name_kr": "흰털 어미 원숭이",
+      "level": 34,
+      "hp": 1040,
+      "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
+    },
+    {
+      "id": 9500387,
+      "name_kr": "파란 도깨비",
+      "level": 43,
+      "hp": 2200,
+      "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
+    },
+    {
+      "id": 9500388,
+      "name_kr": "빨간 도깨비",
+      "level": 54,
+      "hp": 4150,
+      "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
+    },
+    {
+      "id": 9500389,
+      "name_kr": "힘센 돌 도깨비",
+      "level": 66,
+      "hp": 9300,
+      "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
     }
   ]
 }
