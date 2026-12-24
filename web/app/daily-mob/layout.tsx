@@ -1,9 +1,6 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/og";
 
-export const metadata: Metadata = {
-  title: "오늘의 몬스터",
-  description: "매일 바뀌는 몬스터 추리 게임",
-};
+export const metadata = pageMetadata("/daily-mob");
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;

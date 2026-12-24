@@ -1,9 +1,6 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/og";
 
-export const metadata: Metadata = {
-  title: "메랜 공홈 소식",
-  description: "메이플랜드 공지 · 이벤트 · 패치노트",
-};
+export const metadata = pageMetadata("/news");
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;

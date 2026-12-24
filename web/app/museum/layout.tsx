@@ -1,9 +1,6 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/og";
 
-export const metadata: Metadata = {
-  title: "이세계 도감",
-  description: "메이플랜드에 없는 몹 · 아이템 구경",
-};
+export const metadata = pageMetadata("/museum");
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;

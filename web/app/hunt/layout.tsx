@@ -1,9 +1,6 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/og";
 
-export const metadata: Metadata = {
-  title: "사냥터 추천",
-  description: "레벨별 사냥터 가이드",
-};
+export const metadata = pageMetadata("/hunt");
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;

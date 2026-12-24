@@ -52,6 +52,7 @@ from api.routes import mapletle
 from api.routes import boss_timer
 from api.routes import enhance_showcase
 from api.routes import icon_proxy
+from api.routes import og
 from api.routes import guild_attendance
 from api.routes import chosung
 from api.routes import brain
@@ -457,6 +458,7 @@ app.include_router(guild_settlements.router, prefix="/api")
 app.include_router(playground.router, prefix="/api")
 app.include_router(recruit_card.router, prefix="/api")
 app.include_router(ox_quiz.router, prefix="/api")
+app.include_router(og.router, prefix="/api")
 
 
 @app.get("/api/health")

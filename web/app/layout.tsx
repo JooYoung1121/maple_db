@@ -1,26 +1,19 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import NavBar from "./NavBar";
+import { pageMetadata } from "@/lib/og";
 import { APP_VERSION } from "@/lib/version";
 import SiteActivityTracker from "@/components/SiteActivityTracker";
 import CommandPalette from "@/components/CommandPalette";
 
 export const metadata: Metadata = {
+  ...pageMetadata("/"),
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://memorymapledb.up.railway.app"),
-  // 페이지별 layout.tsx가 title을 지정하면 "오늘의 몬스터 — 추억길드 메랜DB" 형태로 조합된다.
-  // openGraph에 title/description을 넣지 않아야 각 페이지의 title이 og:title로 내려간다.
-  title: {
-    default: "추억길드 메랜DB — 메이플랜드 정보 조회",
-    template: "%s — 추억길드 메랜DB",
-  },
-  description: "추억길드 전용 메이플랜드 2.0 게임 데이터 통합 검색",
+  // 페이지별 제목·설명·미리보기 이미지는 lib/og.ts 와 data/ogPages.json 에서 관리한다.
+  // openGraph.title 을 비워 두면 각 페이지의 title 이 og:title 로 내려간다.
   icons: {
     icon: "/favicon-mascot.png",
     apple: "/apple-touch-mascot.png",
-  },
-  openGraph: {
-    siteName: "추억길드 메랜DB",
-    images: ["/mascot.png"],
   },
 };
 

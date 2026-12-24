@@ -1,9 +1,6 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/og";
 
-export const metadata: Metadata = {
-  title: "파티퀘스트 가이드",
-  description: "PQ 공략 및 보상",
-};
+export const metadata = pageMetadata("/pq");
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;

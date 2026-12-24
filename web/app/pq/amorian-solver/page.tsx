@@ -1,11 +1,8 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/og";
 import Link from "next/link";
 import AmorianSolver from "@/components/AmorianSolver";
 
-export const metadata: Metadata = {
-  title: "아모리안 웨딩 파퀘 조합 도우미 | 메이플랜드 DB",
-  description: "아모리안 챌린지 밧줄·발판 조합과 이동 인원 안내. NPC 결과 입력, 되돌리기, 진행 자동저장.",
-};
+export const metadata = pageMetadata("/pq/amorian-solver");
 
 export default function AmorianSolverPage() {
   return <div className="max-w-3xl mx-auto space-y-5">

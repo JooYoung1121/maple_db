@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/og";
 import WeeklyIssueClient from "./IssueClient";
 
 // 서버 컴포넌트 래퍼 — 카톡/디스코드 링크 미리보기용 OG 메타(호별 제목·부제·표지)를 생성한다.
@@ -10,10 +11,7 @@ export async function generateMetadata(
   { params }: { params: Promise<{ issueNo: string }> }
 ): Promise<Metadata> {
   const { issueNo } = await params;
-  const fallback: Metadata = {
-    title: { absolute: "주간 메랜 — 주간 메이플랜드 신문" },
-    description: "메이플랜드의 한 주를 신문으로 정리합니다.",
-  };
+  const fallback = pageMetadata("/weekly");
   if (!/^\d+$/.test(issueNo)) return fallback;
   try {
     const res = await fetch(`${INTERNAL_API}/api/weekly-news/${issueNo}`, {
