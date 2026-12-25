@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import {
+import { TEAM_NAME_MAX, POST_MAX,
   contestApi,
   fmtKst,
   shrinkImage,
@@ -131,7 +131,7 @@ function JoinPanel({ me, submitOpen, teamOpen, act }: { me: ContestMe; submitOpe
               <div className="flex flex-wrap gap-2">
                 <input
                   value={teamName}
-                  onChange={(e) => setTeamName(e.target.value.slice(0, 20))}
+                  onChange={(e) => setTeamName(e.target.value.slice(0, TEAM_NAME_MAX))}
                   onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && act(() => contestApi.createTeam(teamName.trim()))}
                   placeholder="팀 이름"
                   className="pixel-input px-3 py-2 text-sm flex-1 min-w-[140px]"
@@ -212,7 +212,7 @@ function Space({ space, me, act }: { space: ParticipantSpace; me: ContestMe; act
       {/* 우리 팀 */}
       <div className="pixel-panel p-4">
         <div className="flex flex-wrap items-baseline gap-2 mb-3">
-          <h2 className="font-pixel font-bold text-lg">🎄 {team.name}</h2>
+          <h2 className="font-pixel font-bold text-lg min-w-0 [overflow-wrap:anywhere]">🎄 {team.name}</h2>
           {team.is_leader && <span className="pixel-badge px-1.5 text-[10px]">팀장</span>}
           <span className="text-xs text-dim">나: {me.nickname}</span>
         </div>
@@ -338,15 +338,15 @@ function Space({ space, me, act }: { space: ParticipantSpace; me: ContestMe; act
               <tr className="text-xs text-dim text-left">
                 <th className="py-1 pr-3">팀</th>
                 <th className="py-1 pr-3 hidden sm:table-cell">구성원</th>
-                <th className="py-1 pr-3">이미지</th>
-                <th className="py-1">참가비</th>
+                <th className="py-1 pr-3 whitespace-nowrap">이미지</th>
+                <th className="py-1 whitespace-nowrap">참가비</th>
               </tr>
             </thead>
             <tbody>
               {space.teams.map((t) => (
                 <tr key={t.id} className="border-t border-edge/40">
                   <td className="py-1.5 pr-3">
-                    <div className="text-ink font-semibold break-keep">{t.name}</div>
+                    <div className="text-ink font-semibold break-keep [overflow-wrap:anywhere]">{t.name}</div>
                     {/* 모바일: 구성원 칸 대신 팀 이름 아래에 */}
                     <div className="text-xs text-dim sm:hidden">{t.members.join(", ")} ({t.size}명)</div>
                   </td>
@@ -364,12 +364,13 @@ function Space({ space, me, act }: { space: ParticipantSpace; me: ContestMe; act
       <div className="pixel-panel p-4">
         <h2 className="font-pixel font-bold mb-1">💬 참가자 게시판</h2>
         <p className="text-xs text-dim mb-3">모든 참가 팀이 같이 보는 곳이에요. 우리 팀 작전은 위 🔒 팀 게시판에 써 주세요.</p>
-        <div className="flex gap-2 mb-2">
-          <input
+        <div className="flex items-end gap-2 mb-2">
+          <textarea
             value={postText}
-            onChange={(e) => setPostText(e.target.value.slice(0, 500))}
-            onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && submitPost()}
-            placeholder="한마디 남기기 (500자)"
+            onChange={(e) => setPostText(e.target.value.slice(0, POST_MAX))}
+            onKeyDown={(e) => e.key === "Enter" && (e.ctrlKey || e.metaKey) && !e.nativeEvent.isComposing && submitPost()}
+            rows={2}
+            placeholder="한마디 남기기 (Ctrl/⌘ + Enter로도 올라가요)"
             className="pixel-input px-3 py-2 text-sm flex-1 min-w-0"
           />
           <button onClick={submitPost} disabled={picker.busy} className="pixel-btn px-4 py-2 text-sm disabled:opacity-50">쓰기</button>

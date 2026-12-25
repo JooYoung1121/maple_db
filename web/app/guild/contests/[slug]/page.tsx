@@ -2,7 +2,7 @@
 
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {
+import { TEAM_NAME_MAX,
   eventsApi,
   fmtKst,
   shrinkImage,
@@ -146,7 +146,7 @@ function JoinPanel({ api, me, teamOpen, submitOpen, act }: { api: Api; me: Conte
             <div className="flex flex-wrap gap-2">
               <input
                 value={teamName}
-                onChange={(e) => setTeamName(e.target.value.slice(0, 20))}
+                onChange={(e) => setTeamName(e.target.value.slice(0, TEAM_NAME_MAX))}
                 onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && act(() => api.createTeam(teamName.trim()))}
                 placeholder="팀 이름"
                 className="pixel-input px-3 py-2 text-sm flex-1 min-w-[140px]"
@@ -213,7 +213,7 @@ function TeamPanel({ api, space, me, act }: { api: Api; space: ParticipantSpace;
   return (
     <div className="pixel-panel p-4 mb-4">
       <div className="flex flex-wrap items-baseline gap-2 mb-3">
-        <h2 className="font-pixel font-bold text-lg">👥 {team.name}</h2>
+        <h2 className="font-pixel font-bold text-lg min-w-0 [overflow-wrap:anywhere]">👥 {team.name}</h2>
         {team.is_leader && <span className="pixel-badge px-1.5 text-[10px]">팀장</span>}
         <span className="text-xs text-dim">나: {me.nickname}</span>
       </div>
@@ -330,7 +330,7 @@ function Gallery({ api, data, act }: { api: Api; data: EventOverview; act: Act }
               {results.map((r) => (
                 <li key={r.team_id} className="flex items-center gap-3 text-sm">
                   <span className="font-pixel w-10 shrink-0">{r.rank === 1 ? "🥇" : r.rank === 2 ? "🥈" : r.rank === 3 ? "🥉" : `${r.rank}위`}</span>
-                  <span className="text-ink font-semibold">{r.name}</span>
+                  <span className="text-ink font-semibold min-w-0 [overflow-wrap:anywhere]">{r.name}</span>
                   <span className="text-dim truncate">{r.members.join(", ")}</span>
                   <span className="ml-auto font-pixel text-maple shrink-0">{r.votes}표</span>
                 </li>
@@ -361,7 +361,7 @@ function Gallery({ api, data, act }: { api: Api; data: EventOverview; act: Act }
                   <div className="bg-surface aspect-[4/3] flex items-center justify-center text-xs text-dim p-4 text-center">길드원 로그인 후 볼 수 있어요</div>
                 )}
                 <div className="p-3 flex-1 flex flex-col gap-1">
-                  <div className="font-semibold text-ink">{t.name}{own && <span className="pixel-badge ml-2 px-1.5 text-[10px]">우리 팀</span>}</div>
+                  <div className="font-semibold text-ink [overflow-wrap:anywhere]">{t.name}{own && <span className="pixel-badge ml-2 px-1.5 text-[10px]">우리 팀</span>}</div>
                   <div className="text-xs text-dim">{t.members.join(", ")}</div>
                   {f.vote && live && canSee && phase.vote_open && votedId === null && (
                     <button onClick={() => vote(t)} disabled={own} className="pixel-btn px-3 py-1.5 text-sm mt-2 disabled:opacity-50">

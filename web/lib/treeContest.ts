@@ -374,6 +374,12 @@ export async function shrinkImage(file: File, maxSide = 1920, quality = 0.9): Pr
   }
 }
 
+/** 글자 수 · 장식 수 한도 — api/tree_contest.py 와 같은 값 */
+export const TEAM_NAME_MAX = 100;
+export const POST_MAX = 3000;
+export const CAPTION_MAX = 300;
+export const LAYOUT_MAX_ITEMS = 200;
+
 export const itemIconUrl = (id: number) => `${API_BASE}/api/icon/item/${id}`;
 
 /** 관리자용 팀 이미지 — 투표 시작 전에도 본다. 비밀번호를 헤더로 보내야 해서 주소 링크 대신 받아서 보여 준다. */

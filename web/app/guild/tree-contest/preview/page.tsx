@@ -7,6 +7,7 @@ import type { Item } from "@/lib/types";
 import {
   contestApi,
   itemIconUrl,
+  LAYOUT_MAX_ITEMS,
   type ContestMe,
   type LayoutItem,
   type TeamLayout,
@@ -32,7 +33,7 @@ const INV_TABS: { key: Inv; label: string }[] = [
   { key: "etc", label: "기타" },
   { key: "letter", label: "글자" },
 ];
-// 알파벳 · 숫자 — 원작 설치 아이템(3990000~3991051). 사이트 도감에는 없어서 검색 API로 안 나온다.
+// 알파벳 · 숫자 — 원작 설치 아이템(3990000~3991051). 메랜 도감에는 없어서 "메랜 도감에 있는 것만"을 켜면 검색 API로 안 나온다.
 // 메랜은 이벤트에서 몬스터가 알파벳을 드롭했다(maple.land 2025-01-24 · 2026-01-23 이벤트 공지). 메랜 것과 색·모양이 같은지는 미확인.
 type Prop = Pick<Item, "id" | "name"> & { name_kr?: string | null };
 const LETTERS: Prop[] = [["빨간색", 3991000, 3990000], ["초록색", 3991026, 3990010]].flatMap(([color, alpha, digit]) => [
@@ -81,6 +82,7 @@ export default function TreePreviewPage() {
   const [results, setResults] = useState<Prop[] | null>(null);
   const [searching, setSearching] = useState(false);
   const [inv, setInv] = useState<Inv>("all");
+  const [catalogOnly, setCatalogOnly] = useState(false); // 끄면 메랜 도감에 없는 원작 아이템(의자 · 장식 등)까지 찾는다
   const [found, setFound] = useState<{ q: string; inv: Inv; page: number; total: number } | null>(null);
   const [me, setMe] = useState<ContestMe | null>(null);
   const [team, setTeam] = useState<TeamLayout | null>(null);
@@ -121,8 +123,8 @@ export default function TreePreviewPage() {
     setLayout((l) => ({ ...l, items: l.items.map((it, i) => (i === idx ? { ...it, ...patch } : it)) }));
 
   const addItem = (item: Prop) => {
-    if (layout.items.length >= 80) {
-      setError("장식은 80개까지 놓을 수 있어요.");
+    if (layout.items.length >= LAYOUT_MAX_ITEMS) {
+      setError(`장식은 ${LAYOUT_MAX_ITEMS}개까지 놓을 수 있어요.`);
       return;
     }
     const jitter = () => Math.round((Math.random() - 0.5) * 20);
@@ -146,7 +148,7 @@ export default function TreePreviewPage() {
     if (selected === null) return;
     setLayout((l) => {
       const src = l.items[selected];
-      if (!src || l.items.length >= 80) return l;
+      if (!src || l.items.length >= LAYOUT_MAX_ITEMS) return l;
       setSelected(l.items.length);
       return { ...l, items: [...l.items, { ...src, x: clamp(src.x + 4, 0, 100), y: clamp(src.y + 4, 0, 100) }] };
     });
@@ -163,7 +165,7 @@ export default function TreePreviewPage() {
   };
 
   /** 검색어가 없으면 고른 탭의 아이템을 차례로 둘러본다. more = 다음 페이지 이어 붙이기 */
-  const search = async (q: string, tab: Inv = inv, more = false) => {
+  const search = async (q: string, tab: Inv = inv, more = false, only = catalogOnly) => {
     const text = q.trim();
     setQuery(q);
     setInv(tab);
@@ -181,9 +183,14 @@ export default function TreePreviewPage() {
     setSearching(!more);
     setError(null);
     try {
-      const res = await getItems({ q: text || undefined, inv: tab === "all" ? undefined : tab, per_page: PAGE_SIZE, page });
-      setResults((prev) => (more && prev ? [...prev, ...res.items] : [...letters, ...res.items]));
-      setFound({ q: text, inv: tab, page, total: res.total + letters.length });
+      const res = await getItems({ q: text || undefined, inv: tab === "all" ? undefined : tab, per_page: PAGE_SIZE, page, mapleland_only: only });
+      setResults((prev) => {
+        const head = more && prev ? prev : letters;
+        const seen = new Set(head.map((i) => i.id));
+        return [...head, ...res.items.filter((i) => !seen.has(i.id))];
+      });
+      // 도감 밖까지 찾을 때는 글자도 검색 결과에 이미 들어 있다
+      setFound({ q: text, inv: tab, page, total: only ? res.total + letters.length : res.total });
     } catch {
       setError("아이템 검색에 실패했어요. 잠시 뒤 다시 해 주세요.");
     } finally {
@@ -412,6 +419,15 @@ export default function TreePreviewPage() {
               />
               <button onClick={() => search(query)} className="pixel-btn px-3 py-2 text-sm shrink-0">검색</button>
             </div>
+            <label className="flex items-start gap-1.5 mt-2 text-xs text-dim cursor-pointer">
+              <input
+                type="checkbox"
+                checked={catalogOnly}
+                onChange={(e) => { setCatalogOnly(e.target.checked); search(query, inv, false, e.target.checked); }}
+                className="mt-0.5"
+              />
+              <span>메랜 도감에 있는 아이템만 보기 — 끄면 원작 아이템(의자 · 장식 등)까지 나와요. 메랜에 없을 수 있으니 게임에서 확인해 주세요.</span>
+            </label>
             <div className="flex flex-wrap gap-1.5 mt-2">
               {SUGGEST.map((w) => (
                 <button key={w} onClick={() => search(w)} className="pixel-card px-2 py-0.5 text-xs hover:text-maple">{w}</button>
@@ -448,7 +464,7 @@ export default function TreePreviewPage() {
                       />
                     </button>
                   ))}
-                  {found && results.length < found.total && (
+                  {found && found.inv !== "letter" && found.page * PAGE_SIZE < found.total && (
                     <button
                       onClick={() => search(found.q, found.inv, true)}
                       className="pixel-card col-span-full py-1.5 text-xs hover:text-maple"
