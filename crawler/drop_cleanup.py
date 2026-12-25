@@ -112,7 +112,7 @@ def unify_rate_scale(conn: sqlite3.Connection) -> int:
         """SELECT d.mob_id, d.item_id, d.drop_rate, s.rate AS matip_rate
            FROM mob_drops d
            JOIN mob_drop_sources s ON s.mob_id = d.mob_id AND s.item_id = d.item_id AND s.source = 'matip'
-           WHERE d.drop_rate_source = 'maplekibun' AND s.rate > 0"""
+           WHERE d.drop_rate_source = 'maplekibun' AND s.rate > 0 AND s.rate <= 1"""
     ).fetchall()
     for mob_id, item_id, old, new in rows:
         conn.execute(

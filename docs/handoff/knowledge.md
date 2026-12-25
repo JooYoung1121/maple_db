@@ -376,6 +376,16 @@ v3.29.0 (2026-07-10) 신기능 운영 메모:
 
 ---
 
+## project_quest_id_spaces
+
+*분류: memory · 퀘스트 번호는 두 가지 — 게임 번호와 DB 순번을 숫자로 잇지 않는다 (2026-12-25)*
+
+- 게임 번호: `mapledb_quests.quest_id`, `mapleland_reference.json`의 quests(784건), `npcs.related_quests`.
+- DB 순번: `quests.id`(1~651)이고 `/quests/{id}` 주소가 이 번호를 쓴다. 두 번호는 한 건도 겹치지 않으므로 ID를 비교해 '누락'으로 판단하지 않는다.
+- 이을 때는 `api/routes/npcs.py`의 `quests_by_game_id`처럼 이름이 양쪽에서 하나뿐일 때만 잇는다.
+
+---
+
 ## project_drop_rate_provenance
 
 *분류: memory · 드랍률 출처 체계 — community(실측) > mapledb(메랜DB) > maplekibun(옛메 블로그 참고값), 동기화는 sync_drop_rates_from_mapledb.py*
@@ -387,6 +397,7 @@ v3.29.0 (2026-07-10) 신기능 운영 메모:
 **How to apply:**
 - `mob_drops.drop_rate_source`: **community(실측 확률) > mapledb(메랜DB) > maplekibun(옛메 참고)**. drop_rate_source='community' 행(실측 확률)은 어떤 동기화도 덮어쓰지 말 것.
 - **목록 검증과 확률 실측 분리 (2026-09-30)**: `mob_drops.list_source='community'` = 드랍 *목록*이 몬스터북·툴팁 스크린샷으로 검증됨(확률 실측 아님). 과거 이걸 drop_rate_source='community'로 표기해 에델 36행의 확률 백필이 영구 차단됐던 것을 해소 — 목록 검증 행도 rate가 비면 mapledb 확률을 받는다. 몹/아이템 상세 API는 COALESCE(drop_rate_source, list_source)로 배지 유지.
+- **범위 밖 값 (2026-12-25)**: 0 이하 · 100% 초과는 뜻(확률 · 기대 수량)을 알 수 없어 `drop_rate=NULL`(확률 미상)로 두고 원본은 `mob_drop_sources`에 남긴다. 100%로 자르거나 자릿수를 고치지 않는다. 메팁 원본은 같은 짝이 여러 줄일 수 있는데(43쌍) `mob_drop_sources`에는 마지막 줄만 남는다.
 - 재동기화: `python3 scripts/sync_drop_rates_from_mapledb.py --apply` (dry-run 기본, 레퍼런스 몹 939종 크롤 ~15분, robots 허용 확인됨). 읽기 전용 신규 파서라 `project-mapledb-parser-broken`의 몹 이름·레벨 훼손 문제와 무관.
 - 신규 실측 반영 시(에델 패치 방식) drop_rate_source='community'를 반드시 설정해야 이후 동기화에서 보존됨.
 - 프론트 표기: `web/components/DropRateBadge.tsx` — 실측/메랜DB/참고 배지. API는 mobs·items 상세에서 drop_rate_source 반환.

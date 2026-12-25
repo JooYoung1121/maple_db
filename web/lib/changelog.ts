@@ -15,6 +15,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.55.1",
+    date: "2026-12-25",
+    type: "patch",
+    title: "드롭률 · 퀘스트 연결 · 소다타운 출처 바로잡기",
+    pages: ["/mobs", "/items", "/npcs"],
+    features: [
+      { category: "도감", items: [
+        "혼테일의 목걸이가 200%로 보이던 것을 확률 미상으로 바꿨습니다. 원본 자료에 단위 설명이 없어 확률인지 확인할 수 없습니다. 0%로 보이던 드롭 12건도 같습니다.",
+        "NPC 화면에 관련 퀘스트가 나오지 않던 문제를 고쳤습니다. 이름이 정확히 맞는 퀘스트 190개가 연결됩니다.",
+        "소다타운 몬스터 12종은 공식으로 확인된 이름 · 레벨과 참고값인 HP · 경험치 · 드롭의 출처를 나눠 보여 줍니다.",
+      ] },
+    ],
+  },
+  {
     version: "4.55.0",
     date: "2026-12-25",
     type: "minor",

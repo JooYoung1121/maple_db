@@ -73,6 +73,23 @@ def fetch(cache: Path | None) -> dict[int, dict]:
     return details
 
 
+def usable_rate(rate: float) -> float | None:
+    """확률로 쓸 수 있는 값만 돌려준다. 0 이하 · 100% 초과는 뜻(확률 · 기대 수량)을 알 수 없어 미상으로 둔다."""
+    return rate if 0 < rate <= 1 else None
+
+
+def report_unusual(rows: list[dict]) -> None:
+    """같은 짝이 여러 줄이면 mob_drop_sources 에는 마지막 줄만 남는다 — 조용히 합쳐지지 않게 알린다."""
+    pairs: dict[tuple[int, int], set[float]] = {}
+    for r in rows:
+        pairs.setdefault((r["mob_id"], r["item_id"]), set()).add(r["rate"])
+    many = {k: sorted(v) for k, v in pairs.items() if len(v) > 1}
+    print(f"확률이 여러 줄인 짝 {len(many)}건 · 범위 밖 {sum(usable_rate(r['rate']) is None for r in rows)}행", file=sys.stderr)
+    for (mob, item), rates in many.items():
+        if max(rates) > 1:
+            print(f"  100% 초과: 몬스터 {mob} · 아이템 {item} · {rates}", file=sys.stderr)
+
+
 def rows_from_details(details: dict[int, dict]) -> list[dict]:
     out = []
     for mid, d in details.items():
@@ -93,6 +110,7 @@ def apply(rows: list[dict]) -> dict:
     init_db().close()
     conn = get_connection()
     now = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    report_unusual(rows)
     mobs = {r[0] for r in conn.execute("SELECT id FROM mobs")}
     items = {r[0]: r[1] for r in conn.execute("SELECT id, name FROM items")}
     conn.execute("DELETE FROM mob_drop_sources WHERE source='matip'")
@@ -107,15 +125,17 @@ def apply(rows: list[dict]) -> dict:
         if r["quest_id"]:
             continue  # 퀘스트 전용 드롭은 목록에 넣지 않는다
         key = (r["mob_id"], r["item_id"])
+        rate = usable_rate(r["rate"])
+        rate_source = None if rate is None else "matip"
         if key not in existing:
-            conn.execute("INSERT INTO mob_drops (mob_id, item_id, item_name, drop_rate, drop_rate_source, list_source) VALUES (?,?,?,?,'matip','matip')",
-                         (r["mob_id"], r["item_id"], items[r["item_id"]], r["rate"]))
-            existing[key] = (r["rate"], "matip", "matip")
+            conn.execute("INSERT INTO mob_drops (mob_id, item_id, item_name, drop_rate, drop_rate_source, list_source) VALUES (?,?,?,?,?,'matip')",
+                         (r["mob_id"], r["item_id"], items[r["item_id"]], rate, rate_source))
+            existing[key] = (rate, rate_source, "matip")
             added += 1
         else:
             dr, ds, ls = existing[key]
-            if dr is None and ds is None and ls is None:
-                conn.execute("UPDATE mob_drops SET drop_rate=?, drop_rate_source='matip' WHERE mob_id=? AND item_id=?", (r["rate"], r["mob_id"], r["item_id"]))
+            if rate is not None and dr is None and ds is None and ls is None:
+                conn.execute("UPDATE mob_drops SET drop_rate=?, drop_rate_source='matip' WHERE mob_id=? AND item_id=?", (rate, r["mob_id"], r["item_id"]))
                 filled += 1
     conn.commit()
     total = conn.execute("SELECT COUNT(*) FROM mob_drop_sources").fetchone()[0]

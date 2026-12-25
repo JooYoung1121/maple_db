@@ -84,6 +84,25 @@ def list_npcs(
     return {"npcs": results, "total": total, "page": page, "per_page": per_page}
 
 
+def quests_by_game_id(conn, game_ids: list) -> list[dict]:
+    """게임 퀘스트 번호 → /quests/{id}로 열 수 있는 퀘스트.
+
+    npcs.related_quests · mapledb_quests.quest_id 는 게임 번호이고 quests.id 는 이 DB의 순번이라 숫자로 바로 이을 수 없다.
+    두 표에서 모두 하나뿐인 이름(띄어쓰기 무시)일 때만 잇고, 짝이 없거나 여럿이면 뺀다(잘못된 연결 방지).
+    """
+    def by_name(sql):
+        out: dict[str, list] = {}
+        for row in conn.execute(sql):
+            out.setdefault("".join(row["name"].split()), []).append(row)
+        return out
+
+    site = by_name("SELECT id, name, level_req FROM quests")
+    game_names = by_name("SELECT quest_id, name FROM mapledb_quests")
+    linked = {rows[0]["quest_id"]: dict(site[name][0]) for name, rows in game_names.items()
+              if len(rows) == 1 and len(site.get(name, ())) == 1}
+    return [{**linked[q], "name": linked[q]["name"].strip()} for q in dict.fromkeys(game_ids) if q in linked]
+
+
 @router.get("/npcs/{npc_id}")
 def get_npc(npc_id: int):
     if not require_mapleland_id(npc_id, "npcs"):
@@ -124,14 +143,7 @@ def get_npc(npc_id: int):
             try:
                 quest_ids = json.loads(related_quests_raw)
                 if isinstance(quest_ids, list):
-                    quests = []
-                    for qid in quest_ids[:20]:
-                        q = conn.execute(
-                            "SELECT id, name, level_req FROM quests WHERE id=?", (qid,)
-                        ).fetchone()
-                        if q:
-                            quests.append(dict(q))
-                    npc["related_quests_detail"] = quests
+                    npc["related_quests_detail"] = quests_by_game_id(conn, quest_ids)[:20]
             except Exception:
                 npc["related_quests_detail"] = []
         else:
