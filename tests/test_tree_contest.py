@@ -200,6 +200,7 @@ def test_layout_backgrounds(conn):
     team_with(conn, 1, [2, 3])
     assert tc.save_layout(conn, 1, {"bg": "bulb", "items": []})["layout"]["bg"] == "bulb"
     assert tc.save_layout(conn, 1, {"bg": "plain", "items": []})["layout"]["bg"] == "plain"
+    assert tc.save_layout(conn, 1, {"bg": "map", "items": []})["layout"]["bg"] == "map"
     assert tc.save_layout(conn, 1, {"bg": "svg", "items": []})["layout"]["bg"] == "tree"
 
 

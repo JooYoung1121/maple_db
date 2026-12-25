@@ -146,11 +146,11 @@ export interface LayoutItem {
   name: string;
   x: number;       // 무대 너비 기준 % (아이콘 중심)
   y: number;       // 무대 높이 기준 %
-  s: number;       // 크기 배율 0.5~4 (1 = 무대 너비의 8%)
+  s: number;       // 크기 배율 0.5~4 (1 = 세로 배경 너비의 8%, 가로 배경 3.7%)
 }
 
 export interface TreeLayout {
-  bg: "tree" | "bulb" | "plain";
+  bg: "map" | "tree" | "bulb" | "plain";
   items: LayoutItem[];
 }
 
