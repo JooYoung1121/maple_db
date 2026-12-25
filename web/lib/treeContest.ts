@@ -150,7 +150,7 @@ export interface LayoutItem {
 }
 
 export interface TreeLayout {
-  bg: "map" | "tree" | "bulb" | "plain";
+  bg: "map" | `room${number}` | "tree" | "bulb" | "plain"; // map = 11번 방
   items: LayoutItem[];
 }
 
