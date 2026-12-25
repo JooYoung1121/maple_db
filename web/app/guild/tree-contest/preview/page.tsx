@@ -20,9 +20,6 @@ import { TeamBoard } from "../TeamBoard";
 // 배치는 이 기기(localStorage)에 자동 저장되고, 팀원이면 팀 공유 배치로 저장·불러오기를 할 수 있다.
 
 const STORAGE_KEY = "tree-contest-preview-v1";
-const ICON_PCT = 8; // 크기 1 = 무대 너비의 8% (400px 무대에서 원래 아이콘 크기 32px)
-const EXPORT_W = 900;
-const EXPORT_H = 1200;
 type Inv = "all" | "equip" | "use" | "setup" | "etc" | "letter";
 // 메이플 인벤토리 탭 = 아이템 ID 앞자리(1 장비 · 2 소비 · 3 설치 · 4 기타). 게임에서 떨어뜨릴 수 있는 건 전부 고를 수 있다.
 const INV_TABS: { key: Inv; label: string }[] = [
@@ -51,16 +48,32 @@ const findLetters = (text: string) => {
 const PAGE_SIZE = 40;
 const SUGGEST = ["알파벳", "트리", "선물", "루돌프", "눈사람", "눈송이", "사탕", "케이크", "하트", "별", "방울", "전구"];
 
-// 배경: 실제 게임 맵 「크리스마스의 언덕」 트리 (maplestory.io GMS v92 맵 렌더 209000002 · 209000001에서 잘라
-// 밤하늘과 합성 — web/public/tree-contest/). 리본 트리가 메이플랜드 작년 콘테스트 트리와 같은 모양.
-const BACKGROUNDS: { key: TreeLayout["bg"]; label: string; src: string | null }[] = [
-  { key: "tree", label: "리본 트리", src: "/tree-contest/bg-ribbon.webp" },
-  { key: "bulb", label: "전구 트리", src: "/tree-contest/bg-bulb.webp" },
-  { key: "plain", label: "빈 배경", src: null },
+// 배경: 실제 게임 맵 「크리스마스의 언덕」. 만드는 법은 scripts/build_tree_contest_bg.py.
+// 실제 맵(가로)은 메랜 화면 그대로, 리본 · 전구 트리(세로)는 트리만 크게 잘라 낸 것.
+// w·h = PNG 크기이자 무대 비율, icon = 크기 1일 때 무대 너비의 몇 %인지, tree = 트리가 차지하는 자리(%).
+// 배경을 바꾸면 tree 를 기준으로 장식을 옮겨서 트리 위 같은 자리에 붙어 있게 한다.
+type Rect = { x: number; y: number; w: number; h: number };
+type Background = { key: TreeLayout["bg"]; label: string; src: string | null; w: number; h: number; icon: number; tree: Rect };
+const PORTRAIT = { w: 900, h: 1200, icon: 8 };
+const BULB_TREE: Rect = { x: 8.4, y: 17, w: 78.6, h: 57.4 };
+const BACKGROUNDS: Background[] = [
+  { key: "map", label: "실제 맵", src: "/tree-contest/bg-map.webp", w: 1800, h: 949, icon: 3.7, tree: { x: 38.5, y: 10.9, w: 36.4, h: 67.2 } },
+  { key: "tree", label: "리본 트리", src: "/tree-contest/bg-ribbon.webp?v=2", ...PORTRAIT, tree: { x: 9, y: 7.9, w: 80.5, h: 55 } },
+  { key: "bulb", label: "전구 트리", src: "/tree-contest/bg-bulb.webp?v=2", ...PORTRAIT, tree: BULB_TREE },
+  { key: "plain", label: "빈 배경", src: null, ...PORTRAIT, tree: BULB_TREE },
 ];
-const bgSrcOf = (bg: TreeLayout["bg"]) => BACKGROUNDS.find((b) => b.key === bg)?.src ?? null;
+const bgOf = (key: TreeLayout["bg"]) => BACKGROUNDS.find((b) => b.key === key) ?? BACKGROUNDS[0];
+const isWide = (b: Background) => b.w > b.h;
+const round2 = (v: number) => Math.round(v * 100) / 100;
+/** 트리 위 같은 자리로 옮긴다. 새 배경 밖으로 나가는 장식도 값은 그대로 둬서, 되돌리면 원래 자리로 온다 */
+const moveToBg = (items: LayoutItem[], from: Rect, to: Rect) =>
+  items.map((it) => ({
+    ...it,
+    x: round2(to.x + ((it.x - from.x) / from.w) * to.w),
+    y: round2(to.y + ((it.y - from.y) / from.h) * to.h),
+  }));
 
-const EMPTY: TreeLayout = { bg: "tree", items: [] };
+const EMPTY: TreeLayout = { bg: "map", items: [] };
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -89,6 +102,7 @@ export default function TreePreviewPage() {
   const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ idx: number; dx: number; dy: number } | null>(null);
 
   // 이 기기에 저장된 배치 불러오기
@@ -97,7 +111,10 @@ export default function TreePreviewPage() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as TreeLayout;
-        if (parsed && Array.isArray(parsed.items)) setLayout({ bg: BACKGROUNDS.some((b) => b.key === parsed.bg) ? parsed.bg : "tree", items: parsed.items });
+        // 아직 아무것도 안 놓았으면 저장된 배경 대신 기본 배경(실제 맵)으로 시작한다
+        if (parsed && Array.isArray(parsed.items) && parsed.items.length) {
+          setLayout({ bg: BACKGROUNDS.some((b) => b.key === parsed.bg) ? parsed.bg : "tree", items: parsed.items });
+        }
       }
     } catch { /* 저장 불가 환경 */ }
     setLoaded(true);
@@ -106,6 +123,22 @@ export default function TreePreviewPage() {
     if (!loaded) return;
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(layout)); } catch { /* 저장 불가 환경 */ }
   }, [layout, loaded]);
+
+  // 휴대폰에서 가로 배경은 옆으로 밀어서 본다 — 트리가 가운데 오게 맞춰 둔다
+  useEffect(() => {
+    const box = scrollRef.current;
+    if (!box) return;
+    const { tree } = bgOf(layout.bg);
+    box.scrollLeft = (box.scrollWidth * (tree.x + tree.w / 2)) / 100 - box.clientWidth / 2;
+  }, [layout.bg, loaded]);
+
+  const changeBg = (key: TreeLayout["bg"]) => {
+    setCustomBg(null);
+    const items = moveToBg(layout.items, bgOf(layout.bg).tree, bgOf(key).tree);
+    setLayout({ bg: key, items });
+    const outside = items.filter((it) => it.x < 0 || it.x > 100 || it.y < 0 || it.y > 100).length;
+    setMsg(outside ? `장식 ${outside}개는 이 배경 밖에 있어서 안 보여요. 이전 배경으로 돌아가면 다시 보여요.` : null);
+  };
 
   // 팀원이면 팀 공유 배치 정보
   const loadTeam = useCallback(async () => {
@@ -127,10 +160,11 @@ export default function TreePreviewPage() {
       setError(`장식은 ${LAYOUT_MAX_ITEMS}개까지 놓을 수 있어요.`);
       return;
     }
-    const jitter = () => Math.round((Math.random() - 0.5) * 20);
+    const { tree } = bgOf(layout.bg);
+    const spot = (start: number, size: number, at: number) => round2(start + size * (at + (Math.random() - 0.5) * 0.25));
     const name = item.name_kr || item.name;
     setSelected(layout.items.length);
-    setLayout((l) => ({ ...l, items: [...l.items, { id: item.id, name, x: 50 + jitter(), y: 45 + jitter(), s: 1 }] }));
+    setLayout((l) => ({ ...l, items: [...l.items, { id: item.id, name, x: spot(tree.x, tree.w, 0.5), y: spot(tree.y, tree.h, 0.55), s: 1 }] }));
     setMsg(`'${name}'을(를) 트리에 놓았어요. 끌어서 자리를 잡아 주세요.`);
     // 모바일은 검색 결과가 트리 아래에 있어서, 놓은 장식이 보이도록 트리로 올려 준다
     if (window.matchMedia("(max-width: 767px)").matches) {
@@ -267,24 +301,25 @@ export default function TreePreviewPage() {
 
   const exportPng = async () => {
     setError(null);
+    const { src, w: outW, h: outH, icon } = bgOf(layout.bg);
     const canvas = document.createElement("canvas");
-    canvas.width = EXPORT_W;
-    canvas.height = EXPORT_H;
+    canvas.width = outW;
+    canvas.height = outH;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     ctx.imageSmoothingEnabled = false;
     try {
       if (customBg) {
         const bg = await loadImage(customBg);
-        const scale = Math.max(EXPORT_W / bg.naturalWidth, EXPORT_H / bg.naturalHeight);
+        const scale = Math.max(outW / bg.naturalWidth, outH / bg.naturalHeight);
         const w = bg.naturalWidth * scale;
         const h = bg.naturalHeight * scale;
-        ctx.drawImage(bg, (EXPORT_W - w) / 2, (EXPORT_H - h) / 2, w, h);
-      } else if (bgSrcOf(layout.bg)) {
-        ctx.drawImage(await loadImage(bgSrcOf(layout.bg)!), 0, 0, EXPORT_W, EXPORT_H);
+        ctx.drawImage(bg, (outW - w) / 2, (outH - h) / 2, w, h);
+      } else if (src) {
+        ctx.drawImage(await loadImage(src), 0, 0, outW, outH);
       } else {
         ctx.fillStyle = "#1d1814";
-        ctx.fillRect(0, 0, EXPORT_W, EXPORT_H);
+        ctx.fillRect(0, 0, outW, outH);
       }
     } catch {
       setError("배경을 불러오지 못했어요.");
@@ -294,9 +329,9 @@ export default function TreePreviewPage() {
     for (const it of layout.items) {
       try {
         const img = await loadImage(itemIconUrl(it.id));
-        const w = (EXPORT_W * ICON_PCT * it.s) / 100;
+        const w = (outW * icon * it.s) / 100;
         const h = (w * img.naturalHeight) / img.naturalWidth;
-        ctx.drawImage(img, (it.x / 100) * EXPORT_W - w / 2, (it.y / 100) * EXPORT_H - h / 2, w, h);
+        ctx.drawImage(img, (it.x / 100) * outW - w / 2, (it.y / 100) * outH - h / 2, w, h);
       } catch {
         missing += 1;
       }
@@ -316,7 +351,8 @@ export default function TreePreviewPage() {
   };
 
   const sel = selected !== null ? layout.items[selected] : null;
-  const bgSrc = customBg ?? bgSrcOf(layout.bg);
+  const stage = bgOf(layout.bg);
+  const bgSrc = customBg ?? stage.src;
 
   return (
     <div className="max-w-5xl mx-auto">
@@ -331,13 +367,15 @@ export default function TreePreviewPage() {
         </span>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid gap-4 grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_340px]">
         {/* 무대 */}
         <div>
-          <div className="max-w-md mx-auto w-full">
+          <div className={`mx-auto w-full ${isWide(stage) ? "" : "max-w-md"}`}>
+            <div ref={scrollRef} className="overflow-x-auto rounded border border-edge">
             <div
               ref={stageRef}
-              className="relative w-full aspect-[3/4] overflow-hidden rounded border border-edge bg-surface select-none"
+              className={`relative overflow-hidden bg-surface select-none ${isWide(stage) ? "w-[720px] md:w-full" : "w-full"}`}
+              style={{ aspectRatio: `${stage.w} / ${stage.h}` }}
               onPointerDown={(e) => { if (e.target === e.currentTarget || (e.target as HTMLElement).dataset.bg) setSelected(null); }}
             >
               {bgSrc && (
@@ -357,18 +395,23 @@ export default function TreePreviewPage() {
                   aria-label={`${it.name || "장식"} (끌어서 옮기기)`}
                   title={it.name}
                   className={`absolute touch-none cursor-grab active:cursor-grabbing ${selected === i ? "ring-2 ring-maple rounded-sm" : ""}`}
-                  style={{ left: `${it.x}%`, top: `${it.y}%`, width: `${ICON_PCT * it.s}%`, transform: "translate(-50%, -50%)" }}
+                  style={{ left: `${it.x}%`, top: `${it.y}%`, width: `${stage.icon * it.s}%`, transform: "translate(-50%, -50%)" }}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={itemIconUrl(it.id)} alt="" draggable={false} className="w-full h-auto pointer-events-none [image-rendering:pixelated]" />
                 </button>
               ))}
               {layout.items.length === 0 && (
-                <p className="absolute inset-x-0 bottom-3 text-center text-xs text-white/80 pointer-events-none">
+                <p
+                  className="absolute bottom-3 w-[300px] max-w-full -translate-x-1/2 text-center text-xs text-white pointer-events-none [text-shadow:0_0_4px_#000,0_0_4px_#000]"
+                  style={{ left: `${stage.tree.x + stage.tree.w / 2}%` }}
+                >
                   오른쪽(모바일은 아래)에서 아이템을 검색해 눌러 보세요
                 </p>
               )}
             </div>
+            </div>
+            {isWide(stage) && <p className="text-xs text-dim mt-1 md:hidden">↔ 배경을 옆으로 밀면 맵 전체를 볼 수 있어요.</p>}
 
             {/* 선택한 장식 도구 */}
             <div className="pixel-panel p-3 mt-3 text-sm">
@@ -484,7 +527,7 @@ export default function TreePreviewPage() {
               {BACKGROUNDS.map((b) => (
                 <button
                   key={b.key}
-                  onClick={() => { setCustomBg(null); setLayout((l) => ({ ...l, bg: b.key })); }}
+                  onClick={() => changeBg(b.key)}
                   className={`pixel-btn px-3 py-1.5 text-sm ${!customBg && layout.bg === b.key ? "" : "opacity-60"}`}
                 >
                   {b.label}
@@ -495,7 +538,7 @@ export default function TreePreviewPage() {
                 <input type="file" accept="image/*" className="hidden" onChange={(e) => pickBg(e.target.files?.[0])} />
               </label>
             </div>
-            <p className="text-xs text-dim">리본 · 전구 트리는 게임 「크리스마스의 언덕」 맵의 실제 트리예요. 우리가 꾸밀 트리를 직접 찍은 스크린샷을 깔 수도 있어요(이 기기에서만 보이고 서버에 올라가지 않아요).</p>
+            <p className="text-xs text-dim">실제 맵은 게임 「크리스마스의 언덕」 화면 그대로이고, 리본 · 전구 트리는 트리만 크게 본 거예요. 배경을 바꿔도 장식은 트리 위 같은 자리에 붙어 있어요. 우리가 꾸밀 트리를 직접 찍은 스크린샷을 깔 수도 있어요(이 기기에서만 보이고 서버에 올라가지 않아요).</p>
           </div>
 
           <div className="pixel-panel p-4 text-sm space-y-3">

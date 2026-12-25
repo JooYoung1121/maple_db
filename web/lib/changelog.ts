@@ -15,6 +15,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.54.0",
+    date: "2026-12-25",
+    type: "minor",
+    title: "트리 배치 미리보기 배경을 메랜 「크리스마스의 언덕」 화면 그대로",
+    pages: ["/guild/tree-contest/preview"],
+    features: [
+      { category: "트리 배치 미리보기", items: [
+        "가로로 넓은 「실제 맵」 배경을 추가했습니다. 달이 뜬 밤하늘, 산과 숲, 불 켜진 트리, 울타리 · 짚더미 · 눈사람까지 게임 화면과 같은 자리에 있습니다. 휴대폰에서는 옆으로 밀어서 봅니다.",
+        "리본 · 전구 트리 배경도 단색 하늘 대신 같은 밤하늘과 숲으로 바꿨습니다. 저장해 둔 배치는 그대로 맞습니다.",
+        "배경을 바꿔도 장식이 트리 위 같은 자리에 붙어 있습니다.",
+      ] },
+    ],
+  },
+  {
     version: "4.53.0",
     date: "2026-12-25",
     type: "minor",
