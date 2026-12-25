@@ -1,6 +1,7 @@
 "use client";
 import { formatDropRate, DropRateGuide } from "@/components/DropRateBadge";
 import EntityIcon from "@/components/EntityIcon";
+import OriginalBadge from "@/components/OriginalBadge";
 
 /* 아이템 상세 — 인게임 툴팁(ItemTooltip)을 중심으로 재구성 (v4.16.0 · v4.17.0 다중 출처).
  * 수치는 상세 API 가 메팁 · 로그지지 · mapledb 2024 스냅샷 · 운영자 인게임 확인을 우선순위로 병합한 값(item.mapleland)을 쓰고,
@@ -56,6 +57,8 @@ export default function ItemDetailPage() {
     || null;
   const description = item.mapleland?.description || item.description;
 
+  const original = item.in_mapleland === false;
+
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
@@ -68,7 +71,7 @@ export default function ItemDetailPage() {
     <div className="max-w-3xl mx-auto">
       <div className="flex flex-wrap items-center gap-2">
         <Link href="/items" className="pixel-card px-3 py-1.5 font-pixel text-xs text-dim hover:text-maple">← 아이템 목록</Link>
-        <h1 className="font-pixel text-lg text-ink order-last basis-full [overflow-wrap:anywhere] sm:order-none sm:flex-1 sm:min-w-0">{kr ?? item.name}</h1>
+        <h1 className="font-pixel text-lg text-ink order-last basis-full [overflow-wrap:anywhere] sm:order-none sm:flex-1 sm:min-w-0">{kr ?? item.name} {original && <OriginalBadge className="align-middle" />}</h1>
         <div className="flex gap-1.5 flex-wrap">
           {item.category && <span className="pixel-badge text-xs">{toCategoryKr(item.category)}</span>}
           {item.subcategory && <span className="pixel-badge text-xs">{toSubcategoryKr(item.subcategory)}</span>}
@@ -78,13 +81,18 @@ export default function ItemDetailPage() {
         </button>
       </div>
 
+      {original && (
+        <p role="note" className="pixel-panel mt-3 p-3 text-sm leading-relaxed text-ink">
+          원작에는 있지만 메랜 도감에 없는 아이템이에요. 메랜에 없을 수 있고, 아래 수치와 드롭은 원작 기준이에요.
+        </p>
+      )}
       <div className="pixel-panel p-5 mt-3">
         {/* 인게임 툴팁 */}
         <ItemTooltip item={item} nameKr={kr} mapleland={item.mapleland} />
         <MaplelandDiffBox mapleland={item.mapleland} />
 
         <EntityCanonDiffPanel entries={canonDiffs} />
-        <DatasetComparisonNotice type="item" className="mt-3" />
+        {!original && <DatasetComparisonNotice type="item" className="mt-3" />}
 
         {description && (
           <div className="mt-5">
@@ -96,7 +104,7 @@ export default function ItemDetailPage() {
       </div>
 
       <div className="mt-6">
-        <h2 className="font-pixel text-lg font-semibold mb-1 text-ink">드롭 몬스터</h2>
+        <h2 className="font-pixel text-lg font-semibold mb-1 text-ink">{original ? "원작 드롭 몬스터" : "드롭 몬스터"}</h2>
         {droppedBy.length > 0 &&
           ((kr || "").endsWith("카드") || (item.name || "").endsWith("Card")) && (
             <p className="text-[11px] text-dim mb-2">※ 몬스터 카드 드롭률은 7/31 패치로 메랜에서 전면 재조정 — 표기 수치(원작 기준)와 다를 수 있습니다</p>

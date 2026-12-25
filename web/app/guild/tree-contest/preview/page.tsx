@@ -15,6 +15,7 @@ import {
 } from "@/lib/treeContest";
 import { ContestHeader, ErrorText, GuideHint } from "../Shared";
 import { TeamBoard } from "../TeamBoard";
+import OriginalBadge from "@/components/OriginalBadge";
 
 // 트리 배치 미리보기 — 게임에서 아이템을 드롭해 꾸미기 전에 위치를 맞춰 보는 도구.
 // 배치는 이 기기(localStorage)에 자동 저장되고, 팀원이면 팀 공유 배치로 저장·불러오기를 할 수 있다.
@@ -32,7 +33,7 @@ const INV_TABS: { key: Inv; label: string }[] = [
 ];
 // 알파벳 · 숫자 — 원작 설치 아이템(3990000~3991051). 메랜 도감에는 없어서 "메랜 도감에 있는 것만"을 켜면 검색 API로 안 나온다.
 // 메랜은 이벤트에서 몬스터가 알파벳을 드롭했다(maple.land 2025-01-24 · 2026-01-23 이벤트 공지). 메랜 것과 색·모양이 같은지는 미확인.
-type Prop = Pick<Item, "id" | "name"> & { name_kr?: string | null };
+type Prop = Pick<Item, "id" | "name" | "in_mapleland"> & { name_kr?: string | null };
 const LETTERS: Prop[] = [["빨간색", 3991000, 3990000], ["초록색", 3991026, 3990010]].flatMap(([color, alpha, digit]) => [
   ...Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ", (c, i) => ({ id: Number(alpha) + i, name: `${color} 알파벳 ${c}` })),
   ...Array.from("1234567890", (c, i) => ({ id: Number(digit) + i, name: `${color} 숫자 ${c}` })),
@@ -45,6 +46,9 @@ const findLetters = (text: string) => {
   const words = text.toUpperCase().split(/\s+/).filter(Boolean);
   return LETTERS.filter((l) => words.every((w) => (/^[A-Z0-9]$/.test(w) ? l.name.endsWith(` ${w}`) : l.name.includes(w))));
 };
+// 글자는 메랜 이벤트에서 나온 적이 있어 "원작" 표시 대신 따로 안내한다
+const LETTER_IDS = new Set(LETTERS.map((l) => l.id));
+const isOriginal = (it: Prop) => it.in_mapleland === false && !LETTER_IDS.has(it.id);
 const PAGE_SIZE = 40;
 const SUGGEST = ["알파벳", "트리", "선물", "루돌프", "눈사람", "눈송이", "사탕", "케이크", "하트", "별", "방울", "전구"];
 
@@ -196,7 +200,7 @@ export default function TreePreviewPage() {
     const name = item.name_kr || item.name;
     setSelected(layout.items.length);
     setLayout((l) => ({ ...l, items: [...l.items, { id: item.id, name, x: spot(tree.x, tree.w, 0.5), y: spot(tree.y, tree.h, 0.55), s: 1 }] }));
-    setMsg(`'${name}'을(를) 트리에 놓았어요. 끌어서 자리를 잡아 주세요.`);
+    setMsg(`'${name}'을(를) 트리에 놓았어요. ${isOriginal(item) ? "메랜 도감에 없는 원작 아이템이라 메랜에 없을 수 있어요. 게임에서 확인해 주세요." : "끌어서 자리를 잡아 주세요."}`);
     showStage();
   };
 
@@ -497,7 +501,7 @@ export default function TreePreviewPage() {
                 onChange={(e) => { setCatalogOnly(e.target.checked); search(query, inv, false, e.target.checked); }}
                 className="mt-0.5"
               />
-              <span>메랜 도감에 있는 아이템만 보기 — 끄면 원작 아이템(의자 · 장식 등)까지 나와요. 메랜에 없을 수 있으니 게임에서 확인해 주세요.</span>
+              <span>메랜 도감에 있는 아이템만 보기 — 끄면 원작 아이템(의자 · 장식 등)도 뒤쪽에 나와요. <OriginalBadge /> 표시는 메랜에 없을 수 있으니 게임에서 확인해 주세요.</span>
             </label>
             <div className="flex flex-wrap gap-1.5 mt-2">
               {SUGGEST.map((w) => (
@@ -522,8 +526,8 @@ export default function TreePreviewPage() {
                     <button
                       key={it.id}
                       onClick={() => addItem(it)}
-                      title={`${it.name_kr || it.name} 놓기`}
-                      className="pixel-card aspect-square flex items-center justify-center p-1 hover:ring-2 hover:ring-maple"
+                      title={`${it.name_kr || it.name} 놓기${isOriginal(it) ? " (원작 — 메랜에 없을 수 있음)" : ""}`}
+                      className="relative pixel-card aspect-square flex items-center justify-center p-1 hover:ring-2 hover:ring-maple"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -533,6 +537,7 @@ export default function TreePreviewPage() {
                         onError={(e) => { (e.currentTarget.parentElement as HTMLElement).style.display = "none"; }}
                         className="max-w-full max-h-full [image-rendering:pixelated]"
                       />
+                      {isOriginal(it) && <OriginalBadge className="absolute bottom-0 right-0" />}
                     </button>
                   ))}
                   {found && found.inv !== "letter" && found.page * PAGE_SIZE < found.total && (

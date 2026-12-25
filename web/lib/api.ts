@@ -44,7 +44,7 @@ export async function getItem(id: number) {
     drop_rate: number | null;
     spawn_maps?: { map_id: number; map_name: string; map_name_kr?: string | null; spawn_name?: string | null }[];
   }[] }>(
-    `/api/items/${id}`
+    `/api/items/${id}?original=true` // 메랜 도감에 없는 원작 아이템도 열린다 (in_mapleland=false)
   );
 }
 
