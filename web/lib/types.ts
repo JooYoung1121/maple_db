@@ -27,6 +27,8 @@ export interface SkillAcquisitionCatalog {
 }
 
 export interface Item {
+  /** false = 메랜 도감에 없는 원작 아이템 */
+  in_mapleland?: boolean;
   catalog_notes?: EquipmentCatalogNotes | null;
   drop_count?: number;
   drop_sources?: { mob_id: number; mob_name: string; mob_name_kr?: string | null; level: number }[];

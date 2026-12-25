@@ -176,6 +176,10 @@ def list_items(
             "name_desc": "name DESC",
         }
         order = valid_sorts.get(sort or "", "id")
+        # 원작 아이템까지 볼 때는 메랜 도감에 있는 아이템을 먼저 보여 준다
+        catalog_filter = None if mapleland_only else id_filter_sql("id", "items")
+        if catalog_filter:
+            order = f"({catalog_filter}) DESC, {order}"
         rows = conn.execute(
             f"SELECT * FROM items {where} ORDER BY {order} LIMIT ? OFFSET ?",
             params + [per_page, offset],
@@ -207,6 +211,7 @@ def list_items(
                 (item["id"],),
             ).fetchone()
             item["name_kr"] = kr["name_en"] if kr else None
+            item["in_mapleland"] = require_mapleland_id(item["id"], "items")
             drops = drops_by_item.get(item["id"], [])
             item["drop_count"] = len(drops)
             item["drop_sources"] = drops[:3]
@@ -281,8 +286,10 @@ def _mapleland_flat(conn, item: dict) -> dict | None:
 
 
 @router.get("/items/{item_id}")
-def get_item(item_id: int):
-    if not require_mapleland_id(item_id, "items"):
+def get_item(item_id: int, original: bool = False):
+    """original=true 면 메랜 도감에 없는 원작 아이템도 돌려준다(in_mapleland=false). 숨긴 아이템은 제외."""
+    in_mapleland = require_mapleland_id(item_id, "items")
+    if not in_mapleland and not original:
         raise HTTPException(status_code=404, detail="Item not found")
 
     try:
@@ -292,10 +299,11 @@ def get_item(item_id: int):
 
     try:
         row = conn.execute("SELECT * FROM items WHERE id = ?", (item_id,)).fetchone()
-        if row is None:
+        if row is None or (not in_mapleland and row["is_hidden"]):
             raise HTTPException(status_code=404, detail="Item not found")
 
         item = dict(row)
+        item["in_mapleland"] = in_mapleland
         item["catalog_notes"] = equipment_notes().get(str(item_id))
         item["mapleland"] = _mapleland_block(conn, item)
 

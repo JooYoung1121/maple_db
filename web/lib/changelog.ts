@@ -15,6 +15,22 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.58.0",
+    date: "2026-12-25",
+    type: "minor",
+    title: "원작에만 있는 아이템 구경하기",
+    pages: ["/items", "/guild/tree-contest/preview"],
+    features: [
+      { category: "아이템 검색", items: [
+        "「원작 아이템도 보기」를 켜면 메랜 도감에 없는 원작 아이템까지 찾아보고 상세 정보를 열 수 있습니다.",
+        "메랜 도감에 없는 아이템에는 「원작」 표시가 붙습니다. 메랜에 없을 수 있고 수치는 원작 기준입니다.",
+      ] },
+      { category: "트리 배치 미리보기", items: [
+        "메랜 도감에 있는 아이템이 먼저 나오고, 원작 아이템에는 「원작」 표시와 안내가 붙습니다.",
+      ] },
+    ],
+  },
+  {
     version: "4.57.0",
     date: "2026-12-25",
     type: "minor",

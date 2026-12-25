@@ -13,6 +13,7 @@ import { getEntityCanonDiffs } from "@/lib/entityCanonDiffs";
 import EquipmentNotes from "@/components/EquipmentNotes";
 import { toCategoryKr, toSubcategoryKr } from "@/lib/translations";
 import EntityIcon from "@/components/EntityIcon";
+import OriginalBadge from "@/components/OriginalBadge";
 
 const WEAPONS = "One-Handed Weapon,Two-Handed Weapon,Weapon";
 const EQUIPMENT = ["Armor", "Accessory", ...WEAPONS.split(",")];
@@ -126,7 +127,8 @@ function EquipmentCard({ item, compare, grouped }: {
         <div className="min-w-0">
           {equipment && !grouped && <span className="text-xs font-bold text-maple">Lv. {item.level_req ?? 0}</span>}
           <h2 className="mt-1 break-keep text-base font-bold leading-snug text-ink group-hover:text-maple">
-            {item.name_kr || item.name}
+            {item.name_kr || item.name}{" "}
+            {item.in_mapleland === false && <OriginalBadge className="align-middle" />}
           </h2>
           <p className="mt-1 text-xs text-dim">
             {toSubcategoryKr(item.subcategory) || toCategoryKr(item.category)} ·{" "}
@@ -174,7 +176,7 @@ function EquipmentCard({ item, compare, grouped }: {
       <div className="mt-4 flex-1 border-t border-edge pt-3">
         {item.catalog_notes && <EquipmentNotes notes={item.catalog_notes} compact />}
         <p className="mb-2 text-xs font-semibold text-dim">
-          드롭 몬스터 {item.drop_count ? `· ${item.drop_count}종` : ""}
+          {item.in_mapleland === false ? "원작 드롭 몬스터" : "드롭 몬스터"} {item.drop_count ? `· ${item.drop_count}종` : ""}
         </p>
         {item.drop_sources?.length ? (
           <ul className="space-y-1.5">
@@ -253,6 +255,7 @@ function ItemsPageContent() {
     filterValues.equipment_only !== "0" &&
     (!filterValues.category ||
       filterValues.category.split(",").every((c) => EQUIPMENT.includes(c)));
+  const showOriginal = filterValues.original === "1";
   useEffect(() => {
     getItemFilters()
       .then(setMetadata)
@@ -266,6 +269,7 @@ function ItemsPageContent() {
       ...filterValues,
       include_common: filterValues.exclusive_job === "1" ? 0 : 1,
       equipment_only: equipment ? 1 : 0,
+      mapleland_only: !showOriginal,
       page,
       per_page: perPage,
       sort: sortValue || "level_asc",
@@ -389,6 +393,7 @@ function ItemsPageContent() {
               setFilterValues({
                 equipment_only: tab.value,
                 q: filterValues.q || "",
+                original: filterValues.original || "",
               })
             }
             className={`min-h-11 rounded-lg border px-5 py-2 text-sm font-bold ${equipment === (tab.value === "1") ? "border-maple bg-surface2 text-maple" : "border-edge text-dim"}`}
@@ -406,6 +411,20 @@ function ItemsPageContent() {
         sortValue={sortValue}
         onSortChange={setSortValue}
       />
+      <label className="mt-3 flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
+        <input
+          type="checkbox"
+          checked={showOriginal}
+          onChange={(e) => setFilterValues({ ...filterValues, equipment_only: equipment ? "1" : "0", original: e.target.checked ? "1" : "" })}
+          className="h-4 w-4 shrink-0"
+        />
+        <span>원작 아이템도 보기 <span className="text-xs text-dim">— 메랜 도감에 없는 아이템까지 구경해요</span></span>
+      </label>
+      {showOriginal && (
+        <p className="text-xs leading-relaxed text-dim">
+          <OriginalBadge /> 표시는 원작에는 있지만 메랜 도감에 없는 아이템이에요. 메랜에 없을 수 있고, 수치도 원작 기준이에요. 한글 이름이 없는 아이템은 영어로 검색해 주세요.
+        </p>
+      )}
       <div className="mt-4 flex items-center justify-between gap-2 flex-wrap">
         <div className="flex gap-1" role="group" aria-label="아이템 보기 방식">
           {["카드", "목록"].map((label, i) => (
@@ -465,7 +484,8 @@ function ItemsPageContent() {
                 <p className="mt-2 text-sm text-dim">
                   레벨 범위를 넓히거나 직업·부위 조건을 해제해보세요.
                 </p>
-                {equipment && filterValues.q && <button onClick={() => setFilterValues({ equipment_only: "0", q: filterValues.q })} className="mt-4 block w-full text-sm text-maple">같은 이름으로 전체 아이템 검색 · 퀘스트 재료·소비 아이템 포함 →</button>}
+                {equipment && filterValues.q && <button onClick={() => setFilterValues({ equipment_only: "0", q: filterValues.q, original: filterValues.original || "" })} className="mt-4 block w-full text-sm text-maple">같은 이름으로 전체 아이템 검색 · 퀘스트 재료·소비 아이템 포함 →</button>}
+                {!showOriginal && filterValues.q && <button onClick={() => setFilterValues({ equipment_only: "0", q: filterValues.q, original: "1" })} className="mt-4 block w-full text-sm text-maple">메랜 도감에 없는 원작 아이템에서도 찾기 →</button>}
                 <button
                   onClick={() =>
                     setFilterValues({ equipment_only: equipment ? "1" : "0" })
@@ -482,7 +502,8 @@ function ItemsPageContent() {
                     <Link href={`/items/${item.id}`} className="flex flex-1 min-w-0 items-center gap-3 py-3 hover:text-maple">
                       <EntityIcon type="item" id={item.id} size={40} />
                       <div className="min-w-0 text-sm [overflow-wrap:anywhere]">
-                        <strong>{item.name_kr || item.name}</strong>
+                        <strong>{item.name_kr || item.name}</strong>{" "}
+                        {item.in_mapleland === false && <OriginalBadge className="align-middle" />}
                         <p className="text-xs text-dim mt-1">
                           {EQUIPMENT.includes(item.category || "") && `Lv. ${item.level_req ?? "—"} · `}
                           {toSubcategoryKr(item.subcategory) || toCategoryKr(item.category)}

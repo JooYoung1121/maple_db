@@ -51,3 +51,21 @@ def test_empty_original_stats_are_filled_and_req_kept(client):
 def test_summary_is_opt_in(client):
     r = client.get("/api/items", params={"subcategory": "Belt"}).json()["items"][0]
     assert "mapleland_stats" not in r
+
+
+def test_original_items_come_last_and_are_marked(client):
+    """원작 아이템까지 볼 때는 메랜 도감 아이템이 먼저, 원작은 in_mapleland=false."""
+    flags = []
+    for page in (1, 2):
+        rows = client.get("/api/items", params={"inv": "setup", "mapleland_only": False, "per_page": 100, "page": page}).json()["items"]
+        flags += [r["in_mapleland"] for r in rows]
+    assert flags[0] is True and flags[-1] is False
+    assert flags == sorted(flags, reverse=True)
+    assert all(r["in_mapleland"] for r in client.get("/api/items", params={"per_page": 50}).json()["items"])
+
+
+def test_original_item_detail_needs_opt_in(client):
+    assert client.get("/api/items/3010124").status_code == 404
+    body = client.get("/api/items/3010124", params={"original": True}).json()
+    assert body["item"]["in_mapleland"] is False
+    assert client.get("/api/items/3010001").json()["item"]["in_mapleland"] is True
