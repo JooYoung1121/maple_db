@@ -219,7 +219,8 @@ export default function FilterPanel({
   onSortChange,
 }: Props) {
   const [draft, setDraft] = useState(values);
-  const [expanded, setExpanded] = useState(true);
+  const [expanded, setExpanded] = useState(!values.q);
+  useEffect(() => { setExpanded(!values.q); }, [values.q]);
   const [error, setError] = useState("");
   const id = useId();
   useEffect(() => {
@@ -467,7 +468,7 @@ export default function FilterPanel({
               key={f.key}
               onClick={() => apply({ ...values, [f.key]: "" })}
               aria-label={`${f.label} 조건 해제`}
-              className="min-h-9 rounded-full border border-edge bg-surface2 px-3 py-1 text-xs text-ink"
+              className="min-h-9 max-w-full [overflow-wrap:anywhere] rounded-full border border-edge bg-surface2 px-3 py-1 text-xs text-ink"
             >
               {f.label}:{" "}
               {f.options?.find((o) => o.value === values[f.key])?.label ||

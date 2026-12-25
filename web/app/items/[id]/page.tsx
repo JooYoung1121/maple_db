@@ -1,4 +1,6 @@
 "use client";
+import { formatDropRate } from "@/components/DropRateBadge";
+import EntityIcon from "@/components/EntityIcon";
 
 /* 아이템 상세 — 인게임 툴팁(ItemTooltip)을 중심으로 재구성 (v4.16.0 · v4.17.0 다중 출처).
  * 수치는 상세 API 가 메팁 · 로그지지 · mapledb 2024 스냅샷 · 운영자 인게임 확인을 우선순위로 병합한 값(item.mapleland)을 쓰고,
@@ -66,7 +68,7 @@ export default function ItemDetailPage() {
     <div className="max-w-3xl mx-auto">
       <div className="flex flex-wrap items-center gap-2">
         <Link href="/items" className="pixel-card px-3 py-1.5 font-pixel text-xs text-dim hover:text-maple">← 아이템 목록</Link>
-        <h1 className="font-pixel text-lg text-ink flex-1 min-w-0 truncate">{kr ?? item.name}</h1>
+        <h1 className="font-pixel text-lg text-ink order-last basis-full [overflow-wrap:anywhere] sm:order-none sm:flex-1 sm:min-w-0">{kr ?? item.name}</h1>
         <div className="flex gap-1.5 flex-wrap">
           {item.category && <span className="pixel-badge text-xs">{toCategoryKr(item.category)}</span>}
           {item.subcategory && <span className="pixel-badge text-xs">{toSubcategoryKr(item.subcategory)}</span>}
@@ -108,12 +110,13 @@ export default function ItemDetailPage() {
               <Link
                 key={m.mob_id}
                 href={`/mobs/${m.mob_id}`}
-                className={`flex items-center justify-between px-4 py-3 hover:bg-[color-mix(in_srgb,var(--c-maple)_10%,transparent)] ${m.unverified ? "opacity-70" : ""}`}
+                className={`flex items-center gap-2 px-3 py-3 hover:bg-[color-mix(in_srgb,var(--c-maple)_10%,transparent)] ${m.unverified ? "opacity-70" : ""}`}
               >
-                <span className="font-medium">{m.mob_name_kr || m.mob_name}<UnverifiedBadge unverified={m.unverified} /></span>
+                <EntityIcon type="mob" id={m.mob_id} />
+                <span className="min-w-0 flex-1 font-medium [overflow-wrap:anywhere]">{m.mob_name_kr || m.mob_name}<UnverifiedBadge unverified={m.unverified} /></span>
                 {(m.drop_rate != null || m.drop_rate_source) && (
-                  <span className="text-sm text-dim">
-                    {m.drop_rate != null && `${(m.drop_rate * 100).toFixed(2)}%`}
+                  <span className="flex max-w-[42%] flex-wrap items-center justify-end gap-1 text-right text-sm text-dim">
+                    {m.drop_rate != null && formatDropRate(m.drop_rate)}
                     <DropRateBadge source={m.drop_rate_source} />
                     <AltRateHint rate={m.drop_rate} source={m.drop_rate_source} matipRate={m.matip_rate} kibunRate={m.kibun_rate} />
                   </span>
