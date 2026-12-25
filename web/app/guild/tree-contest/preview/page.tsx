@@ -49,22 +49,45 @@ const PAGE_SIZE = 40;
 const SUGGEST = ["알파벳", "트리", "선물", "루돌프", "눈사람", "눈송이", "사탕", "케이크", "하트", "별", "방울", "전구"];
 
 // 배경: 실제 게임 맵 「크리스마스의 언덕」. 만드는 법은 scripts/build_tree_contest_bg.py.
-// 실제 맵(가로)은 메랜 화면 그대로, 리본 · 전구 트리(세로)는 트리만 크게 잘라 낸 것.
+// 크리스마스의 언덕은 방이 15개이고 방마다 모양이 다르다. 리본 · 전구 트리(세로)는 트리만 크게 잘라 낸 것.
 // w·h = PNG 크기이자 무대 비율, icon = 크기 1일 때 무대 너비의 몇 %인지, tree = 트리가 차지하는 자리(%).
 // 배경을 바꾸면 tree 를 기준으로 장식을 옮겨서 트리 위 같은 자리에 붙어 있게 한다.
+const round2 = (v: number) => Math.round(v * 100) / 100;
 type Rect = { x: number; y: number; w: number; h: number };
 type Background = { key: TreeLayout["bg"]; label: string; src: string | null; w: number; h: number; icon: number; tree: Rect };
 const PORTRAIT = { w: 900, h: 1200, icon: 8 };
 const BULB_TREE: Rect = { x: 8.4, y: 17, w: 78.6, h: 57.4 };
+// [방, 그림 너비, 큰 트리 x · y · w · h(%)] — 스크립트가 출력한 값. 11번 방은 먼저 만든 "map"(저장된 배치가 쓰는 키)이다.
+const ROOM_H = 949;
+const ROOMS: [number, number, number, number, number, number][] = [
+  [1, 1456, 26.3, 15.8, 45.0, 67.2],
+  [2, 1573, 39.2, 10.9, 41.6, 67.2],
+  [3, 1418, 25.1, 13.0, 46.2, 67.2],
+  [4, 1456, 26.3, 13.0, 45.0, 67.2],
+  [5, 1456, 34.4, 10.9, 45.0, 67.2],
+  [6, 1575, 33.8, 25.4, 35.1, 63.5],
+  [7, 1652, 20.5, 25.4, 33.4, 63.5],
+  [8, 1529, 22.4, 25.5, 36.1, 63.5],
+  [9, 1569, 35.1, 25.3, 35.2, 63.5],
+  [10, 1452, 40.7, 25.5, 38.0, 63.5],
+  [12, 1652, 36.6, 10.9, 39.6, 67.2],
+  [13, 992, 29.7, 10.9, 66.0, 67.2],
+  [14, 1685, 38.2, 10.9, 38.8, 67.2],
+  [15, 1768, 34.2, 10.9, 37.0, 67.2],
+];
+const ROOM_KEYS: { n: number; key: TreeLayout["bg"] }[] = Array.from({ length: 15 }, (_, i) => ({ n: i + 1, key: i === 10 ? "map" : `room${i + 1}` }));
 const BACKGROUNDS: Background[] = [
-  { key: "map", label: "실제 맵", src: "/tree-contest/bg-map.webp", w: 1800, h: 949, icon: 3.7, tree: { x: 38.5, y: 10.9, w: 36.4, h: 67.2 } },
+  { key: "map", label: "11번 방", src: "/tree-contest/bg-map.webp", w: 1800, h: 949, icon: 3.7, tree: { x: 38.5, y: 10.9, w: 36.4, h: 67.2 } },
+  ...ROOMS.map(([n, w, x, y, tw, th]): Background => ({
+    key: `room${n}`, label: `${n}번 방`, src: `/tree-contest/rooms/${n}.webp`, w, h: ROOM_H, icon: round2((3.7 * 1800) / w), tree: { x, y, w: tw, h: th },
+  })),
   { key: "tree", label: "리본 트리", src: "/tree-contest/bg-ribbon.webp?v=2", ...PORTRAIT, tree: { x: 9, y: 7.9, w: 80.5, h: 55 } },
   { key: "bulb", label: "전구 트리", src: "/tree-contest/bg-bulb.webp?v=2", ...PORTRAIT, tree: BULB_TREE },
   { key: "plain", label: "빈 배경", src: null, ...PORTRAIT, tree: BULB_TREE },
 ];
+const CLOSEUPS = BACKGROUNDS.filter((b) => b.key === "tree" || b.key === "bulb" || b.key === "plain");
 const bgOf = (key: TreeLayout["bg"]) => BACKGROUNDS.find((b) => b.key === key) ?? BACKGROUNDS[0];
 const isWide = (b: Background) => b.w > b.h;
-const round2 = (v: number) => Math.round(v * 100) / 100;
 /** 트리 위 같은 자리로 옮긴다. 새 배경 밖으로 나가는 장식도 값은 그대로 둬서, 되돌리면 원래 자리로 온다 */
 const moveToBg = (items: LayoutItem[], from: Rect, to: Rect) =>
   items.map((it) => ({
@@ -132,7 +155,15 @@ export default function TreePreviewPage() {
     box.scrollLeft = (box.scrollWidth * (tree.x + tree.w / 2)) / 100 - box.clientWidth / 2;
   }, [layout.bg, loaded]);
 
+  // 모바일은 도구가 트리 아래에 있어서, 바뀐 모습이 보이도록 트리로 올려 준다
+  const showStage = () => {
+    if (window.matchMedia("(max-width: 767px)").matches) {
+      scrollRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  };
+
   const changeBg = (key: TreeLayout["bg"]) => {
+    showStage();
     setCustomBg(null);
     const items = moveToBg(layout.items, bgOf(layout.bg).tree, bgOf(key).tree);
     setLayout({ bg: key, items });
@@ -166,10 +197,7 @@ export default function TreePreviewPage() {
     setSelected(layout.items.length);
     setLayout((l) => ({ ...l, items: [...l.items, { id: item.id, name, x: spot(tree.x, tree.w, 0.5), y: spot(tree.y, tree.h, 0.55), s: 1 }] }));
     setMsg(`'${name}'을(를) 트리에 놓았어요. 끌어서 자리를 잡아 주세요.`);
-    // 모바일은 검색 결과가 트리 아래에 있어서, 놓은 장식이 보이도록 트리로 올려 준다
-    if (window.matchMedia("(max-width: 767px)").matches) {
-      stageRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
+    showStage();
   };
 
   const removeSelected = () => {
@@ -374,8 +402,8 @@ export default function TreePreviewPage() {
             <div ref={scrollRef} className="overflow-x-auto rounded border border-edge">
             <div
               ref={stageRef}
-              className={`relative overflow-hidden bg-surface select-none ${isWide(stage) ? "w-[720px] md:w-full" : "w-full"}`}
-              style={{ aspectRatio: `${stage.w} / ${stage.h}` }}
+              className={`relative overflow-hidden bg-surface select-none ${isWide(stage) ? "w-[var(--stage-w)] min-w-full md:w-full" : "w-full"}`}
+              style={{ aspectRatio: `${stage.w} / ${stage.h}`, "--stage-w": `${stage.w * 0.4}px` } as React.CSSProperties}
               onPointerDown={(e) => { if (e.target === e.currentTarget || (e.target as HTMLElement).dataset.bg) setSelected(null); }}
             >
               {bgSrc && (
@@ -523,8 +551,27 @@ export default function TreePreviewPage() {
 
           <div className="pixel-panel p-4 text-sm space-y-3">
             <h2 className="font-pixel font-bold">🖼️ 배경</h2>
+            <p className="text-xs text-dim">「크리스마스의 언덕」은 방이 15개이고 방마다 모양이 달라요. 우리 팀 방과 똑같이 생긴 그림을 골라 주세요.</p>
+            <div className="grid grid-cols-3 gap-1.5">
+              {ROOM_KEYS.map(({ n, key }) => {
+                const on = !customBg && layout.bg === key;
+                return (
+                  <button
+                    key={key}
+                    onClick={() => changeBg(key)}
+                    aria-pressed={on}
+                    aria-label={`${n}번 방`}
+                    className={`relative overflow-hidden rounded border ${on ? "border-maple ring-2 ring-maple" : "border-edge hover:border-maple"}`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/tree-contest/rooms/${n}-s.webp`} alt="" loading="lazy" className="block aspect-[9/5] w-full bg-black object-contain" />
+                    <span className="absolute left-0 top-0 rounded-br bg-black/75 px-1.5 text-xs font-bold text-white">{n}</span>
+                  </button>
+                );
+              })}
+            </div>
             <div className="flex flex-wrap gap-2">
-              {BACKGROUNDS.map((b) => (
+              {CLOSEUPS.map((b) => (
                 <button
                   key={b.key}
                   onClick={() => changeBg(b.key)}
@@ -538,7 +585,7 @@ export default function TreePreviewPage() {
                 <input type="file" accept="image/*" className="hidden" onChange={(e) => pickBg(e.target.files?.[0])} />
               </label>
             </div>
-            <p className="text-xs text-dim">실제 맵은 게임 「크리스마스의 언덕」 화면 그대로이고, 리본 · 전구 트리는 트리만 크게 본 거예요. 배경을 바꿔도 장식은 트리 위 같은 자리에 붙어 있어요. 우리가 꾸밀 트리를 직접 찍은 스크린샷을 깔 수도 있어요(이 기기에서만 보이고 서버에 올라가지 않아요).</p>
+            <p className="text-xs text-dim">번호는 원작 맵 순서라 게임에서 부르는 번호와 다를 수 있으니 모양으로 찾아 주세요. 11번 · 15번 방은 메랜 화면과 맞춰 봤고, 나머지는 원작 자료로 만들어 조금 다를 수 있어요. 리본 · 전구 트리는 트리만 크게 본 거예요. 배경을 바꿔도 장식은 트리 위 같은 자리에 붙어 있어요. 우리가 꾸밀 트리를 직접 찍은 스크린샷을 깔 수도 있어요(이 기기에서만 보이고 서버에 올라가지 않아요).</p>
           </div>
 
           <div className="pixel-panel p-4 text-sm space-y-3">

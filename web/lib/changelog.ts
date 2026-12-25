@@ -15,7 +15,7 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: "4.56.0",
+    version: "4.57.0",
     date: "2026-12-25",
     type: "minor",
     title: "모바일 빠른 이동 · 장비 비교 · 길드 명예의 전당",
@@ -31,6 +31,20 @@ export const CHANGELOG: ChangelogEntry[] = [
       ] },
       { category: "길드", items: [
         "홈에서 진행 중인 이벤트를 확인하고 길드 명예의 전당에서 투표가 끝난 이벤트의 순위를 볼 수 있습니다.",
+      ] },
+    ],
+  },
+  {
+    version: "4.56.0",
+    date: "2026-12-25",
+    type: "minor",
+    title: "트리 미리보기에 「크리스마스의 언덕」 방 15개",
+    pages: ["/guild/tree-contest/preview"],
+    features: [
+      { category: "트리 배치 미리보기", items: [
+        "방마다 다른 트리 · 발판 · 집 배치를 모두 넣었습니다. 배경에서 우리 팀 방과 같은 모양을 고르면 됩니다.",
+        "방을 바꿔도 장식은 큰 트리 위 같은 자리에 붙어 있고, 팀에 저장하면 고른 방도 함께 공유됩니다.",
+        "11번 · 15번 방은 메랜 화면과 맞춰 봤고, 나머지는 원작 자료로 만들었습니다.",
       ] },
     ],
   },

@@ -1,5 +1,6 @@
 """크리스마스 트리 콘테스트 규칙 테스트 — FastAPI 없이 api.tree_contest 로직만 검증."""
 import sqlite3
+from pathlib import Path
 from datetime import datetime
 
 import pytest
@@ -201,6 +202,16 @@ def test_layout_backgrounds(conn):
     assert tc.save_layout(conn, 1, {"bg": "bulb", "items": []})["layout"]["bg"] == "bulb"
     assert tc.save_layout(conn, 1, {"bg": "plain", "items": []})["layout"]["bg"] == "plain"
     assert tc.save_layout(conn, 1, {"bg": "map", "items": []})["layout"]["bg"] == "map"
+    root = Path(__file__).resolve().parents[1]
+    page = (root / "web/app/guild/tree-contest/preview/page.tsx").read_text()
+    for n in range(1, 16):  # 방 15개: 서버가 받는 값 · 화면 목록 · 그림 파일이 함께 있어야 한다
+        assert (root / f"web/public/tree-contest/rooms/{n}-s.webp").exists()
+        if n != 11:
+            assert tc.save_layout(conn, 1, {"bg": f"room{n}", "items": []})["layout"]["bg"] == f"room{n}"
+            assert (root / f"web/public/tree-contest/rooms/{n}.webp").exists()
+            assert f"\n  [{n}, " in page
+    for bad in ("room0", "room11", "room16"):
+        assert tc.save_layout(conn, 1, {"bg": bad, "items": []})["layout"]["bg"] == "tree"
     assert tc.save_layout(conn, 1, {"bg": "svg", "items": []})["layout"]["bg"] == "tree"
 
 
