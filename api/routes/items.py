@@ -318,8 +318,10 @@ def get_item(item_id: int):
                    COALESCE(md.drop_rate_source, md.list_source) AS drop_rate_source,
                    (SELECT name_en FROM entity_names_en
                     WHERE entity_type='mob' AND entity_id=m.id AND source='kms') as mob_name_kr,
-                   (SELECT s.rate FROM mob_drop_sources s WHERE s.mob_id = md.mob_id AND s.item_id = md.item_id AND s.source = 'matip') AS matip_rate,
-                   (SELECT s.rate FROM mob_drop_sources s WHERE s.mob_id = md.mob_id AND s.item_id = md.item_id AND s.source = 'maplekibun') AS kibun_rate,
+                   (SELECT s.rate FROM mob_drop_sources s WHERE s.mob_id = md.mob_id AND s.item_id = md.item_id AND s.source = 'matip'
+                      AND s.rate > 0 AND s.rate <= 1) AS matip_rate,
+                   (SELECT s.rate FROM mob_drop_sources s WHERE s.mob_id = md.mob_id AND s.item_id = md.item_id AND s.source = 'maplekibun'
+                      AND s.rate > 0 AND s.rate <= 1) AS kibun_rate,
                    (md.list_source = 'matip') AS unverified
             FROM mob_drops md
             JOIN mobs m ON m.id = md.mob_id

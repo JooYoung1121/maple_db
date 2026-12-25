@@ -11,7 +11,26 @@ EXP_VALUES = {7150000: 452, 7150001: 472, 7150002: 488, 7150004: 630,
               8105001: 1500, 8105002: 1780, 8105003: 2100, 8105004: 2300, 8105005: 3050}
 
 
+SODA_EVENT = 'https://maple.land/board/events/o2n8rme35zch7jvkc26dv3qn'
+SODA_VIDEO = 'https://www.youtube.com/watch?v=DSkoeJwUqDU'
+SODA_MOBS = range(9500143, 9500155)  # 소다타운 12종(원작 코크타운을 다시 꾸민 몬스터)
+
+
+def soda_evidence():
+    def row(field, status, note, source):
+        return dict(field=field, status=status, note=note, source_url=source, checked_at='2026-12-25')
+    return [
+        row('이름·레벨', 'official', '행복한 마을의 크리스마스 이벤트 공지에 적힌 값입니다.', SODA_EVENT),
+        row('HP·EXP·이벤트 드롭', 'community',
+            '유저 제보와 원작 코크타운 자료를 함께 정리한 영상의 참고값입니다. 공식으로 공개된 값이 아니고, 이벤트 드롭 확률은 미공개입니다.', SODA_VIDEO),
+        row('그 밖의 드롭', 'original',
+            '원작 코크타운 몬스터의 드롭 자료입니다. 메이플랜드에서 같은지 확인되지 않았습니다.', None),
+    ]
+
+
 def mob_evidence(mob, spawns):
+    if mob['id'] in SODA_MOBS:
+        return soda_evidence()
     neo = neo_tokyo()
     if any(row['id'] == mob['id'] for row in neo['monsters']):
         return [

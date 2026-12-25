@@ -313,9 +313,11 @@ def get_mob(mob_id: int):
                    -- 확률 출처가 없으면 목록 검증 출처(list_source)로 배지 유지
                    COALESCE(md.drop_rate_source, md.list_source) AS drop_rate_source,
                    -- 메팁 드롭 테이블 값(대조용) — 표시값과 다를 때만 화면이 보여준다
-                   (SELECT s.rate FROM mob_drop_sources s WHERE s.mob_id = md.mob_id AND s.item_id = i.id AND s.source = 'matip') AS matip_rate,
+                   (SELECT s.rate FROM mob_drop_sources s WHERE s.mob_id = md.mob_id AND s.item_id = i.id AND s.source = 'matip'
+                      AND s.rate > 0 AND s.rate <= 1) AS matip_rate,
                    -- 메이플기분 블로그 값(척도 통일 전 표시값, 참고용)
-                   (SELECT s.rate FROM mob_drop_sources s WHERE s.mob_id = md.mob_id AND s.item_id = i.id AND s.source = 'maplekibun') AS kibun_rate,
+                   (SELECT s.rate FROM mob_drop_sources s WHERE s.mob_id = md.mob_id AND s.item_id = i.id AND s.source = 'maplekibun'
+                      AND s.rate > 0 AND s.rate <= 1) AS kibun_rate,
                    -- 메팁 드롭 테이블에만 있는 연결(메랜DB·블로그·실측 미확인) — 화면에서 '미확인'으로 뒤에 둔다
                    (md.list_source = 'matip') AS unverified,
                    (SELECT name_en FROM entity_names_en
