@@ -15,6 +15,23 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.55.0",
+    date: "2026-12-25",
+    type: "minor",
+    title: "모바일 도감 카드와 트리 출품작 확대 보기",
+    pages: ["/mobs", "/items", "/drop-search", "/guild/tree-contest"],
+    features: [
+      { category: "도감", items: [
+        "모바일 몬스터 목록을 카드로 바꾸고 아이템과 몬스터의 드롭 목록에 아이콘을 추가했습니다.",
+        "이름 검색 시 필터를 접고, 화면을 가리던 검색 버튼을 상단 검색으로 통합했습니다.",
+        "확률 범위를 벗어난 드롭 수치는 단위 확인이 필요하다고 표시합니다.",
+      ] },
+      { category: "트리 콘테스트", items: [
+        "투표까지 남은 시간을 표시하고 투표 기간에는 안내문을 접습니다. 확대 화면에서 공개된 작품을 넘겨 볼 수 있습니다.",
+      ] },
+    ],
+  },
+  {
     version: "4.54.0",
     date: "2026-12-25",
     type: "minor",

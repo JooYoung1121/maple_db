@@ -12,7 +12,7 @@ import DatasetComparisonNotice from "@/components/DatasetComparisonNotice";
 import { getEntityCanonDiffs } from "@/lib/entityCanonDiffs";
 import EquipmentNotes from "@/components/EquipmentNotes";
 import { toCategoryKr, toSubcategoryKr } from "@/lib/translations";
-import { entityIconUrl, hideIconOnError } from "@/lib/icons";
+import EntityIcon from "@/components/EntityIcon";
 
 const WEAPONS = "One-Handed Weapon,Two-Handed Weapon,Weapon";
 const EQUIPMENT = ["Armor", "Accessory", ...WEAPONS.split(",")];
@@ -81,17 +81,7 @@ function EquipmentCard({ item }: { item: Item }) {
         className="group flex items-start gap-3 rounded focus-visible:outline-2 focus-visible:outline-maple"
       >
         <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-surface2">
-          {item.icon_url ? (
-            <img
-              src={entityIconUrl("item", item.id)}
-              loading="lazy"
-              alt=""
-              className="h-11 w-11 object-contain [image-rendering:pixelated]"
-              onError={hideIconOnError}
-            />
-          ) : (
-            <span className="text-2xl text-dim">◇</span>
-          )}
+          <EntityIcon type="item" id={item.id} size={44} />
         </div>
         <div className="min-w-0">
           <span className="text-xs font-bold text-maple">
@@ -153,8 +143,9 @@ function EquipmentCard({ item }: { item: Item }) {
               <li key={m.mob_id}>
                 <Link
                   href={`/mobs/${m.mob_id}`}
-                  className="text-sm text-ink hover:text-maple hover:underline"
+                  className="inline-flex items-center gap-2 text-sm text-ink hover:text-maple hover:underline"
                 >
+                  <EntityIcon type="mob" id={m.mob_id} size={24} />
                   {m.mob_name_kr || m.mob_name}{" "}
                   <span className="text-xs text-dim">Lv. {m.level}</span>
                 </Link>
@@ -317,7 +308,7 @@ function ItemsPageContent() {
       <h1 className="font-pixel text-2xl font-bold text-ink">
         아이템 · 장비 도감
       </h1>
-      <p className="mb-5 mt-2 text-sm text-dim">
+      <p className={filterValues.q ? "sr-only" : "mb-5 mt-2 text-sm text-dim"}>
         직업과 부위를 고르면 레벨별 장비, 기본 옵션, 드롭처를 한눈에 볼 수
         있어요. 공용 장비도 같은 착용 레벨 구간에 함께 표시합니다. 목걸이는 장신구에 포함돼요.
       </p>
@@ -342,7 +333,14 @@ function ItemsPageContent() {
           </button>
         ))}
       </div>
-      <DatasetComparisonNotice type="item" className="mb-4" />
+      {filterValues.q ? (
+        <details className="mb-3 text-xs text-dim">
+          <summary className="cursor-pointer py-2">데이터 출처와 대조 범위</summary>
+          <DatasetComparisonNotice type="item" />
+        </details>
+      ) : (
+        <DatasetComparisonNotice type="item" className="mb-4" />
+      )}
       <FilterPanel
         filters={filters}
         values={filterValues}

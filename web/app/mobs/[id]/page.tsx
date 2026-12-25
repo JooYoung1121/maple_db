@@ -1,4 +1,6 @@
 "use client";
+import { formatDropRate } from "@/components/DropRateBadge";
+import EntityIcon from "@/components/EntityIcon";
 import NeoTokyoLink from "@/components/NeoTokyoLink";
 
 import { useEffect, useState } from "react";
@@ -12,6 +14,7 @@ import FieldEvidence from "@/components/FieldEvidence";
 import DropRateBadge, { AltRateHint, UnverifiedBadge } from "@/components/DropRateBadge";
 import { getEntityCanonDiffs } from "@/lib/entityCanonDiffs";
 import { entityIconUrl, hideIconOnError } from "@/lib/icons";
+import { toCategoryKr } from "@/lib/translations";
 
 export default function MobDetailPage() {
   const { id } = useParams();
@@ -99,15 +102,16 @@ export default function MobDetailPage() {
           )}
           <div className="pixel-panel divide-y divide-edge/40">
             {drops.map((d) => (
-              <Link key={d.id} href={`/items/${d.id}`} className={`flex items-center justify-between px-4 py-3 hover:bg-[color-mix(in_srgb,var(--c-maple)_10%,transparent)] ${d.unverified ? "opacity-70" : ""}`}>
-                <div className="flex items-center gap-2">
-                  <span className="font-medium">{d.name_kr || d.name}</span>
-                  {d.category && <span className="text-xs text-dim bg-surface2 px-1.5 py-0.5 rounded">{d.category}</span>}
+              <Link key={d.id} href={`/items/${d.id}`} className={`flex items-center gap-2 px-3 py-3 hover:bg-[color-mix(in_srgb,var(--c-maple)_10%,transparent)] ${d.unverified ? "opacity-70" : ""}`}>
+                <EntityIcon type="item" id={d.id} />
+                <div className="min-w-0 flex-1 flex flex-wrap items-center gap-1">
+                  <span className="basis-full font-medium [overflow-wrap:anywhere]">{d.name_kr || d.name}</span>
+                  {d.category && <span className="text-xs text-dim bg-surface2 px-1.5 py-0.5 rounded">{toCategoryKr(d.category)}</span>}
                   <UnverifiedBadge unverified={d.unverified} />
                 </div>
                 {(d.drop_rate != null || d.drop_rate_source) && (
-                  <span className="text-sm text-dim">
-                    {d.drop_rate != null && `${(d.drop_rate * 100).toFixed(2)}%`}
+                  <span className="flex max-w-[42%] flex-wrap items-center justify-end gap-1 text-right text-sm text-dim">
+                    {d.drop_rate != null && formatDropRate(d.drop_rate)}
                     <DropRateBadge source={d.drop_rate_source} />
                     <AltRateHint rate={d.drop_rate} source={d.drop_rate_source} matipRate={d.matip_rate} kibunRate={d.kibun_rate} />
                   </span>
@@ -126,7 +130,7 @@ export default function MobDetailPage() {
           )}
           <div className="pixel-panel divide-y divide-edge/40">
             {spawns.map((s) => (
-              <Link key={s.id} href={`/maps/${s.id}`} className="flex items-center justify-between px-4 py-3 hover:bg-[color-mix(in_srgb,var(--c-maple)_10%,transparent)]">
+              <Link key={s.id} href={`/maps/${s.id}`} className="flex items-center gap-2 px-3 py-3 hover:bg-[color-mix(in_srgb,var(--c-maple)_10%,transparent)]">
                 <span className="font-medium">{s.name_kr || s.name}</span>
                 <span className="text-sm text-dim flex items-center gap-2">
                   {s.spawn_count ? <span className="text-skill font-medium">젠 {s.spawn_count}마리</span> : null}
