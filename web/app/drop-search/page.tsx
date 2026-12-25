@@ -1,4 +1,5 @@
 "use client";
+import { formatDropRate } from "@/components/DropRateBadge";
 
 import PageGuide from "@/components/PageGuide";
 import { DROP_SEARCH_GUIDE } from "@/lib/pageGuides";
@@ -201,7 +202,7 @@ export default function DropSearchPage() {
                             ? "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300"
                             : "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300"
                       }`}>
-                        {(mob.drop_rate * 100).toFixed(2)}%
+                        {formatDropRate(mob.drop_rate)}
                       </span>
                     )}
                     <DropRateBadge source={mob.drop_rate_source} />

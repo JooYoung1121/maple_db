@@ -50,14 +50,6 @@ export default function CommandPalette() {
 
   return (
     <>
-      {pathname !== "/" && <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="fixed right-4 bottom-4 z-30 pixel-btn px-3 py-2 text-xs"
-        aria-label="통합 검색 열기"
-      >
-        검색 <span className="hidden sm:inline">⌘K</span>
-      </button>}
       {open && (
         <div
           className="fixed inset-0 z-[80] bg-black/55 p-4 pt-[12vh]"

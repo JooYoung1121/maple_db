@@ -34,6 +34,7 @@ export const CATEGORY_KR: Record<string, string> = {
 
 /** 영문 서브카테고리 → 한국어 매핑 */
 export const SUBCATEGORY_KR: Record<string, string> = {
+  "Monster Drop": "몬스터 전리품",
   // 한손무기
   "One-Handed Sword": "한손검",
   "One-Handed Axe": "한손도끼",

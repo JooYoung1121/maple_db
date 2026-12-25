@@ -12,7 +12,8 @@ import { useQueryState } from "@/lib/useQueryState";
 import CanonDiffInfo from "@/components/CanonDiffInfo";
 import DatasetComparisonNotice from "@/components/DatasetComparisonNotice";
 import { getEntityCanonDiffs } from "@/lib/entityCanonDiffs";
-import { entityIconUrl, hideIconOnError } from "@/lib/icons";
+import EntityIcon from "@/components/EntityIcon";
+import Link from "next/link";
 
 
 interface MobRow extends Mob {
@@ -20,7 +21,7 @@ interface MobRow extends Mob {
 }
 
 const columns: Column<MobRow>[] = [
-  { key: "icon", label: "", render: (r) => <img src={entityIconUrl("mob", r.id)} alt="" className="w-10 h-10 object-contain [image-rendering:pixelated]" loading="lazy" onError={hideIconOnError} /> },
+  { key: "icon", label: "", render: (r) => <EntityIcon type="mob" id={r.id} size={40} /> },
   { key: "name", label: "이름", render: (r) => {
     const entries = getEntityCanonDiffs("mob", r.id, r.name_kr || r.name);
     return <span className="inline-flex flex-wrap items-center gap-1.5"><span>{r.name_kr || r.name}</span>{r.name_kr && <span className="text-dim text-xs">({r.name})</span>}{entries.map((entry) => <CanonDiffInfo key={entry.id} entry={entry} compact align="left" />)}</span>;
@@ -72,8 +73,15 @@ function MobsPageContent() {
         <h1 className="font-pixel text-2xl font-bold">몬스터</h1>
 
       </div>
-      <NeoTokyoLink section="monsters" />
-      <DatasetComparisonNotice type="mob" className="mb-4" />
+      {!filterValues.q && <NeoTokyoLink section="monsters" />}
+      {filterValues.q ? (
+        <details className="mb-3 text-xs text-dim">
+          <summary className="cursor-pointer py-2">데이터 출처와 대조 범위</summary>
+          <DatasetComparisonNotice type="mob" />
+        </details>
+      ) : (
+        <DatasetComparisonNotice type="mob" className="mb-4" />
+      )}
       <FilterPanel filters={filters} values={filterValues} onChange={setFilterValues} sortOptions={sortOptions} sortValue={sortValue} onSortChange={setSortValue} />
       <div className="mt-4">
         {loading ? (
@@ -83,7 +91,34 @@ function MobsPageContent() {
         ) : (
           <>
             <p className="text-sm text-dim mb-2">총 {total.toLocaleString()}건</p>
-            <DataTable columns={columns} data={mobs} onRowClick={(row) => router.push(`/mobs/${row.id}`)} />
+            {mobs.length > 0 && (
+              <ul className="pixel-panel divide-y divide-edge/50 md:hidden">
+                {mobs.map((mob) => (
+                  <li key={mob.id} className="flex items-center gap-1 pr-2">
+                    <Link href={`/mobs/${mob.id}`} className="flex flex-1 min-w-0 items-center gap-3 p-3 hover:bg-surface2">
+                      <EntityIcon type="mob" id={mob.id} size={48} />
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-maple">
+                          <span>Lv. {mob.level ?? "미공개"}</span>
+                          {!!mob.is_boss && <span className="pixel-badge">보스</span>}
+                        </div>
+                        <p className="font-bold [overflow-wrap:anywhere]">{mob.name_kr || mob.name}</p>
+                        <div className="mt-1 flex flex-wrap gap-x-3 text-xs text-dim tabular-nums">
+                          <span>HP {mob.hp?.toLocaleString() ?? "미확인"}</span>
+                          <span>EXP {mob.exp?.toLocaleString() ?? "미확인"}</span>
+                        </div>
+                      </div>
+                    </Link>
+                    {getEntityCanonDiffs("mob", mob.id, mob.name_kr || mob.name).map((entry) => (
+                      <CanonDiffInfo key={entry.id} entry={entry} compact />
+                    ))}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className={mobs.length ? "hidden md:block" : ""}>
+              <DataTable columns={columns} data={mobs} onRowClick={(row) => router.push(`/mobs/${row.id}`)} />
+            </div>
             <Pagination page={page} totalPages={Math.ceil(total / perPage)} onChange={setPage} />
           </>
         )}

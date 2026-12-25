@@ -82,7 +82,7 @@ export function AltRateHint({ rate, source, matipRate, kibunRate }: {
     <>
       {parts.map((p) => (
         <span key={p.label} className="ml-1 text-[10px] text-dim" title={p.title}>
-          {p.label} {(p.value * 100).toFixed(2)}%
+          {p.label} {formatDropRate(p.value)}
         </span>
       ))}
     </>
@@ -100,4 +100,9 @@ export function UnverifiedBadge({ unverified }: { unverified?: number | boolean 
       미확인
     </span>
   );
+}
+
+// 수량 등 다른 단위일 수 있는 원본 값은 확률로 단정하지 않는다.
+export function formatDropRate(rate: number) {
+  return rate >= 0 && rate <= 1 ? `${(rate * 100).toFixed(2)}%` : "단위 확인 필요";
 }
