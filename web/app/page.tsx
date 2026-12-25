@@ -6,6 +6,8 @@ import { useQueryState } from "@/lib/useQueryState";
 import { FilterChoices } from "@/components/FilterPanel";
 import Pagination from "@/components/Pagination";
 import SearchBar from "@/components/SearchBar";
+import GuildSpotlight from "@/components/GuildSpotlight";
+import EntityIcon from "@/components/EntityIcon";
 import HomeTodayBrief from "@/components/HomeTodayBrief";
 import { searchAll } from "@/lib/api";
 import type { SearchResult } from "@/lib/types";
@@ -56,7 +58,7 @@ function HomeContent() {
 
   return (
     <div>
-      <section className="relative py-3 sm:py-6">
+      <section className="relative sm:py-4">
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
           {[
             { left: "8%", duration: "9s", delay: "0s", size: 14 },
@@ -82,7 +84,7 @@ function HomeContent() {
         </div>
 
         <div className="pixel-panel relative max-w-3xl mx-auto p-4 sm:p-6 text-center">
-          <div className="flex items-center justify-center gap-4">
+          <div className={query ? "sr-only" : "flex items-center justify-center gap-3"}>
             <img src="/mascot.png" alt="추억길드 마스코트" className="w-16 h-16 sm:w-20 sm:h-20 object-contain [image-rendering:pixelated]" />
             <div className="text-left">
               <div className="flex items-center gap-2">
@@ -91,19 +93,19 @@ function HomeContent() {
               <p className="text-xs text-dim mt-2">아이템 · 몬스터 · 맵 · NPC · 퀘스트 한 곳에서</p>
             </div>
           </div>
-          <div className="max-w-2xl mx-auto mt-6">
-            <SearchBar large />
+          <div className={query ? "max-w-2xl mx-auto" : "max-w-2xl mx-auto mt-4"}>
+            <SearchBar key={query} large initialQuery={query} />
           </div>
-          <Link href="/guide" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg border border-edge px-3 py-2 text-xs text-dim hover:border-maple hover:text-maple">
+          {!query && <Link href="/guide" className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg border border-edge px-3 py-2 text-xs text-dim hover:border-maple hover:text-maple">
             <span aria-hidden="true">🍁</span> 처음 오셨나요? 메랜 할 때, 이렇게 써보세요 <span aria-hidden="true">→</span>
-          </Link>
+          </Link>}
         </div>
       </section>
 
       {query ? (
         <section className="max-w-3xl mx-auto mt-6" aria-live="polite">
-          <h2 className="font-pixel text-base mb-4 text-ink">
-            <span className="text-maple">&ldquo;{query}&rdquo;</span> 검색 결과 ({total}건)
+          <h2 className="font-pixel text-base mb-4 text-ink [overflow-wrap:anywhere]">
+            <span className="text-maple">&ldquo;{query}&rdquo;</span> 검색 결과 {!loading && !error && `(${total}건)`}
           </h2>
           <div className="mb-5"><FilterChoices label="검색 대상" value={type} options={Object.entries(SEARCH_TYPE_META).map(([value, meta]) => ({ value, label: meta.label }))} onChange={(value) => setFilterValues({ q: query, type: value })} /></div>
           {(() => {
@@ -138,13 +140,20 @@ function HomeContent() {
             <div className="space-y-2">
               {results.map((result) => {
                 const meta = SEARCH_TYPE_META[result.entity_type];
+                const name = result.name_kr || result.name;
+                const plain = result.snippet?.replace(/<\/?b>/g, "").trim();
+                const showSnippet = plain && plain !== name && plain !== `${name} ${name}` && plain !== `${name} ${result.name}`;
                 return (
                   <Link
                     key={`${result.entity_type}-${result.entity_id}`}
                     href={meta ? `${meta.path}/${result.entity_id}` : "/"}
-                    className="pixel-card block px-4 py-3"
+                    className="pixel-card flex items-center gap-3 px-3 py-3"
                   >
-                    <div className="flex items-center gap-3 flex-wrap">
+                    {(result.entity_type === "item" || result.entity_type === "mob" || result.entity_type === "npc") && (
+                      <EntityIcon type={result.entity_type} id={result.entity_id} size={40} />
+                    )}
+                    <div className="min-w-0 [overflow-wrap:anywhere]">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <span className="pixel-badge text-xs bg-[color-mix(in_srgb,var(--c-maple)_18%,transparent)] text-maple">
                         {meta?.label || result.entity_type}
                       </span>
@@ -152,7 +161,8 @@ function HomeContent() {
                       {result.name_kr && result.name !== result.name_kr && <span className="text-xs text-dim">{result.name}</span>}
                       {(result.variant_count || 0) > 1 && <span className="text-xs text-dim">ID 변형 {result.variant_count}개</span>}
                     </div>
-                    {result.snippet && <p className="text-sm text-dim mt-1 line-clamp-1">{renderSnippet(result.snippet)}</p>}
+                    {showSnippet && result.snippet && <p className="text-sm text-dim mt-1 line-clamp-1">{renderSnippet(result.snippet)}</p>}
+                    </div>
                   </Link>
                 );
               })}
@@ -162,17 +172,18 @@ function HomeContent() {
         </section>
       ) : (
         <>
-          <section className="max-w-3xl mx-auto mt-6" aria-labelledby="home-core-title">
+          <GuildSpotlight />
+          <section className="max-w-3xl mx-auto mt-5" aria-labelledby="home-core-title">
             <h2 id="home-core-title" className="font-pixel text-[13px] text-maple mb-3 px-0.5 flex items-center gap-2">
               <span className="inline-block w-2 h-2 bg-maple" />
               자주 찾는 정보
             </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-4 gap-2 sm:gap-3">
               {CORE_FEATURES.map((feature) => (
-                <Link key={feature.href} href={feature.href} className="pixel-card group p-4 text-center">
-                  <div className="text-4xl mb-2 [image-rendering:pixelated] transition-transform group-hover:scale-110" aria-hidden>{feature.icon}</div>
+                <Link key={feature.href} href={feature.href} className="pixel-card group py-3 px-1 sm:p-4 text-center">
+                  <div className="text-2xl sm:text-4xl mb-2 [image-rendering:pixelated] transition-transform group-hover:scale-110" aria-hidden>{feature.icon}</div>
                   <div className="font-pixel text-[13px] text-ink">{feature.homeLabel || feature.label}</div>
-                  <div className="text-xs text-dim mt-1 leading-snug">{feature.description}</div>
+                  <div className="hidden sm:block text-xs text-dim mt-1 leading-snug">{feature.description}</div>
                 </Link>
               ))}
             </div>

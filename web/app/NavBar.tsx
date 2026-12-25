@@ -1,5 +1,6 @@
 "use client";
 
+import MobileDock from "@/components/MobileDock";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useRef, useEffect } from "react";
@@ -343,6 +344,20 @@ export default function NavBar() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
+  const [catalogOnly, setCatalogOnly] = useState(false);
+  useEffect(() => { setMenuOpen(false); }, [pathname]);
+  function toggleDock(target: string | null) {
+    setCatalogOnly(target === "도감");
+    setMobileExpanded(target === "도감" ? "정보" : null);
+    setMenuOpen(!!target);
+    document.getElementById("mobile-navigation")?.scrollTo(0, 0);
+  }
+  useEffect(() => {
+    if (!menuOpen) return;
+    const close = (e: KeyboardEvent) => { if (e.key === "Escape") setMenuOpen(false); };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [menuOpen]);
   const [newsBadge, setNewsBadge] = useState(0);
 
   useEffect(() => {
@@ -398,7 +413,7 @@ export default function NavBar() {
           <AuthChip compact />
           <ThemeToggle />
           <button
-            onClick={() => setMenuOpen(!menuOpen)}
+            onClick={() => toggleDock(menuOpen ? null : "전체")}
             className="p-2 text-dim hover:text-maple"
             aria-label={menuOpen ? "메뉴 닫기" : "메뉴 열기"}
             aria-expanded={menuOpen}
@@ -417,7 +432,7 @@ export default function NavBar() {
 
       {/* Mobile menu */}
       {menuOpen && (
-        <div id="mobile-navigation" className="xl:hidden border-t-2 border-edge bg-surface max-h-[80vh] overflow-y-auto">
+        <div id="mobile-navigation" className="xl:hidden border-t-2 border-edge bg-surface max-h-[calc(100dvh-8rem-env(safe-area-inset-bottom))] overflow-y-auto">
           <Link
             href="/"
             aria-current={pathname === "/" ? "page" : undefined}
@@ -428,7 +443,7 @@ export default function NavBar() {
           >
             홈
           </Link>
-          {SITE_SECTIONS.map((cat) =>
+          {SITE_SECTIONS.filter((cat) => !catalogOnly || cat.label === "정보").map((cat) =>
             cat.items.length === 1 ? (
               <Link
                 key={cat.label}
@@ -495,6 +510,7 @@ export default function NavBar() {
         </div>
       )}
     </nav>
+    <MobileDock menu={menuOpen ? (catalogOnly ? "도감" : "전체") : null} toggle={toggleDock} />
     <SideBar isActive={isActive} newsBadge={newsBadge} />
     </>
   );

@@ -31,8 +31,8 @@ type SuggestRow =
   | { kind: "feature"; feature: SiteFeature }
   | { kind: "entity"; suggestion: SearchSuggestion };
 
-export default function SearchBar({ large = false }: { large?: boolean }) {
-  const [query, setQuery] = useState("");
+export default function SearchBar({ large = false, initialQuery = "" }: { large?: boolean; initialQuery?: string }) {
+  const [query, setQuery] = useState(initialQuery);
   const [suggestions, setSuggestions] = useState<SearchSuggestion[]>([]);
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -153,7 +153,7 @@ export default function SearchBar({ large = false }: { large?: boolean }) {
           </svg>
           <input
             ref={inputRef}
-            type="text"
+            type="search"
             value={query}
             onChange={(e) => handleChange(e.target.value)}
             onFocus={() => flatList.length > 0 && setOpen(true)}

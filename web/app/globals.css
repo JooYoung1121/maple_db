@@ -401,3 +401,16 @@ table.xl-clean tbody tr:hover { background: #fff7ed; }
 @keyframes chaosLineZero { 0% { background: rgba(200, 200, 220, 0.25); } 100% { background: transparent; } }
 @keyframes chaosFloat { 0% { transform: translateY(0.4rem); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-1.4rem); opacity: 0; } }
 @keyframes chaosNameIn { 0% { transform: scale(1.15); filter: brightness(1.8); } 100% { transform: scale(1); filter: none; } }
+
+/* 모바일 빠른 이동 영역과 키보드 포커스가 겹치지 않게 한다. */
+@media (max-width: 767px) {
+  html:has(.mobile-dock) {
+    scroll-padding-block: 4rem calc(4rem + env(safe-area-inset-bottom));
+  }
+  body:has(.mobile-dock) {
+    padding-bottom: calc(58px + env(safe-area-inset-bottom));
+  }
+  body:has(input:focus, textarea:focus, [contenteditable=true]:focus) .mobile-dock {
+    display: none;
+  }
+}

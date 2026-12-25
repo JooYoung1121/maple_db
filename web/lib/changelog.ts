@@ -15,6 +15,26 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.57.0",
+    date: "2026-12-25",
+    type: "minor",
+    title: "모바일 빠른 이동 · 장비 비교 · 길드 명예의 전당",
+    pages: ["/", "/items", "/mobs", "/maps", "/npcs", "/guild/contests"],
+    features: [
+      { category: "홈과 검색", items: [
+        "모바일 하단에서 홈, 도감, 검색, 놀이터와 전체 메뉴를 열 수 있습니다.",
+        "통합 검색에 아이템·몬스터·NPC 아이콘을 추가하고 NPC와 맵 목록을 작은 화면에 맞췄습니다.",
+      ] },
+      { category: "도감", items: [
+        "장비 두 개를 선택해 기본 옵션을 비교할 수 있습니다. 카드와 간단 목록 중 마지막으로 선택한 보기를 기억합니다.",
+        "아이템과 몬스터 상세에서 드롭 정보 출처별 설명을 펼쳐 볼 수 있습니다.",
+      ] },
+      { category: "길드", items: [
+        "홈에서 진행 중인 이벤트를 확인하고 길드 명예의 전당에서 투표가 끝난 이벤트의 순위를 볼 수 있습니다.",
+      ] },
+    ],
+  },
+  {
     version: "4.56.0",
     date: "2026-12-25",
     type: "minor",

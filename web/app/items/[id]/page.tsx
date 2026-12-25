@@ -1,5 +1,5 @@
 "use client";
-import { formatDropRate } from "@/components/DropRateBadge";
+import { formatDropRate, DropRateGuide } from "@/components/DropRateBadge";
 import EntityIcon from "@/components/EntityIcon";
 
 /* 아이템 상세 — 인게임 툴팁(ItemTooltip)을 중심으로 재구성 (v4.16.0 · v4.17.0 다중 출처).
@@ -101,6 +101,7 @@ export default function ItemDetailPage() {
           ((kr || "").endsWith("카드") || (item.name || "").endsWith("Card")) && (
             <p className="text-[11px] text-dim mb-2">※ 몬스터 카드 드롭률은 7/31 패치로 메랜에서 전면 재조정 — 표기 수치(원작 기준)와 다를 수 있습니다</p>
           )}
+        <DropRateGuide sources={droppedBy.map((row) => row.drop_rate_source)} />
         {droppedBy.some((m) => m.unverified) && (
           <p className="text-[11px] text-dim mb-2">※ 점선 「미확인」 표시는 메팁 드롭 테이블에만 있는 연결입니다 — 메랜DB·블로그·실측 어디에도 없어 뒤쪽에 따로 둡니다</p>
         )}

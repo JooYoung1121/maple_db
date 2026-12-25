@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { getItems, getItemFilters } from "@/lib/api";
 import type { Item } from "@/lib/types";
@@ -55,7 +55,7 @@ const sortOptions: SortOption[] = [
   { value: "name_asc", label: "이름순" },
 ];
 
-function EquipmentCard({ item }: { item: Item }) {
+function itemStats(item: Item) {
   let stats: Record<string, unknown> = {};
   try {
     const parsed = JSON.parse(item.stats || "{}");
@@ -73,6 +73,46 @@ function EquipmentCard({ item }: { item: Item }) {
   const requirements = Object.entries(stats).filter(
     ([key, value]) => key.startsWith("req") && Number(value) > 0,
   );
+  return { options, requirements };
+}
+
+function CompareTable({ items }: { items: Item[] }) {
+  const stats = items.map((item) => Object.fromEntries(itemStats(item).options));
+  const keys = [...new Set(stats.flatMap((row) => Object.keys(row)))];
+  return (
+    <table className="w-full table-fixed text-center text-sm">
+      <thead>
+        <tr>
+          <th scope="col" className="w-20 text-dim">기본 옵션</th>
+          {items.map((item) => (
+            <th key={item.id} scope="col" className="pb-3">
+              <Link className="flex flex-col items-center gap-1 text-maple [overflow-wrap:anywhere]" href={`/items/${item.id}`}>
+                <EntityIcon type="item" id={item.id} size={40} />
+                {item.name_kr || item.name}
+              </Link>
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody className="tabular-nums">
+        <tr className="border-t border-edge"><th scope="row" className="py-2">레벨</th>
+          {items.map((item) => <td key={item.id}>{item.level_req ?? "—"}</td>)}
+        </tr>
+        {keys.map((key) => (
+          <tr key={key} className="border-t border-edge odd:bg-surface2">
+            <th scope="row" className="py-2 text-xs [overflow-wrap:anywhere]">{STAT_LABELS[key.replace(/^inc/, "")] || key}</th>
+            {stats.map((row, i) => <td key={items[i].id}>{String(row[key] ?? "—")}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function EquipmentCard({ item, compare, grouped }: {
+  item: Item; compare: React.ReactNode; grouped?: boolean;
+}) {
+  const { options, requirements } = itemStats(item);
   const equipment = EQUIPMENT.includes(item.category || "");
   return (
     <article className="flex min-w-0 flex-col rounded-xl border border-edge bg-surface p-4 transition-colors hover:border-maple">
@@ -84,9 +124,7 @@ function EquipmentCard({ item }: { item: Item }) {
           <EntityIcon type="item" id={item.id} size={44} />
         </div>
         <div className="min-w-0">
-          <span className="text-xs font-bold text-maple">
-            Lv. {item.level_req ?? 0}
-          </span>
+          {equipment && !grouped && <span className="text-xs font-bold text-maple">Lv. {item.level_req ?? 0}</span>}
           <h2 className="mt-1 break-keep text-base font-bold leading-snug text-ink group-hover:text-maple">
             {item.name_kr || item.name}
           </h2>
@@ -96,6 +134,7 @@ function EquipmentCard({ item }: { item: Item }) {
           </p>
         </div>
       </Link>
+      {compare}
       {getEntityCanonDiffs("item", item.id, item.name_kr || item.name).map(
         (entry) => (
           <CanonDiffInfo key={entry.id} entry={entry} compact align="left" />
@@ -176,6 +215,31 @@ function ItemsPageContent() {
     setPage,
     setSortValue,
   } = useQueryState({ equipment_only: "1" });
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    try { setCompact(localStorage.getItem("item-view") === "list"); } catch { /* 저장소 차단 */ }
+  }, []);
+  function changeView(list: boolean) {
+    setCompact(list);
+    try { localStorage.setItem("item-view", list ? "list" : "card"); } catch { /* 현재 화면에서만 유지 */ }
+  }
+  const [selected, setSelected] = useState<Item[]>([]);
+  const dialog = useRef<HTMLDialogElement>(null);
+  function compareButton(item: Item) {
+    if (!EQUIPMENT.includes(item.category || "")) return null;
+    const added = selected.some((entry) => entry.id === item.id);
+    return (
+      <button type="button" aria-pressed={added} aria-label={`${item.name_kr || item.name} 비교 선택`}
+        className="min-h-11 min-w-11 shrink-0 self-end text-xs font-semibold text-maple underline-offset-4 hover:underline disabled:text-dim"
+        disabled={!added && selected.length >= 2}
+        onClick={() => {
+          setSelected(added ? selected.filter((entry) => entry.id !== item.id) : [...selected, item]);
+          if (!added && selected.length === 1) dialog.current?.showModal();
+        }}>
+        {added ? "✓ 선택 해제" : "+ 비교"}
+      </button>
+    );
+  }
   const [items, setItems] = useState<Item[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -333,14 +397,7 @@ function ItemsPageContent() {
           </button>
         ))}
       </div>
-      {filterValues.q ? (
-        <details className="mb-3 text-xs text-dim">
-          <summary className="cursor-pointer py-2">데이터 출처와 대조 범위</summary>
-          <DatasetComparisonNotice type="item" />
-        </details>
-      ) : (
-        <DatasetComparisonNotice type="item" className="mb-4" />
-      )}
+      <DatasetComparisonNotice type="item" compact={!!filterValues.q} className="mb-4" />
       <FilterPanel
         filters={filters}
         values={filterValues}
@@ -349,7 +406,35 @@ function ItemsPageContent() {
         sortValue={sortValue}
         onSortChange={setSortValue}
       />
-      <div className="mt-6" aria-live="polite" aria-busy={loading}>
+      <div className="mt-4 flex items-center justify-between gap-2 flex-wrap">
+        <div className="flex gap-1" role="group" aria-label="아이템 보기 방식">
+          {["카드", "목록"].map((label, i) => (
+            <button key={label} type="button" aria-pressed={compact === !!i}
+              onClick={() => changeView(!!i)}
+              className="min-h-11 rounded border border-edge px-4 text-sm text-dim aria-pressed:bg-surface2 aria-pressed:text-maple aria-pressed:font-bold">
+              {label}
+            </button>
+          ))}
+        </div>
+        {selected.length > 0 && <div className="flex items-center gap-3 text-sm">
+          <button type="button" className="min-h-11 text-maple disabled:text-dim" disabled={selected.length < 2}
+            onClick={() => dialog.current?.showModal()}>장비 비교 ({selected.length}/2)</button>
+          <button type="button" className="min-h-11 underline" onClick={() => setSelected([])}>선택 초기화</button>
+        </div>}
+      </div>
+      {selected.length > 0 && <p role="status" className="text-sm text-dim [overflow-wrap:anywhere]">
+        {selected.map((item) => item.name_kr || item.name).join(" · ")}
+        {selected.length === 1 && " 선택 중 · 비교할 장비를 하나 더 골라주세요."}
+      </p>}
+      <dialog ref={dialog} aria-label="장비 비교" className="m-auto w-[94vw] max-w-lg rounded-lg bg-surface p-4 text-ink backdrop:bg-black/70">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="font-pixel">장비 비교</h2>
+          <button className="pixel-btn min-h-11 px-3" onClick={() => dialog.current?.close()}>닫기</button>
+        </div>
+        <CompareTable items={selected} />
+        <p className="mt-3 text-xs text-dim">목록의 기본 옵션 기준입니다. 표에 없는 값은 상세 페이지에서 출처와 함께 확인하세요.</p>
+      </dialog>
+      <div className="mt-3" aria-live="polite" aria-busy={loading}>
         {loading ? (
           <p className="py-12 text-center text-dim">장비를 불러오는 중...</p>
         ) : error ? (
@@ -371,7 +456,7 @@ function ItemsPageContent() {
                 개 {filterValues.job && `· ${filterValues.job}`}
               </p>
               <span className="text-xs text-dim">
-                기본 옵션 기준 · 드롭 몬스터를 누르면 사냥터 확인
+                {compact ? "이름을 누르면 옵션과 드롭처를 볼 수 있어요" : "기본 옵션 기준 · 드롭 몬스터를 누르면 사냥터 확인"}
               </span>
             </div>
             {!items.length ? (
@@ -390,6 +475,25 @@ function ItemsPageContent() {
                   검색 조건 초기화
                 </button>
               </div>
+            ) : compact ? (
+              <ul className="pixel-panel divide-y divide-edge/50">
+                {items.map((item) => (
+                  <li key={item.id} className="flex items-center gap-2 px-3">
+                    <Link href={`/items/${item.id}`} className="flex flex-1 min-w-0 items-center gap-3 py-3 hover:text-maple">
+                      <EntityIcon type="item" id={item.id} size={40} />
+                      <div className="min-w-0 text-sm [overflow-wrap:anywhere]">
+                        <strong>{item.name_kr || item.name}</strong>
+                        <p className="text-xs text-dim mt-1">
+                          {EQUIPMENT.includes(item.category || "") && `Lv. ${item.level_req ?? "—"} · `}
+                          {toSubcategoryKr(item.subcategory) || toCategoryKr(item.category)}
+                          {!!item.drop_count && ` · 드롭 ${item.drop_count}종`}
+                        </p>
+                      </div>
+                    </Link>
+                    {compareButton(item)}
+                  </li>
+                ))}
+              </ul>
             ) : grouped ? (
               levels.map((level) => (
                 <section key={level} className="mb-7">
@@ -397,14 +501,14 @@ function ItemsPageContent() {
                     <span className="rounded-lg bg-surface2 px-3 py-2 text-maple">
                       Lv. {level}
                     </span>
-                    레벨 {level} 장비
+                    장비
                     <span className="h-px flex-1 bg-edge" />
                   </h2>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                     {items
                       .filter((i) => (i.level_req || 0) === level)
                       .map((i) => (
-                        <EquipmentCard key={i.id} item={i} />
+                        <EquipmentCard key={i.id} item={i} compare={compareButton(i)} grouped={grouped} />
                       ))}
                   </div>
                 </section>
@@ -412,7 +516,7 @@ function ItemsPageContent() {
             ) : (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {items.map((i) => (
-                  <EquipmentCard key={i.id} item={i} />
+                  <EquipmentCard key={i.id} item={i} compare={compareButton(i)} grouped={grouped} />
                 ))}
               </div>
             )}

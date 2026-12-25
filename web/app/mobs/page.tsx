@@ -74,14 +74,7 @@ function MobsPageContent() {
 
       </div>
       {!filterValues.q && <NeoTokyoLink section="monsters" />}
-      {filterValues.q ? (
-        <details className="mb-3 text-xs text-dim">
-          <summary className="cursor-pointer py-2">데이터 출처와 대조 범위</summary>
-          <DatasetComparisonNotice type="mob" />
-        </details>
-      ) : (
-        <DatasetComparisonNotice type="mob" className="mb-4" />
-      )}
+      <DatasetComparisonNotice type="mob" compact={!!filterValues.q} className="mb-4" />
       <FilterPanel filters={filters} values={filterValues} onChange={setFilterValues} sortOptions={sortOptions} sortValue={sortValue} onSortChange={setSortValue} />
       <div className="mt-4">
         {loading ? (

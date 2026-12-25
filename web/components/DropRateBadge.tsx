@@ -46,6 +46,20 @@ const SOURCE_META: Record<string, { label: string; title: string; className: str
   },
 };
 
+export function DropRateGuide({ sources }: { sources: (string | null | undefined)[] }) {
+  const keys = Object.keys(SOURCE_META).filter((key) => sources.includes(key));
+  if (!keys.length) return null;
+  return (
+    <details className="mb-2 text-xs text-dim">
+      <summary className="cursor-pointer py-3 text-maple">드롭 정보 출처와 확률 읽는 법</summary>
+      <div className="space-y-2 bg-surface2 p-3 leading-relaxed">
+        <p>확률이 없는 항목은 0%를 뜻하지 않습니다. ‘미확인’은 해당 몬스터가 아이템을 드롭하는지 추가 확인이 필요하다는 뜻입니다.</p>
+        {keys.map((key) => <p key={key}><DropRateBadge source={key} /> {SOURCE_META[key].title}</p>)}
+      </div>
+    </details>
+  );
+}
+
 export default function DropRateBadge({ source }: { source: string | null | undefined }) {
   if (!source) return null;
   const meta = SOURCE_META[source];
