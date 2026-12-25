@@ -1,5 +1,6 @@
 "use client";
 
+import { POST_MAX } from "@/lib/treeContest";
 import { useCallback, useEffect, useState } from "react";
 import type { TeamBoard as Board } from "@/lib/treeContest";
 import { PhotoPickerRow, PhotoStrip, usePhotoPicker } from "./Photos";
@@ -61,17 +62,17 @@ export function TeamBoard({ api, compact = false }: { api: BoardApi; compact?: b
     <div className="pixel-panel p-4">
       <h2 className="font-pixel font-bold mb-1">🔒 팀 게시판</h2>
       <p className="text-xs text-dim mb-3">
-        {board ? <span className="text-ink font-semibold">{board.team}</span> : "우리 팀"} 팀원만 보고 쓸 수 있어요. 어떻게 꾸밀지, 누가 무엇을 사 올지, 언제 모일지 정해 보세요.
+        {board ? <span className="text-ink font-semibold [overflow-wrap:anywhere]">{board.team}</span> : "우리 팀"} 팀원만 보고 쓸 수 있어요. 어떻게 꾸밀지, 누가 무엇을 사 올지, 언제 모일지 정해 보세요.
       </p>
       <div className="flex flex-col gap-2 mb-3">
         <textarea
           value={text}
-          onChange={(e) => setText(e.target.value.slice(0, 1000))}
+          onChange={(e) => setText(e.target.value.slice(0, POST_MAX))}
           onKeyDown={(e) => {
             if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !e.nativeEvent.isComposing) submit();
           }}
           rows={compact ? 2 : 3}
-          placeholder="예: 꼭대기에 별, 왼쪽엔 양말 3개! 밤 10시에 크리스마스의 언덕 2채널 (1000자)"
+          placeholder="예: 꼭대기에 별, 왼쪽엔 양말 3개! 밤 10시에 크리스마스의 언덕 2채널"
           className="pixel-input px-3 py-2 text-sm"
         />
         <PhotoPickerRow picker={picker} url={api.photoUrl} />

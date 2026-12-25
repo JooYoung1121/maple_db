@@ -535,6 +535,9 @@ def _require_team_open(settings: dict, now: datetime) -> None:
         raise ContestError(409, f"팀 신청 기간({_fmt(settings['team_deadline'])}까지)이 끝났습니다.")
 
 
+TEAM_NAME_MAX = 100  # 사실상 제한 없음 — 장난으로 아주 긴 글을 넣어 화면이 깨지는 것만 막는다
+
+
 def create_team(conn, uid: Optional[int], name: str, now: Optional[datetime] = None) -> dict:
     now = now or now_kst()
     settings, _ = _require_participant_ready(conn, uid, now)
@@ -542,8 +545,10 @@ def create_team(conn, uid: Optional[int], name: str, now: Optional[datetime] = N
     if _team_of(conn, uid):
         raise ContestError(409, "이미 팀에 속해 있습니다.")
     team_name = (name or "").strip()
-    if not 1 <= len(team_name) <= 20:
-        raise ContestError(400, "팀 이름은 1~20자로 입력해 주세요.")
+    if not team_name:
+        raise ContestError(400, "팀 이름을 입력해 주세요.")
+    if len(team_name) > TEAM_NAME_MAX:
+        raise ContestError(400, f"팀 이름은 {TEAM_NAME_MAX}자까지 쓸 수 있습니다.")
     if conn.execute("SELECT 1 FROM tree_contest_teams WHERE contest=? AND name=? COLLATE NOCASE",
                     (_cur(), team_name)).fetchone():
         raise ContestError(409, "이미 있는 팀 이름입니다.")
@@ -725,14 +730,17 @@ def cast_vote(conn, uid: Optional[int], team_id: int, now: Optional[datetime] = 
     return my_status(conn, uid)
 
 
+POST_MAX = 3000
+
+
 def add_post(conn, uid: Optional[int], body: str, photo_ids: Optional[list] = None) -> None:
     require_guild_member(conn, uid)
     if not _team_of(conn, uid):
         raise ContestError(403, "참가 팀에 속한 길드원만 글을 쓸 수 있습니다.")
     text = (body or "").strip()
     ids = _check_photo_ids(conn, uid, "board", None, photo_ids)
-    if len(text) > 500 or (not text and not ids):
-        raise ContestError(400, "글은 1~500자로 써 주세요(사진만 올려도 됩니다).")
+    if len(text) > POST_MAX or (not text and not ids):
+        raise ContestError(400, f"글은 1~{POST_MAX}자로 써 주세요(사진만 올려도 됩니다).")
     cur = conn.execute(
         "INSERT INTO tree_contest_posts (contest, user_id, body, created_at) VALUES (?, ?, ?, ?)",
         (_cur(), uid, text, now_kst().strftime("%Y-%m-%d %H:%M:%S")),
@@ -751,7 +759,7 @@ def delete_post(conn, uid: Optional[int], post_id: int) -> None:
 
 
 # ── 팀 게시판(우리 팀원만) ───────────────────────────────
-TEAM_POST_MAX = 1000
+TEAM_POST_MAX = 3000
 
 
 def team_posts(conn, uid: Optional[int]) -> dict:
@@ -806,7 +814,7 @@ def delete_team_post(conn, uid: Optional[int], post_id: int) -> dict:
 
 
 # ── 트리 배치 미리보기(팀 공유) ─────────────────────────────
-LAYOUT_MAX_ITEMS = 80
+LAYOUT_MAX_ITEMS = 200
 LAYOUT_BACKGROUNDS = {"tree", "bulb", "plain"}  # tree = 리본 트리
 
 
@@ -828,7 +836,7 @@ def _clean_layout(layout) -> dict:
             raise ContestError(400, "배치 형식이 잘못됐습니다.")
         out.append({
             "id": iid,
-            "name": str(it.get("name") or "")[:30],
+            "name": str(it.get("name") or "")[:60],
             "x": round(min(100.0, max(0.0, x)), 2),
             "y": round(min(100.0, max(0.0, y)), 2),
             "s": round(min(4.0, max(0.5, s)), 2),
@@ -977,7 +985,7 @@ PHOTO_SCOPES = ("board", "team")
 POST_PHOTO_MAX = 3          # 글 하나에 붙이는 사진
 NOTICE_PHOTO_MAX = 20       # 공지 갤러리
 USER_PHOTO_MAX = 60         # 한 사람이 이벤트 하나에 올리는 사진(글에 붙은 것 포함)
-CAPTION_MAX = 100
+CAPTION_MAX = 300
 
 
 def _check_image(data: bytes) -> str:

@@ -189,7 +189,7 @@ export default function TreeContestAdminPage() {
             <div className="space-y-2">
               {data.teams.map((t) => (
                 <div key={t.id} className="pixel-card p-3 text-sm flex flex-wrap items-center gap-x-4 gap-y-2">
-                  <span className="text-ink font-semibold">{t.name}</span>
+                  <span className="text-ink font-semibold min-w-0 [overflow-wrap:anywhere]">{t.name}</span>
                   <span className="text-dim">{t.members.join(", ")} ({t.size}명)</span>
                   <code className="font-mono text-xs text-dim">{t.invite_code}</code>
                   <label className="flex items-center gap-1 text-xs">

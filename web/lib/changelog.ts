@@ -15,6 +15,23 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.53.0",
+    date: "2026-12-25",
+    type: "minor",
+    title: "트리 이벤트 — 팀 이름 · 글자 수 제한 완화, 소품을 원작 아이템 전체로",
+    pages: ["/guild/tree-contest", "/guild/tree-contest/team", "/guild/tree-contest/preview", "/guild/contests"],
+    features: [
+      { category: "글자 수", items: [
+        "팀 이름 20자 제한을 없앴습니다(장난 방지용으로 100자까지). 긴 이름은 줄을 바꿔 보여 줍니다.",
+        "참가자 게시판은 500자에서 3,000자로, 팀 게시판은 1,000자에서 3,000자로 늘렸습니다. 참가자 게시판에서도 줄을 바꿔 쓸 수 있습니다.",
+      ] },
+      { category: "트리 배치 미리보기", items: [
+        "메랜 도감에 없는 의자 · 크리스마스 장식 · 다른 모양 알파벳 등 원작 아이템까지 고를 수 있습니다. 메랜 도감에 있는 아이템만 볼 수도 있습니다.",
+        "장식을 80개에서 200개까지 놓을 수 있습니다.",
+      ] },
+    ],
+  },
+  {
     version: "4.52.0",
     date: "2026-12-24",
     type: "minor",

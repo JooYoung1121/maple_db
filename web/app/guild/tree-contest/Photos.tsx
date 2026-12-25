@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { fetchAdminTeamImage, shrinkImage, type NoticePhoto } from "@/lib/treeContest";
+import { CAPTION_MAX, fetchAdminTeamImage, shrinkImage, type NoticePhoto } from "@/lib/treeContest";
 
 export const POST_PHOTO_MAX = 3; // 글 하나에 붙이는 사진 (서버 tc.POST_PHOTO_MAX와 같게)
 
@@ -179,8 +179,8 @@ export function NoticePhotoAdmin({ photos, url, add, update, remove }: {
       <div className="flex flex-col sm:flex-row gap-2">
         <input
           value={caption}
-          onChange={(e) => setCaption(e.target.value.slice(0, 100))}
-          placeholder="사진 설명 (선택, 100자) 예: 공식 포스터 · 1일차 진행 상황"
+          onChange={(e) => setCaption(e.target.value.slice(0, CAPTION_MAX))}
+          placeholder="사진 설명 (선택) 예: 공식 포스터 · 1일차 진행 상황"
           className="pixel-input px-3 py-2 text-sm flex-1"
         />
         <label className={`pixel-btn px-4 py-2 text-sm text-center ${busy ? "opacity-50 pointer-events-none" : "cursor-pointer"}`}>
@@ -233,7 +233,7 @@ function CaptionEdit({ value, disabled, onSave }: { value: string; disabled: boo
     <div className="flex gap-1">
       <input
         value={text}
-        onChange={(e) => setText(e.target.value.slice(0, 100))}
+        onChange={(e) => setText(e.target.value.slice(0, CAPTION_MAX))}
         onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && dirty && onSave(text.trim())}
         placeholder="설명"
         className="pixel-input px-2 py-1 text-xs flex-1 min-w-0"

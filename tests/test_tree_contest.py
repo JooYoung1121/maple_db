@@ -184,7 +184,7 @@ def test_team_layout_shared_within_team_only(conn):
     assert err(tc.get_layout, conn, 7) == 403                             # 팀 없는 사람
     assert err(tc.save_layout, conn, 99, {"items": []}) == 403            # 길드원 아님
     assert err(tc.save_layout, conn, 1, {"items": "x"}) == 400
-    assert err(tc.save_layout, conn, 1, {"items": [{"id": 1, "x": 1, "y": 1}] * 81}) == 400
+    assert err(tc.save_layout, conn, 1, {"items": [{"id": 1, "x": 1, "y": 1}] * (tc.LAYOUT_MAX_ITEMS + 1)}) == 400
     assert err(tc.save_layout, conn, 1, {"items": [{"id": "a", "x": 1, "y": 1}]}) == 400
 
 
@@ -320,3 +320,19 @@ def test_other_teams_images_hidden_until_vote_opens(conn):
     assert tc.team_image(conn, 5, 1, datetime(2026, 12, 25, 0, 0, tzinfo=KST)) == (JPEG, "image/jpeg")
     tc.set_settings(conn, {"features": {"teams": True, "image": True, "vote": False, "fee": False}})
     assert tc.team_image(conn, 5, 1, DURING) == (JPEG, "image/jpeg")  # 투표가 없으면 바로 공개
+
+
+def test_long_team_name_and_posts_are_allowed(conn):
+    for uid, nick in ((1, "닉1"), (2, "닉2")):
+        tc.register_nickname(conn, uid, nick)
+    long_name = "눈 내리는 행복한 마을에서 밤새 트리를 꾸미는 안산 삼총사와 친구들 🎄"
+    assert len(long_name) > 20
+    assert tc.create_team(conn, 1, long_name, DURING)["team"]["name"] == long_name
+    assert err(tc.create_team, conn, 2, "  ", DURING) == 400
+    assert err(tc.create_team, conn, 2, "가" * (tc.TEAM_NAME_MAX + 1), DURING) == 400
+    tc.add_post(conn, 1, "가" * tc.POST_MAX)
+    assert err(tc.add_post, conn, 1, "가" * (tc.POST_MAX + 1)) == 400
+    tc.add_team_post(conn, 1, "가" * tc.TEAM_POST_MAX)
+    items = [{"id": 3010000, "x": 1, "y": 1}] * tc.LAYOUT_MAX_ITEMS
+    assert len(tc.save_layout(conn, 1, {"bg": "tree", "items": items})["layout"]["items"]) == tc.LAYOUT_MAX_ITEMS
+    assert err(tc.save_layout, conn, 1, {"bg": "tree", "items": items + items[:1]}) == 400

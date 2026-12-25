@@ -88,7 +88,7 @@ export default function TreeContestVotePage() {
               {results.map((r) => (
                 <li key={r.team_id} className="flex items-center gap-3 text-sm">
                   <span className="font-pixel w-10 shrink-0">{r.rank === 1 ? "🥇" : r.rank === 2 ? "🥈" : r.rank === 3 ? "🥉" : `${r.rank}위`}</span>
-                  <span className="text-ink font-semibold">{r.name}</span>
+                  <span className="text-ink font-semibold min-w-0 [overflow-wrap:anywhere]">{r.name}</span>
                   <span className="text-dim truncate">{r.members.join(", ")}</span>
                   <span className="ml-auto font-pixel text-maple shrink-0">{r.votes}표</span>
                 </li>
@@ -124,7 +124,7 @@ export default function TreeContestVotePage() {
                   </div>
                 )}
                 <div className="p-3 flex-1 flex flex-col gap-1">
-                  <div className="font-semibold text-ink">{t.name}{own && <span className="pixel-badge ml-2 px-1.5 text-[10px]">우리 팀</span>}</div>
+                  <div className="font-semibold text-ink [overflow-wrap:anywhere]">{t.name}{own && <span className="pixel-badge ml-2 px-1.5 text-[10px]">우리 팀</span>}</div>
                   <div className="text-xs text-dim">{t.members.join(", ")}</div>
                   {canSee && phase.vote_open && votedId === null && (
                     <button
