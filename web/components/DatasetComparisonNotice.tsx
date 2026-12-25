@@ -10,7 +10,13 @@ const COPY: Partial<Record<CanonEntityType, string>> = {
   skill: "6/19 공식 패치의 변경 스킬을 연결했습니다. 현재 스킬 목록에는 과거 수집 데이터가 섞여 있어 수치표 자체는 검증 중입니다.",
 };
 
-export default function DatasetComparisonNotice({ type, className = "" }: { type: CanonEntityType; className?: string }) {
+export default function DatasetComparisonNotice({ type, className = "", compact = false }: { compact?: boolean; type: CanonEntityType; className?: string }) {
+  if (compact) return (
+    <details className={`text-xs text-dim ${className}`}>
+      <summary className="cursor-pointer py-2">데이터 출처와 대조 범위</summary>
+      <DatasetComparisonNotice type={type} />
+    </details>
+  );
   const copy = COPY[type];
   if (!copy) return null;
   return (

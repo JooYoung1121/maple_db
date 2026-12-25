@@ -1,5 +1,5 @@
 "use client";
-import { formatDropRate } from "@/components/DropRateBadge";
+import { formatDropRate, DropRateGuide } from "@/components/DropRateBadge";
 import EntityIcon from "@/components/EntityIcon";
 import NeoTokyoLink from "@/components/NeoTokyoLink";
 
@@ -94,6 +94,7 @@ export default function MobDetailPage() {
       {drops.length > 0 && (
         <div className="mt-6">
           <h2 className="font-pixel text-lg font-semibold mb-1">드롭 아이템</h2>
+          <DropRateGuide sources={drops.map((row) => row.drop_rate_source)} />
           {drops.some((d) => (d.name_kr || d.name || "").endsWith("카드")) && (
             <p className="text-[11px] text-dim mb-2">※ 몬스터 카드 드롭률은 7/31 패치로 메랜에서 전면 재조정 — 표기 수치(원작 기준)와 다를 수 있습니다</p>
           )}

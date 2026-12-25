@@ -84,23 +84,28 @@ function MapsPageContent() {
   return (
     <div>
       <h1 className="font-pixel text-2xl font-bold text-ink">맵 검색</h1>
-      <p className="mb-5 mt-2 text-sm text-dim">
-        지역별 맵을 둘러보고 몬스터 위치·젠 수·드롭 아이템을 확인하세요.
-      </p>
-      <NeoTokyoLink section="maps" />
-      <DatasetComparisonNotice type="map" className="mb-4" />
-      <div className="mb-5 flex flex-wrap items-center gap-2">
-        <span className="text-xs text-dim">자주 찾는 사냥터</span>
-        {POPULAR_MAPS.map((m) => (
-          <Link
-            key={m.id}
-            href={`/maps/${m.id}`}
-            className="rounded-lg border border-edge px-3 py-2 text-xs text-ink hover:border-maple hover:text-maple"
-          >
-            {m.label}
-          </Link>
-        ))}
-      </div>
+      {!filterValues.q && (
+        <>
+          <p className="mb-5 mt-2 text-sm text-dim">
+            지역별 맵을 둘러보고 몬스터 위치·젠 수·드롭 아이템을 확인하세요.
+          </p>
+          <NeoTokyoLink section="maps" />
+          <DatasetComparisonNotice type="map" className="mb-4" />
+          <div className="mb-5 flex flex-wrap items-center gap-2">
+            <span className="text-xs text-dim">자주 찾는 사냥터</span>
+            {POPULAR_MAPS.map((m) => (
+              <Link
+                key={m.id}
+                href={`/maps/${m.id}`}
+                className="rounded-lg border border-edge px-3 py-2 text-xs text-ink hover:border-maple hover:text-maple"
+              >
+                {m.label}
+              </Link>
+            ))}
+          </div>
+        </>
+      )}
+      {filterValues.q && <DatasetComparisonNotice type="map" compact className="my-3" />}
       <FilterPanel
         filters={filters}
         values={filterValues}
