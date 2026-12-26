@@ -858,8 +858,11 @@ export interface LevelingSpot {
   common?: boolean;
   miniDungeon?: boolean;
   kind?: "meso" | "boss";
+  until?: string; // 기간 한정 사냥터가 닫히는 시각(ISO). 지나면 목록에서 빠진다
   burningBuff?: string; // 버닝 월드 패치 버프 안내 (버닝 종료로 미사용 — 시즌 재개 대비 유지)
 }
+
+const TEMPLE_END = "2027-02-01T00:00:00+09:00";
 
 export const LEVELING_SPOTS: LevelingSpot[] = [
   // ── 1~30 (전 직업 공용 초반) ──
@@ -967,6 +970,12 @@ export const LEVELING_SPOTS: LevelingSpot[] = [
   { levelMin: 82, levelMax: 95, map: "판타지 테마 파크 2 · 3 (바이크롤라)", region: "말레이시아", monsters: ["부퍼 스칼리온", "바이크롤라"], tip: "★바이크롤라 단일몹 26젠 — 참고값 EXP/HP 0.056으로 와일드카고급 이상. 광역 직업의 80대 후반~90대 신규 명당 후보 (실측 경험치 확인 전).", source: "https://maple.land/board/notices/h0ifyesthgb4e79hecngkcgh", common: true },
   { levelMin: 90, levelMax: 102, map: "스푸키 월드 입구 (갤러페라)", region: "말레이시아", monsters: ["갤러페라"], tip: "갤러페라 단일 17젠, 참고값 EXP/HP 0.058. 타르가 & 스칼리온 원정(7일 1회, Lv90+) 가는 길목.", source: "https://maple.land/board/notices/h0ifyesthgb4e79hecngkcgh", common: true },
   { levelMin: 90, levelMax: 200, map: "타르가 & 스칼리온 (스푸키 월드)", region: "말레이시아", monsters: ["타르가", "스칼리온"], tip: "10/8 신규 보스 — 선행퀘 + Lv90 + '판타지 테마파크의 영혼', 7일 1회. 혼돈의 주문서 드랍 확정. 원본 기준 3페이즈(최종 HP 1억 5천만).", source: "https://maple.land/board/notices/h0ifyesthgb4e79hecngkcgh", common: true, kind: "boss" },
+
+  // ── 황금사원 (12/24 ~ 2027-02-01 0시 이벤트) ──
+  { levelMin: 15, levelMax: 31, map: "황금사원 · 원숭이 사원 (이벤트)", region: "황금사원 · 다오", monsters: ["어미 원숭이", "흰털 아기 원숭이", "흰털 어미 원숭이"], tip: "골든 티켓 1장으로 혼자 30분. Lv.15부터 어미 원숭이(명중 17), Lv.21부터 흰털 아기 원숭이(31), 명중 58이 되면 Lv.25부터 흰털 어미 원숭이. 아란 25→29가 3배 쿠폰으로 분당 9,480을 기록했다.", source: "https://youtu.be/QTur_BRUzM4?t=332", common: true, until: TEMPLE_END },
+  { levelMin: 31, levelMax: 50, map: "황금사원 · 도깨비 동굴1 (이벤트)", region: "황금사원 · 찬", monsters: ["파란 도깨비"], tip: "한 마리 경험치 218. 필요 명중은 Lv.31에 79, Lv.35에 71, Lv.43부터 55. 3배 쿠폰으로 아란 31→36 분당 22,525, 소울마스터 40→42 분당 28,694 기록. 티켓 1장에 30분, 하루 2장.", source: "https://youtu.be/QTur_BRUzM4?t=437", common: true, until: TEMPLE_END },
+  { levelMin: 48, levelMax: 60, map: "황금사원 · 도깨비 동굴2 (이벤트)", region: "황금사원 · 찬", monsters: ["빨간 도깨비"], tip: "한 마리 경험치 301. 필요 명중은 Lv.50에 71, Lv.54부터 62. 2층이 끊겨 있어 파란 도깨비보다 효율이 낮다는 의견이 많다. 3배 쿠폰으로 아란 48이 분당 36,279, 소울마스터 55가 28,000~30,000 기록.", source: "https://youtu.be/XmZwEZrK9tw?t=157", common: true, until: TEMPLE_END },
+  { levelMin: 60, levelMax: 80, map: "황금사원 · 도깨비 동굴3 (이벤트)", region: "황금사원 · 찬", monsters: ["돌 도깨비"], tip: "한 마리 경험치 555. 필요 명중은 Lv.60에 98, Lv.66부터 80. 쿠폰 없이 분당 19,710~27,000 기록. 3층 구조라 여러 마리를 때리는 직업이 유리하다. 쏨차이 퀘스트(200마리, 경험치 92,550)를 받고 들어가자.", source: "https://youtu.be/fmw4aFrACl8?t=190", common: true, until: TEMPLE_END },
 ];
 
 // 아란 실측이 쌓일 때까지 전사 3직업이 모두 추천받은 곳을 함께 보여준다
@@ -976,7 +985,7 @@ for (const spot of LEVELING_SPOTS) {
 
 // ─── 직업별 특성 메모 ───
 export const JOB_NOTES: Record<string, string> = {
-  "아란": "12/24 신규 직업. 폴암으로 여러 마리를 함께 때리고 콤보를 쌓아 스킬을 쓴다. 아란 사냥 기록이 아직 없어 리엔 초반 구간과 전사 3직업 공통 사냥터를 보여준다. 리엔 구간은 원작 기준이라 출시 후 확인이 필요하다.",
+  "아란": "12/24 신규 직업. 폴암으로 여러 마리를 함께 때리고 콤보를 쌓아 스킬을 쓴다. 아란 사냥 기록은 황금사원만 있어서, 나머지는 리엔 초반 구간과 전사 3직업 공통 사냥터를 보여준다. 리엔 구간은 원작 기준이라 출시 후 확인이 필요하다.",
   "배틀메이지": "9/7 신규 직업. 블로우 계열 광역 근접 + 오라 유지가 핵심 — 사냥은 옐로우 오라(공속), 위험 구간은 블루 오라. 텔레포트 마스터리(3차)로 기동+딜 겸용. 에델슈타인 스토리 퀘스트가 전직 필수라 초반은 퀘스트 위주 진행. 수치는 빅뱅 이전 KMST 기준이라 실측 갱신 예정.",
   "히어로": "브랜디쉬 다수 타격으로 같은 자리에서 사냥 효율이 전사 3직업 중 최상. 공용 자리(차벌·골렘숲·906)에서 체감 효율이 높다.",
   "팔라딘": "디바인 스티그마·생츄어리·묠니르 등 광역 보조기로 몹 밀집맵(골렘숲·차벌·듀파)에서 다수 처리에 강하다. 단일 극딜은 히어로에 밀림.",
@@ -1026,6 +1035,8 @@ export const MOB_LV: Record<string, number> = {
   "기억의 수도승": 91, "기억의 수도승 견습생": 94,
   "후회의 수도승 견습생": 109, "후회의 파수꾼": 113, "후회의 대파수꾼": 116,
   "망각의 수도승": 121, "망각의 수도승 견습생": 124, "망각의 파수꾼": 128,
+  // 황금사원 (12/24 공지 이미지)
+  "어미 원숭이": 21, "흰털 아기 원숭이": 27, "흰털 어미 원숭이": 34, "파란 도깨비": 43, "빨간 도깨비": 54, "돌 도깨비": 66,
   // 말레이시아 (10/8 공지 확정 레벨)
   "클로로트랩": 45, "이모 슬라임": 47, "다크 피션": 52, "올리 올리": 56,
   "겁쟁이 스칼리온": 59, "라타툴라": 59, "로데오": 61, "챠머": 65,
@@ -1047,6 +1058,9 @@ export const SPOT_SPAWN: Record<string, number> = {
   "블루 와이번의 둥지 (심알바)": 12,
   "레드 와이번의 둥지 (얼음 약점)": 9,
   "큰 둥지 봉우리 (큰둥)": 6,
+  "황금사원 · 도깨비 동굴1 (이벤트)": 12,
+  "황금사원 · 도깨비 동굴2 (이벤트)": 13,
+  "황금사원 · 도깨비 동굴3 (이벤트)": 15,
   // 말레이시아 — GMS v92 스폰 (data/research/malaysia/gms92_map_spawns.json)
   "진흙 사면 변두리 · 1": 57,
   "히비스커스 길목 2": 37,

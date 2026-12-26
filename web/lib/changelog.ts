@@ -15,6 +15,23 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.59.0",
+    date: "2026-12-26",
+    type: "minor",
+    title: "황금사원 실측 경험치 · 필요 명중 · 사냥터 추천",
+    pages: ["/events", "/leveling", "/mobs"],
+    features: [
+      { category: "황금사원", items: [
+        "몬스터 7종의 경험치를 게임에서 확인된 값(47 · 61 · 89 · 126 · 218 · 301 · 555)으로 고쳤습니다. 이전 값은 원작 자료라 틀렸습니다.",
+        "이벤트 정리에 제한 시간 30분, 레벨별 필요 명중, 직업별 분당 경험치 실측, 쏨차이 · 리타야 퀘스트, 돌 도깨비 드롭을 추가했습니다.",
+        "직업별 육성 사냥터에 황금사원 4곳을, 경험치 제보에 황금사원 기록 12건을 넣었습니다.",
+      ] },
+      { category: "몬스터 도감", items: [
+        "몬스터 상세에서 레벨별로 빗나가지 않는 명중을 바로 볼 수 있습니다.",
+      ] },
+    ],
+  },
+  {
     version: "4.58.0",
     date: "2026-12-25",
     type: "minor",

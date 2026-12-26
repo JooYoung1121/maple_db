@@ -14,6 +14,7 @@ import FieldEvidence from "@/components/FieldEvidence";
 import DropRateBadge, { AltRateHint, UnverifiedBadge } from "@/components/DropRateBadge";
 import { getEntityCanonDiffs } from "@/lib/entityCanonDiffs";
 import { entityIconUrl, hideIconOnError } from "@/lib/icons";
+import { requiredAccuracy } from "@/lib/damageFormula";
 import { toCategoryKr } from "@/lib/translations";
 
 export default function MobDetailPage() {
@@ -51,6 +52,11 @@ export default function MobDetailPage() {
     ["이동속도", mob.speed],
   ].filter(([, val]) => val !== undefined && val !== null && val !== 0);
 
+  // 물리 100% 명중. 몬스터보다 레벨이 높아도 더 줄지 않는다. 회피 999는 원작의 '맞지 않는 몬스터' 표시값이다
+  const needAccuracy = mob.level && mob.evasion && mob.evasion < 999
+    ? [0, 5, 10, 15].filter((gap) => mob.level! - gap >= 1).map((gap) => ({ level: mob.level! - gap, acc: requiredAccuracy(mob.evasion!, mob.level! - gap, mob.level!) }))
+    : [];
+
   return (
     <div className="max-w-3xl mx-auto">
       <Link href="/mobs" className="text-sm text-maple hover:underline">&larr; 몬스터 목록</Link>
@@ -83,12 +89,29 @@ export default function MobDetailPage() {
             나머지 드롭은 원작 코크타운 자료라 실제와 다를 수 있습니다.
           </p>
         )}
+        {mob.id >= 9500383 && mob.id <= 9500389 && (
+          <p className="mt-3 text-sm text-dim">
+            황금사원 이벤트 던전의 몬스터입니다. 2027년 2월 1일 0시까지만 나옵니다.{" "}
+            <Link href="/events/golden-temple-2026" className="text-maple underline">입장 방법과 분당 경험치 보기</Link>
+          </p>
+        )}
         <FieldEvidence entries={mob.field_evidence} />
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6">
           {statRows.map(([label, val]) => (
             <div key={String(label)}><span className="text-sm text-dim">{label}</span><p className="font-medium">{val ?? "-"}</p></div>
           ))}
         </div>
+        {needAccuracy.length > 0 && (
+          <div className="mt-5 border-t border-edge/40 pt-4">
+            <h2 className="text-sm text-dim">빗나가지 않는 명중 (물리)</h2>
+            <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
+              {needAccuracy.map((r) => (
+                <div key={r.level}><dt className="text-xs text-dim">내 레벨 {r.level}{r.level === mob.level ? " 이상" : ""}</dt><dd className="font-medium">{r.acc}</dd></div>
+              ))}
+            </dl>
+            <p className="mt-2 text-xs text-dim">회피율로 계산한 참고값입니다. 내 스펙으로 보려면 <Link href="/hp-exp" className="text-maple underline">체력 대비 경험치</Link>를 쓰세요.</p>
+          </div>
+        )}
       </div>
 
       {drops.length > 0 && (

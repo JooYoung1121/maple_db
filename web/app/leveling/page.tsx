@@ -104,7 +104,7 @@ export default function LevelingPage() {
   }, []);
 
   const hunting = useMemo(() => {
-    let list = LEVELING_SPOTS.filter((s) => !s.kind);
+    let list = LEVELING_SPOTS.filter((s) => !s.kind && (!s.until || Date.now() < Date.parse(s.until)));
     if (job !== "전체") list = list.filter((s) => s.common || s.jobs?.includes(job));
     if (job === "아란") list = list.filter((s) => s.region !== "메이플 아일랜드"); // 아란은 리엔에서 시작한다
     if (miniOnly) list = list.filter((s) => s.miniDungeon);

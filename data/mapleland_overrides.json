@@ -1,7 +1,7 @@
 {
   "profile": "mapleland-current",
   "base_version": "wz83",
-  "updated_at": "2026-12-24",
+  "updated_at": "2026-12-26",
   "notes": [
     "MapleLand live/test-server deltas belong here after source verification.",
     "The canonical rebuild uses WZ v83 as the base, then applies these overrides.",
@@ -264,7 +264,38 @@
     },
     "9500385": {
       "level": 27,
-      "source_note": "2026-12-24 official event notice: https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
+      "exp": 89,
+      "source_note": "level: official event notice https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w / exp: in-game check https://youtu.be/kzCTmMtp31M?t=156"
+    },
+    "9500383": {
+      "level": 15,
+      "exp": 47,
+      "source_note": "level: official event notice https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w / exp: in-game check https://youtu.be/kzCTmMtp31M?t=156"
+    },
+    "9500384": {
+      "level": 21,
+      "exp": 61,
+      "source_note": "level: official event notice https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w / exp: in-game check https://youtu.be/kzCTmMtp31M?t=156"
+    },
+    "9500386": {
+      "level": 34,
+      "exp": 126,
+      "source_note": "level: official event notice https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w / exp: in-game check https://youtu.be/kzCTmMtp31M?t=156"
+    },
+    "9500387": {
+      "level": 43,
+      "exp": 218,
+      "source_note": "level: official event notice https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w / exp: in-game check https://youtu.be/kzCTmMtp31M?t=156"
+    },
+    "9500388": {
+      "level": 54,
+      "exp": 301,
+      "source_note": "level: official event notice https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w / exp: in-game check https://youtu.be/kzCTmMtp31M?t=156"
+    },
+    "9500389": {
+      "level": 66,
+      "exp": 555,
+      "source_note": "level: official event notice https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w / exp: in-game check https://youtu.be/kzCTmMtp31M?t=156"
     }
   },
   "items": {
@@ -1457,7 +1488,8 @@
       "9400560": "소필리아 인형의 머리",
       "9400561": "부두",
       "9400562": "후두",
-      "9400563": "나이트메어"
+      "9400563": "나이트메어",
+      "9500389": "돌 도깨비"
     },
     "item": {
       "4000214": "소다 젬",
