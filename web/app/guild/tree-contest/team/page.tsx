@@ -11,6 +11,7 @@ import { TEAM_NAME_MAX, POST_MAX,
   type ParticipantSpace,
 } from "@/lib/treeContest";
 import { AuthGate, ContestHeader, ErrorText, GuideHint, RulesBox, ScheduleBox } from "../Shared";
+import { TitleField, useTitleDraft, WorkTitle } from "../Title";
 import { TeamBoard } from "../TeamBoard";
 import { PhotoPickerRow, PhotoStrip, usePhotoPicker } from "../Photos";
 
@@ -172,6 +173,7 @@ function Space({ space, me, act }: { space: ParticipantSpace; me: ContestMe; act
   const [copied, setCopied] = useState(false);
   const [postText, setPostText] = useState("");
   const picker = usePhotoPicker(uploadBoardPhoto);
+  const title = useTitleDraft(team.title);
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview.url); }, [preview]);
 
@@ -189,7 +191,10 @@ function Space({ space, me, act }: { space: ParticipantSpace; me: ContestMe; act
     if (!preview) return;
     if (!window.confirm("팀당 이미지는 1장만 낼 수 있고, 제출하면 바꿀 수 없어요. 이 이미지로 제출할까요?\n제출하면 팀 구성원도 더 바꿀 수 없습니다.")) return;
     setUploading(true);
-    const ok = await act(() => contestApi.uploadImage(preview.blob));
+    const ok = await act(async () => {
+      if (title.changed) await contestApi.setTitle(title.draft.trim()); // 저장을 안 누르고 바로 제출해도 제목이 남게
+      await contestApi.uploadImage(preview.blob);
+    });
     setUploading(false);
     if (ok) setPreview(null); // 실패하면 고른 사진을 그대로 두어 바로 다시 낼 수 있게
   };
@@ -253,6 +258,12 @@ function Space({ space, me, act }: { space: ParticipantSpace; me: ContestMe; act
 
         {/* 이미지 */}
         <div className="border-t border-edge/60 pt-3">
+          {team.is_leader && phase.submit_open ? (
+            <div className="mb-3">
+              <TitleField title={title} label="트리 제목 (선택)" save={(v) => act(() => contestApi.setTitle(v))}
+                note={`이미지를 낸 뒤에도 ${fmtKst(settings.submit_deadline)}까지 고칠 수 있어요. 다른 팀에는 투표가 시작되면 보여요.`} />
+            </div>
+          ) : <WorkTitle title={team.title} className="text-sm text-maple mb-2" />}
           <div className="text-xs text-dim mb-2">트리 이미지 (팀당 1장 · {fmtKst(settings.submit_deadline)}까지)</div>
           {team.has_image ? (
             <div>
@@ -347,6 +358,7 @@ function Space({ space, me, act }: { space: ParticipantSpace; me: ContestMe; act
                 <tr key={t.id} className="border-t border-edge/40">
                   <td className="py-1.5 pr-3">
                     <div className="text-ink font-semibold break-keep [overflow-wrap:anywhere]">{t.name}</div>
+                    <WorkTitle title={t.title} className="text-xs text-maple" />
                     {/* 모바일: 구성원 칸 대신 팀 이름 아래에 */}
                     <div className="text-xs text-dim sm:hidden">{t.members.join(", ")} ({t.size}명)</div>
                   </td>

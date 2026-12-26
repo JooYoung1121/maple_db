@@ -13,7 +13,7 @@ from starlette.concurrency import run_in_threadpool
 from api import guild_contests as gc
 from api import tree_contest as tc
 from api.routes.tree_contest import (
-    CaptionBody, JoinBody, KickBody, NicknameBody, PostBody, TeamActionBody, TeamBody, VoteBody, _require_admin,
+    CaptionBody, JoinBody, KickBody, NicknameBody, PostBody, TeamActionBody, TeamBody, TitleBody, VoteBody, _require_admin,
     VOTE_MEMBER_MAX_AGE, member_id, photo_response, read_image,
 )
 from crawler.db import get_connection
@@ -188,6 +188,11 @@ def leave_team(key: str, request: Request):
 @router.post("/guild-contests/{key}/teams/kick")
 def kick_member(key: str, body: KickBody, request: Request):
     return _run(gc.run_action, key, tc.kick_member, member_id(request), body.nickname)
+
+
+@router.put("/guild-contests/{key}/teams/title")
+def set_title(key: str, body: TitleBody, request: Request):
+    return _run(gc.run_action, key, tc.set_title, member_id(request), body.title)
 
 
 @router.post("/guild-contests/{key}/teams/image")

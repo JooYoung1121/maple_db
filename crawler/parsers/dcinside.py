@@ -218,6 +218,7 @@ async def crawl_dcinside(
                 "UPDATE community_posts SET excerpt=? WHERE source='dcinside' AND source_post_id=?",
                 (detail["excerpt"], entry["source_post_id"]),
             )
+            conn.commit()  # 다음 글을 받는 동안 쓰기 잠금을 쥐고 있으면 사이트의 다른 저장(투표 등)이 막힌다
     conn.commit()
 
     print(f"[dcinside] 완료: 저장/갱신 {saved}건 (개념글 {len(recommended_entries)}건)")
@@ -272,6 +273,7 @@ async def backfill_weekly_excerpts(
                 """,
                 (excerpt, row["source_post_id"]),
             )
+            conn.commit()  # 다음 글을 받는 동안 쓰기 잠금을 쥐고 있으면 사이트의 다른 저장(투표 등)이 막힌다
             filled += 1
 
     conn.commit()

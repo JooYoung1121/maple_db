@@ -40,6 +40,8 @@ export interface ContestFeatures {
 export interface ContestTeam {
   id: number;
   name: string;
+  /** 작품 제목 — 아직 볼 수 없는 다른 팀 것은 빈 값으로 온다 */
+  title?: string;
   members: string[];
   leader: string | null;
   size: number;
@@ -139,6 +141,9 @@ export interface AdminView {
   posts?: AdminPost[];
 }
 
+/** 관리자 팀 작업 — title 은 글자, fee_paid 는 참/거짓을 값으로 보낸다 */
+export type TeamAction = "fee_paid" | "title" | "reset_image" | "delete";
+
 export type AdminPost = Omit<ContestPost, "mine">;
 
 export interface LayoutItem {
@@ -198,6 +203,12 @@ export function makeContestApi(base: string) {
     vote: (teamId: number) => post<ContestMe>("/vote", { team_id: teamId }),
     addPost: (body: string, photoIds: number[] = []) => post<{ ok: boolean }>("/posts", { body, photo_ids: photoIds }),
     deletePost: (id: number) => call<{ ok: boolean }>(`/posts/${id}`, { method: "DELETE" }),
+    setTitle: (title: string) =>
+      call<ContestMe>("/teams/title", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title }),
+      }),
     uploadImage: (blob: Blob) =>
       call<ContestMe>("/teams/image", { method: "POST", headers: { "Content-Type": blob.type || "image/jpeg" }, body: blob }),
     teamPosts: () => call<TeamBoard>("/team-posts"),
@@ -224,7 +235,7 @@ export function makeContestApi(base: string) {
           headers: { "Content-Type": "application/json", "X-Admin-Password": pw },
           body: JSON.stringify({ settings }),
         }),
-      team: (pw: string, teamId: number, action: "fee_paid" | "reset_image" | "delete", value?: boolean) =>
+      team: (pw: string, teamId: number, action: TeamAction, value?: boolean | string) =>
         post<{ ok: boolean }>(`/admin/teams/${teamId}`, { action, value }, { "X-Admin-Password": pw }),
       removePerson: (pw: string, userId: number) =>
         call<{ ok: boolean }>(`/admin/people/${userId}`, { method: "DELETE", headers: { "X-Admin-Password": pw } }),
@@ -320,7 +331,7 @@ export const eventsApi = {
       }),
     remove: (pw: string, key: string) =>
       request<{ ok: boolean }>(eventsUrl(`/admin/${encodeURIComponent(key)}`), { method: "DELETE", headers: adminHeaders(pw) }),
-    team: (pw: string, key: string, teamId: number, action: "fee_paid" | "reset_image" | "delete", value?: boolean) =>
+    team: (pw: string, key: string, teamId: number, action: TeamAction, value?: boolean | string) =>
       request<{ ok: boolean }>(eventsUrl(`/admin/${encodeURIComponent(key)}/teams/${teamId}`), {
         method: "POST", headers: adminHeaders(pw), body: JSON.stringify({ action, value }),
       }),
@@ -376,6 +387,7 @@ export async function shrinkImage(file: File, maxSide = 1920, quality = 0.9): Pr
 
 /** 글자 수 · 장식 수 한도 — api/tree_contest.py 와 같은 값 */
 export const TEAM_NAME_MAX = 100;
+export const TITLE_MAX = 100;
 export const POST_MAX = 3000;
 export const CAPTION_MAX = 300;
 export const LAYOUT_MAX_ITEMS = 200;

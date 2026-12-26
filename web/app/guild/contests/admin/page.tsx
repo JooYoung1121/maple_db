@@ -15,6 +15,7 @@ import { ErrorText } from "../../tree-contest/Shared";
 import { EventsHeader, StatusBadge } from "../EventParts";
 import { AdminTeamImage, NoticePhotoAdmin } from "../../tree-contest/Photos";
 import { DateTimeField, ScheduleWarnings, scheduleWarnings } from "../../tree-contest/DateTimeField";
+import { AdminTitle } from "../../tree-contest/Title";
 import { AdminBoard } from "../../tree-contest/AdminBoard";
 
 const PW_KEY = "guild_contests_admin_pw";
@@ -437,6 +438,7 @@ function Editor({ pw, eventKey, onChanged, onDeleted }: { pw: string; eventKey: 
                   >
                     팀 삭제
                   </button>
+                  {f.image && <AdminTitle saved={t.title} save={(v) => run(() => eventsApi.admin.team(pw, eventKey, t.id, "title", v))} />}
                 </div>
               ))}
             </div>

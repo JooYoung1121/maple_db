@@ -5,7 +5,7 @@
 - 관리: X-Admin-Password (GAME_ADMIN_PASSWORD)
 """
 import sqlite3
-from typing import Any, Optional
+from typing import Any, Optional, Union
 
 from fastapi import APIRouter, HTTPException, Request, Response
 from starlette.concurrency import run_in_threadpool
@@ -71,6 +71,10 @@ class TeamBody(BaseModel):
     name: str
 
 
+class TitleBody(BaseModel):
+    title: str = ""
+
+
 class JoinBody(BaseModel):
     code: str
 
@@ -127,7 +131,7 @@ class SettingsBody(BaseModel):
 
 class TeamActionBody(BaseModel):
     action: str
-    value: Optional[bool] = None
+    value: Union[bool, str, None] = None  # fee_paid: 참/거짓 · title: 글자
 
 
 @router.get("/tree-contest")
@@ -163,6 +167,11 @@ def leave_team(request: Request):
 @router.post("/tree-contest/teams/kick")
 def kick_member(body: KickBody, request: Request):
     return _run(tc.kick_member, member_id(request), body.nickname)
+
+
+@router.put("/tree-contest/teams/title")
+def set_title(body: TitleBody, request: Request):
+    return _run(tc.set_title, member_id(request), body.title)
 
 
 @router.post("/tree-contest/teams/image")

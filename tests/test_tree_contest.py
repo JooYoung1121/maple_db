@@ -348,3 +348,48 @@ def test_long_team_name_and_posts_are_allowed(conn):
     items = [{"id": 3010000, "x": 1, "y": 1}] * tc.LAYOUT_MAX_ITEMS
     assert len(tc.save_layout(conn, 1, {"bg": "tree", "items": items})["layout"]["items"]) == tc.LAYOUT_MAX_ITEMS
     assert err(tc.save_layout, conn, 1, {"bg": "tree", "items": items + items[:1]}) == 400
+
+
+def test_title_rules_and_visibility(conn):
+    tc.set_settings(conn, {"vote_open": "2026-12-25T00:00:00"})
+    team_with(conn, 1, [2, 3], "A")
+    tc.submit_image(conn, 1, JPEG, DURING)
+    team_with(conn, 4, [5, 6], "B")
+    tc.submit_image(conn, 4, JPEG, DURING)
+
+    def titles(uid, now):
+        return [t["title"] for t in tc.overview(conn, uid, now)["teams"]]
+
+    # 이미지를 낸 뒤에도 팀장은 마감 전까지 고친다
+    assert tc.set_title(conn, 1, "  눈 오는\n 밤  ", DURING)["team"]["title"] == "눈 오는 밤"
+    assert err(tc.set_title, conn, 2, "팀원", DURING) == 403
+    assert err(tc.set_title, conn, 7, "팀 없음", DURING) in (400, 404)
+    assert err(tc.set_title, conn, 99, "외부인", DURING) == 403
+    assert err(tc.set_title, conn, 1, "가" * (tc.TITLE_MAX + 1), DURING) == 400
+    assert err(tc.set_title, conn, 1, "늦음", AFTER_SUBMIT) == 409
+    assert tc.team_image(conn, 1, 1, DURING) == (JPEG, "image/jpeg")  # 이미지는 그대로
+
+    # 투표 전에는 우리 팀만, 그 뒤에는 길드원만
+    assert titles(2, DURING) == ["눈 오는 밤", ""]
+    assert titles(4, DURING) == ["", ""] and titles(7, DURING) == ["", ""] and titles(None, DURING) == ["", ""]
+    assert "눈 오는 밤" not in repr(tc.participant_space(conn, 4, DURING))
+    opened = datetime(2026, 12, 25, 0, 0, tzinfo=KST)
+    assert titles(4, opened) == ["눈 오는 밤", ""]
+    assert titles(99, opened) == ["", ""] and titles(None, opened) == ["", ""]
+
+    # 운영진은 마감 뒤에도 고치거나 비운다
+    tc.admin_team_action(conn, 2, "title", "산타 마을")
+    assert [t["title"] for t in tc.admin_view(conn, AFTER_SUBMIT)["teams"]] == ["눈 오는 밤", "산타 마을"]
+    tc.admin_team_action(conn, 2, "title", "")
+    assert tc.admin_view(conn, AFTER_SUBMIT)["teams"][1]["title"] == ""
+
+
+def test_title_column_is_added_without_touching_teams(conn):
+    team_with(conn, 1, [2, 3], "A")
+    tc.submit_image(conn, 1, JPEG, DURING)
+    conn.execute("ALTER TABLE tree_contest_teams DROP COLUMN title")  # 예전 DB
+    before = [tuple(r) for r in conn.execute("SELECT * FROM tree_contest_teams")]
+    tc.ensure_tables(conn)
+    tc.ensure_tables(conn)
+    after = [tuple(r) for r in conn.execute("SELECT * FROM tree_contest_teams")]
+    assert after == [r + ("",) for r in before]

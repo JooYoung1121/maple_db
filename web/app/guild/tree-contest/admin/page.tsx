@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { contestApi, fmtKst, type AdminView } from "@/lib/treeContest";
 import { ContestHeader, ErrorText } from "../Shared";
 import { AdminTeamImage, NoticePhotoAdmin } from "../Photos";
+import { AdminTitle } from "../Title";
 import { AdminBoard } from "../AdminBoard";
 import { DateTimeField, ScheduleWarnings, scheduleWarnings } from "../DateTimeField";
 
@@ -219,6 +220,7 @@ export default function TreeContestAdminPage() {
                   >
                     팀 삭제
                   </button>
+                  <AdminTitle saved={t.title} save={(v) => run(() => contestApi.admin.team(pw, t.id, "title", v))} />
                 </div>
               ))}
             </div>

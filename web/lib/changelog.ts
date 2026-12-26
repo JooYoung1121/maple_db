@@ -15,6 +15,23 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.60.0",
+    date: "2026-12-26",
+    type: "minor",
+    title: "트리 콘테스트에 트리 제목",
+    pages: ["/guild/tree-contest", "/guild/contests"],
+    features: [
+      { category: "트리 콘테스트", items: [
+        "팀장이 트리 제목을 적을 수 있습니다(선택). 이미지를 이미 낸 팀도 제출 마감 전까지 제목만 넣거나 고칠 수 있습니다.",
+        "제목은 출품작 카드 · 크게 보기 · 결과에 팀 이름과 함께 나옵니다. 다른 팀 제목은 이미지처럼 투표가 시작되면 보입니다.",
+        "운영진은 관리 화면에서 마감 뒤에도 제목을 고칠 수 있습니다. 다른 길드 이벤트의 이미지 제출에도 같은 제목 칸이 있습니다.",
+      ] },
+      { category: "안정성", items: [
+        "커뮤니티 글을 모으는 동안 투표 · 글쓰기 같은 저장이 실패할 수 있던 문제를 고쳤습니다.",
+      ] },
+    ],
+  },
+  {
     version: "4.59.0",
     date: "2026-12-26",
     type: "minor",
