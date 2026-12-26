@@ -5,7 +5,8 @@
   PATCH   12/24 패치노트 https://maple.land/board/notices/eprczvb2pqzqttbcvsujojpa — 스킬 조정(값은 patch_20261223_aran.OFFICIAL)
   GROW    아란 성장 지원 이벤트 https://maple.land/board/events/h0yilmafqk7vvi0yiqo4t8m2 — 첨부 툴팁의 반지 · 훈장 수치
   TEMPLE  황금사원으로의 초대 https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w — 첨부 대화창의 사원 · 동굴 이름과 몬스터 레벨
-  KIBUN   빅뱅 전 KMS 황금사원 몬스터 https://maplekibun.tistory.com/655 (저장소 blog_posts 사본) — HP · 경험치가 DB와 같다
+  KIBUN   빅뱅 전 KMS 황금사원 몬스터 https://maplekibun.tistory.com/655 (저장소 blog_posts 사본) — HP가 DB와 같다
+  경험치: 게임 확인값(patch_20261226_golden_temple.py). 원작 자료의 52 · 70 · 120 · 200 · 170 · 336 · 501과 다르다
   맵 구조 · 마릿수: maplestory.io GMS v92 — 원작 참고값
 
 라바나(보스) · 태양의 불꽃 · 프리미엄 골든 티켓은 원작에 있지만 공지에 없어 공개하지 않는다.
@@ -48,11 +49,11 @@ EVENT_GEAR = {
 MAPS = {950100000: "황금사원", 950100100: "원숭이 사원1", 950100200: "원숭이 사원2", 950100300: "원숭이 사원3", 950100400: "원숭이 사원4",
         950100500: "도깨비 동굴1", 950100600: "도깨비 동굴2", 950100700: "도깨비 동굴3"}
 # ID: (이름, 레벨, HP, 경험치)
-MOBS = {9500383: ("사나운 원숭이", 15, 250, 52), 9500384: ("어미 원숭이", 21, 350, 70), 9500385: ("흰털 아기 원숭이", 27, 650, 120),
-        9500386: ("흰털 어미 원숭이", 34, 1040, 200), 9500387: ("파란 도깨비", 43, 2200, 170), 9500388: ("빨간 도깨비", 54, 4150, 336),
-        9500389: ("힘센 돌 도깨비", 66, 9300, 501)}
-# 공지 화면에 보이는 NPC만
-NPCS = {9000073: "룽 대사", 9000075: "찬", 9000076: "따이", 9000077: "토니쟈", 9000078: "유스", 9000080: "다오"}
+MOBS = {9500383: ("사나운 원숭이", 15, 250, 47), 9500384: ("어미 원숭이", 21, 350, 61), 9500385: ("흰털 아기 원숭이", 27, 650, 89),
+        9500386: ("흰털 어미 원숭이", 34, 1040, 126), 9500387: ("파란 도깨비", 43, 2200, 218), 9500388: ("빨간 도깨비", 54, 4150, 301),
+        9500389: ("돌 도깨비", 66, 9300, 555)}
+# 공지나 게임 화면에 보이는 NPC만
+NPCS = {9000072: "쏨차이", 9000079: "리타야", 9000073: "룽 대사", 9000075: "찬", 9000076: "따이", 9000077: "토니쟈", 9000078: "유스", 9000080: "다오"}
 ITEMS = {4001431: "골든 티켓", 4032605: "골든 티켓의 조각"}
 
 
@@ -122,7 +123,8 @@ def main():
     ov["updated_at"] = "2026-12-24"
     ov["visible_mobs"] = sorted(set(ov["visible_mobs"]) | set(MOBS))
     # 라이브의 mobs 행은 시드로 덮이지 않는다 → 공지와 다른 레벨은 여기서도 고친다
-    ov["mobs"]["9500385"] = {"level": 27, "source_note": f"2026-12-24 official event notice: {TEMPLE}"}
+    for mid, (_, level, _, exp) in MOBS.items():
+        ov["mobs"].setdefault(str(mid), {}).update(level=level, exp=exp)
     for iid, stats in EVENT_GEAR.items():
         ov["items"][str(iid)] = {"stats": stats, "source_note": f"2026-12-24 official event notice: {GROW}"}
     write("mapleland_overrides.json", ov)

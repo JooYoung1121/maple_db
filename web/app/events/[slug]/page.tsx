@@ -21,7 +21,7 @@ function SectionBlock({ section }: { section: EventGuideSection }) {
       )}
       {section.table && (
         <div className="overflow-x-auto">
-          <table className="w-full text-sm border-collapse">
+          <table className="w-full text-sm border-collapse break-keep">
             <thead>
               <tr>
                 {section.table.headers.map((h) => (

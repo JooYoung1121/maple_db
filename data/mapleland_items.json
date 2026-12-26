@@ -2,7 +2,7 @@
  "source": "mapledb.kr",
  "source_url": "https://mapledb.kr/item.php",
  "fetched_at": "2026-06-05T00:33:15.507Z",
- "total": 4615,
+ "total": 4616,
  "page_total": 3956,
  "items": [
   {
@@ -28011,6 +28011,12 @@
    "level": 0,
    "jobs": "공용",
    "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w"
+  },
+  {
+   "id": 4000565,
+   "name_kr": "돌도깨비의 빨간 속옷",
+   "level": 0,
+   "jobs": "공용"
   }
  ]
 }

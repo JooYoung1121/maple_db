@@ -2,7 +2,7 @@
   "source": "mapledb.kr",
   "source_url": "https://mapledb.kr/npc.php",
   "fetched_at": "2026-06-05T00:33:15.507Z",
-  "total": 906,
+  "total": 908,
   "page_total": null,
   "npcs": [
     {
@@ -3835,6 +3835,22 @@
       "id": 9000080,
       "name_kr": "다오",
       "source_url": "https://maple.land/board/events/agphah8s33r2bfm0aqdsnk9w",
+      "map_ids": [
+        950100000
+      ]
+    },
+    {
+      "id": 9000072,
+      "name_kr": "쏨차이",
+      "source_url": "https://youtu.be/nnEJvNGiHPA?t=170",
+      "map_ids": [
+        950100000
+      ]
+    },
+    {
+      "id": 9000079,
+      "name_kr": "리타야",
+      "source_url": "https://youtu.be/RxYyYNCW_oc?t=1295",
       "map_ids": [
         950100000
       ]
