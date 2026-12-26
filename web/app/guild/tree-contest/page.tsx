@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { contestApi, fmtKst, type ContestOverview, type ContestTeam } from "@/lib/treeContest";
+import { WorkTitle } from "./Title";
 import { AuthGate, ContestHeader, ErrorText, GuideHint, NoticeBox, RulesBox, ScheduleBox } from "./Shared";
 
 export default function TreeContestVotePage() {
@@ -120,7 +121,7 @@ export default function TreeContestVotePage() {
               {results.map((r) => (
                 <li key={r.team_id} className="flex items-center gap-3 text-sm">
                   <span className="font-pixel w-10 shrink-0">{r.rank === 1 ? "🥇" : r.rank === 2 ? "🥈" : r.rank === 3 ? "🥉" : `${r.rank}위`}</span>
-                  <span className="text-ink font-semibold min-w-0 [overflow-wrap:anywhere]">{r.name}</span>
+                  <span className="text-ink font-semibold min-w-0 [overflow-wrap:anywhere]">{r.name}<WorkTitle title={teams.find((t) => t.id === r.team_id)?.title} className="text-xs text-maple font-normal" /></span>
                   <span className="text-dim truncate">{r.members.join(", ")}</span>
                   <span className="ml-auto font-pixel text-maple shrink-0">{r.votes}표</span>
                 </li>
@@ -159,6 +160,7 @@ export default function TreeContestVotePage() {
                 )}
                 <div className="p-3 flex-1 flex flex-col gap-1">
                   <div className="font-semibold text-ink [overflow-wrap:anywhere]">{t.name}{own && <span className="pixel-badge ml-2 px-1.5 text-[10px]">우리 팀</span>}</div>
+                  <WorkTitle title={t.title} />
                   <div className="text-xs text-dim">{t.members.join(", ")}</div>
                   {canSee && phase.vote_open && votedId === null && (
                     <button
@@ -189,6 +191,7 @@ export default function TreeContestVotePage() {
             <div className="flex items-center justify-between gap-2 mb-3">
               <div aria-live="polite" className="min-w-0 [overflow-wrap:anywhere]">
                 <strong>{zoom.name}</strong>
+                <WorkTitle title={zoom.title} />
                 <p className="text-xs text-dim">{zoom.members.join(", ")}</p>
               </div>
               <button onClick={() => setZoomId(null)} className="pixel-btn shrink-0 px-3 min-h-11 text-sm">닫기</button>

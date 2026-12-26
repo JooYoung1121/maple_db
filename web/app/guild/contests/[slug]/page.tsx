@@ -13,6 +13,7 @@ import { TEAM_NAME_MAX,
 } from "@/lib/treeContest";
 import { AuthGate, ErrorText, NoticeBox } from "../../tree-contest/Shared";
 import { EventRules, EventSchedule, EventsHeader, StatusBadge } from "../EventParts";
+import { TitleField, useTitleDraft, WorkTitle } from "../../tree-contest/Title";
 import { TeamBoard } from "../../tree-contest/TeamBoard";
 
 type Api = ReturnType<typeof eventsApi.of>;
@@ -185,6 +186,7 @@ function TeamPanel({ api, space, me, act }: { api: Api; space: ParticipantSpace;
   const [preview, setPreview] = useState<{ url: string; blob: Blob } | null>(null);
   const [uploading, setUploading] = useState(false);
   const [copied, setCopied] = useState(false);
+  const title = useTitleDraft(team.title);
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview.url); }, [preview]);
 
   const pick = async (file: File | undefined) => {
@@ -199,7 +201,10 @@ function TeamPanel({ api, space, me, act }: { api: Api; space: ParticipantSpace;
   const upload = async () => {
     if (!preview || !window.confirm("팀당 이미지는 1장만 낼 수 있고, 제출하면 바꿀 수 없어요. 제출할까요?")) return;
     setUploading(true);
-    const ok = await act(() => api.uploadImage(preview.blob));
+    const ok = await act(async () => {
+      if (title.changed) await api.setTitle(title.draft.trim()); // 저장을 안 누르고 바로 제출해도 제목이 남게
+      await api.uploadImage(preview.blob);
+    });
     setUploading(false);
     if (ok) setPreview(null); // 실패하면 고른 사진을 그대로 두어 바로 다시 낼 수 있게
   };
@@ -253,6 +258,12 @@ function TeamPanel({ api, space, me, act }: { api: Api; space: ParticipantSpace;
 
       {f.image && (
         <div className="border-t border-edge/60 pt-3">
+          {team.is_leader && phase.submit_open ? (
+            <div className="mb-3">
+              <TitleField title={title} label="작품 제목 (선택)" save={(v) => act(() => api.setTitle(v))}
+                note={`이미지를 낸 뒤에도 ${fmtKst(settings.submit_deadline)}까지 고칠 수 있어요. 다른 팀에는 투표가 시작되면 보여요.`} />
+            </div>
+          ) : <WorkTitle title={team.title} className="text-sm text-maple mb-2" />}
           <div className="text-xs text-dim mb-2">팀 이미지 (팀당 1장 · {fmtKst(settings.submit_deadline)}까지)</div>
           {team.has_image ? (
             <div>
@@ -330,7 +341,7 @@ function Gallery({ api, data, act }: { api: Api; data: EventOverview; act: Act }
               {results.map((r) => (
                 <li key={r.team_id} className="flex items-center gap-3 text-sm">
                   <span className="font-pixel w-10 shrink-0">{r.rank === 1 ? "🥇" : r.rank === 2 ? "🥈" : r.rank === 3 ? "🥉" : `${r.rank}위`}</span>
-                  <span className="text-ink font-semibold min-w-0 [overflow-wrap:anywhere]">{r.name}</span>
+                  <span className="text-ink font-semibold min-w-0 [overflow-wrap:anywhere]">{r.name}<WorkTitle title={teams.find((t) => t.id === r.team_id)?.title} className="text-xs text-maple font-normal" /></span>
                   <span className="text-dim truncate">{r.members.join(", ")}</span>
                   <span className="ml-auto font-pixel text-maple shrink-0">{r.votes}표</span>
                 </li>
@@ -362,6 +373,7 @@ function Gallery({ api, data, act }: { api: Api; data: EventOverview; act: Act }
                 )}
                 <div className="p-3 flex-1 flex flex-col gap-1">
                   <div className="font-semibold text-ink [overflow-wrap:anywhere]">{t.name}{own && <span className="pixel-badge ml-2 px-1.5 text-[10px]">우리 팀</span>}</div>
+                  <WorkTitle title={t.title} />
                   <div className="text-xs text-dim">{t.members.join(", ")}</div>
                   {f.vote && live && canSee && phase.vote_open && votedId === null && (
                     <button onClick={() => vote(t)} disabled={own} className="pixel-btn px-3 py-1.5 text-sm mt-2 disabled:opacity-50">
@@ -380,7 +392,7 @@ function Gallery({ api, data, act }: { api: Api; data: EventOverview; act: Act }
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={api.imageUrl(zoom.id, zoom.image_at)} alt={`${zoom.name} 팀 작품`} className="w-full max-h-[80vh] object-contain" />
             <div className="flex items-center justify-between mt-2 text-sm text-white">
-              <span>{zoom.name} · {zoom.members.join(", ")}</span>
+              <span className="min-w-0 [overflow-wrap:anywhere]">{zoom.name}{zoom.title && ` 「${zoom.title}」`} · {zoom.members.join(", ")}</span>
               <button onClick={() => setZoom(null)} className="pixel-btn px-3 py-1 text-sm">닫기</button>
             </div>
           </div>

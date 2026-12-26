@@ -159,6 +159,13 @@ def ensure_tables(conn: sqlite3.Connection) -> None:
         CREATE INDEX IF NOT EXISTS idx_tree_contest_photos ON tree_contest_photos (contest, scope, post_id);
         """
     )
+    # 작품(트리) 제목 — 나중에 생긴 칸. 이미 있는 팀 줄은 빈 제목으로 남는다.
+    if "title" not in {r[1] for r in conn.execute("PRAGMA table_info(tree_contest_teams)")}:
+        try:
+            conn.execute("ALTER TABLE tree_contest_teams ADD COLUMN title TEXT NOT NULL DEFAULT ''")
+        except sqlite3.OperationalError as e:
+            if "duplicate column" not in str(e):  # 다른 프로세스가 먼저 만든 경우만 넘어간다
+                raise
     conn.commit()
 
 
@@ -350,11 +357,13 @@ def _is_organizer(settings: dict, nickname: Optional[str]) -> bool:
     return bool(nickname) and nickname.casefold() in {n.casefold() for n in settings["organizers"]}
 
 
-def _team_public(conn, team, settings: dict) -> dict:
+def _team_public(conn, team, settings: dict, show_title: bool = False) -> dict:
+    """제목은 이미지와 같은 때에만 보여 준다. 볼 수 없으면 있는지도 알리지 않고 빈 값."""
     members = _members(conn, team["id"])
     return {
         "id": team["id"],
         "name": team["name"],
+        "title": team["title"] if show_title else "",
         "members": [m["nickname"] for m in members],
         "leader": next((m["nickname"] for m in members if m["user_id"] == team["leader_user_id"]), None),
         "size": len(members),
@@ -387,7 +396,7 @@ def my_status(conn, uid: Optional[int]) -> dict:
     ).fetchone()
     my_team = None
     if team:
-        my_team = _team_public(conn, team, settings)
+        my_team = _team_public(conn, team, settings, show_title=True)
         my_team["invite_code"] = team["invite_code"]
         my_team["is_leader"] = team["leader_user_id"] == uid
         my_team["locked"] = team["image_at"] is not None
@@ -425,7 +434,8 @@ def overview(conn, uid: Optional[int], now: Optional[datetime] = None) -> dict:
     now = now or now_kst()
     settings = get_settings(conn)
     ph = phase(settings, now)
-    teams = [_team_public(conn, t, settings) for t in _teams(conn) if t["image_at"]]
+    me = my_status(conn, uid)
+    teams = _teams_for(conn, me, settings, ph, [t for t in _teams(conn) if t["image_at"]])
     total_votes = conn.execute(
         "SELECT COUNT(*) AS n FROM tree_contest_votes WHERE contest=?", (_cur(),)
     ).fetchone()["n"]
@@ -438,9 +448,16 @@ def overview(conn, uid: Optional[int], now: Optional[datetime] = None) -> dict:
         "total_votes": total_votes,
         "results": results(conn) if ph["vote_ended"] else None,
         "notice_photos": notice_photos(conn),
-        "me": my_status(conn, uid),
+        "me": me,
     }
     return out
+
+
+def _teams_for(conn, me: dict, settings: dict, ph: dict, teams) -> list[dict]:
+    """제목 공개 범위는 이미지(team_image)와 같다 — 길드원만, 투표 전에는 우리 팀 것만."""
+    mine = (me.get("team") or {}).get("id")
+    guild = bool(me.get("guild_member"))
+    return [_team_public(conn, t, settings, show_title=guild and (ph["images_open"] or t["id"] == mine)) for t in teams]
 
 
 def results(conn) -> list[dict]:
@@ -475,15 +492,17 @@ def participant_space(conn, uid: Optional[int], now: Optional[datetime] = None) 
            WHERE p.contest=? ORDER BY p.id DESC LIMIT 100""",
         (_cur(),),
     ).fetchall()
+    me = my_status(conn, uid)
+    ph = phase(settings, now)
     out = {
         "settings": {k: settings[k] for k in PUBLIC_SETTINGS},
-        "phase": phase(settings, now),
+        "phase": ph,
         "prize": prize_summary(conn, settings),
-        "teams": [_team_public(conn, t, settings) for t in _teams(conn)],
+        "teams": _teams_for(conn, me, settings, ph, _teams(conn)),
         "posts": [{"id": p["id"], "body": p["body"], "created_at": p["created_at"],
                    "nickname": p["nickname"], "mine": p["user_id"] == uid} for p in posts],
         "notice_photos": notice_photos(conn),
-        "me": my_status(conn, uid),
+        "me": me,
     }
     _attach_photos(conn, "board", out["posts"])
     return out
@@ -674,6 +693,31 @@ def submit_image(conn, uid: Optional[int], data: bytes, now: Optional[datetime] 
         "UPDATE tree_contest_teams SET image=?, image_mime=?, image_at=? WHERE id=?",
         (data, mime, now.astimezone(KST).strftime("%Y-%m-%dT%H:%M:%S"), team["id"]),
     )
+    conn.commit()
+    return my_status(conn, uid)
+
+
+TITLE_MAX = 100
+
+
+def _clean_title(value) -> str:
+    title = " ".join(str(value or "").split())
+    if len(title) > TITLE_MAX:
+        raise ContestError(400, f"제목은 {TITLE_MAX}자까지 쓸 수 있습니다.")
+    return title
+
+
+def set_title(conn, uid: Optional[int], title: str, now: Optional[datetime] = None) -> dict:
+    """작품 제목 — 이미지를 낸 뒤에도 제출 마감 전까지 팀장이 넣거나 고친다. 비우면 제목 없음."""
+    now = now or now_kst()
+    settings, _ = _require_participant_ready(conn, uid, now)
+    require_feature(settings, "image")
+    team = _team_of(conn, uid)
+    if not team:
+        raise ContestError(404, "속한 팀이 없습니다.")
+    if team["leader_user_id"] != uid:
+        raise ContestError(403, "제목은 팀장이 적습니다.")
+    conn.execute("UPDATE tree_contest_teams SET title=? WHERE id=?", (_clean_title(title), team["id"]))
     conn.commit()
     return my_status(conn, uid)
 
@@ -891,7 +935,7 @@ def admin_view(conn, now: Optional[datetime] = None) -> dict:
     ph = phase(settings, now)
     teams = []
     for t in _teams(conn):
-        d = _team_public(conn, t, settings)
+        d = _team_public(conn, t, settings, show_title=True)
         d["invite_code"] = t["invite_code"]
         teams.append(d)
     people = conn.execute(
@@ -955,6 +999,8 @@ def admin_team_action(conn, team_id: int, action: str, value=None) -> None:
         raise ContestError(404, "팀이 없습니다.")
     if action == "fee_paid":
         conn.execute("UPDATE tree_contest_teams SET fee_paid=? WHERE id=?", (1 if value else 0, team_id))
+    elif action == "title":  # 마감 뒤에도 운영진은 고칠 수 있다
+        conn.execute("UPDATE tree_contest_teams SET title=? WHERE id=?", (_clean_title(value), team_id))
     elif action == "reset_image":
         conn.execute("UPDATE tree_contest_teams SET image=NULL, image_mime=NULL, image_at=NULL WHERE id=?", (team_id,))
         conn.execute("DELETE FROM tree_contest_votes WHERE contest=? AND team_id=?", (_cur(), team_id))
