@@ -15,6 +15,18 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.60.2",
+    date: "2026-12-27",
+    type: "patch",
+    title: "트리 제목은 팀원 누구나",
+    pages: ["/guild/tree-contest/team", "/guild/contests"],
+    features: [
+      { category: "길드 이벤트", items: [
+        "참가자 공간의 작품 제목을 팀장뿐 아니라 팀원 누구나 제출 마감 전까지 넣고 고칠 수 있습니다.",
+      ] },
+    ],
+  },
+  {
     version: "4.60.1",
     date: "2026-12-27",
     type: "patch",

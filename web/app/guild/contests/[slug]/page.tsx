@@ -243,10 +243,10 @@ function TeamPanel({ api, space, me, act }: { api: Api; space: ParticipantSpace;
 
       {f.image && (
         <div className="border-t border-edge/60 pt-3">
-          {team.is_leader && phase.submit_open ? (
+          {phase.submit_open ? (
             <div className="mb-3">
               <TitleField title={title} label="작품 제목 (선택)" save={(v) => act(() => api.setTitle(v))}
-                note={`이미지를 낸 뒤에도 ${fmtKst(settings.submit_deadline)}까지 고칠 수 있어요. 다른 팀에는 투표가 시작되면 보여요.`} />
+                note={`팀원 누구나 적을 수 있고, 이미지를 낸 뒤에도 ${fmtKst(settings.submit_deadline)}까지 고칠 수 있어요. 다른 팀에는 투표가 시작되면 보여요.`} />
             </div>
           ) : <WorkTitle title={team.title} className="text-sm text-maple mb-2" />}
           <div className="text-xs text-dim mb-2">팀 이미지 (팀당 1장 · {fmtKst(settings.submit_deadline)}까지)</div>

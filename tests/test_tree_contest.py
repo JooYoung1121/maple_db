@@ -362,7 +362,9 @@ def test_title_rules_and_visibility(conn):
 
     # 이미지를 낸 뒤에도 팀장은 마감 전까지 고친다
     assert tc.set_title(conn, 1, "  눈 오는\n 밤  ", DURING)["team"]["title"] == "눈 오는 밤"
-    assert err(tc.set_title, conn, 2, "팀원", DURING) == 403
+    assert tc.set_title(conn, 2, "팀원이 고침", DURING)["team"]["title"] == "팀원이 고침"  # 팀장이 아니어도
+    assert tc.my_status(conn, 1)["team"]["title"] == "팀원이 고침"
+    tc.set_title(conn, 1, "눈 오는 밤", DURING)
     assert err(tc.set_title, conn, 7, "팀 없음", DURING) in (400, 404)
     assert err(tc.set_title, conn, 99, "외부인", DURING) == 403
     assert err(tc.set_title, conn, 1, "가" * (tc.TITLE_MAX + 1), DURING) == 400

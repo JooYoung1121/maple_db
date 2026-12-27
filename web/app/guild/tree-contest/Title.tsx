@@ -9,7 +9,7 @@ export function WorkTitle({ title, className = "text-sm text-maple" }: { title?:
   return <span className={`block ${className} [overflow-wrap:anywhere]`}>「{title}」</span>;
 }
 
-/** 팀장 제목 칸의 상태. 저장된 값이 바뀌면(저장 · 새로고침) 칸도 맞춘다 */
+/** 제목 칸의 상태. 저장된 값이 바뀌면(저장 · 새로고침) 칸도 맞춘다 */
 export function useTitleDraft(saved = "") {
   const [draft, setDraft] = useState(saved);
   useEffect(() => { setDraft(saved); }, [saved]);

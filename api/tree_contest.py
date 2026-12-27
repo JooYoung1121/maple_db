@@ -708,15 +708,13 @@ def _clean_title(value) -> str:
 
 
 def set_title(conn, uid: Optional[int], title: str, now: Optional[datetime] = None) -> dict:
-    """작품 제목 — 이미지를 낸 뒤에도 제출 마감 전까지 팀장이 넣거나 고친다. 비우면 제목 없음."""
+    """작품 제목 — 이미지를 낸 뒤에도 제출 마감 전까지 팀원 누구나 넣거나 고친다. 비우면 제목 없음."""
     now = now or now_kst()
     settings, _ = _require_participant_ready(conn, uid, now)
     require_feature(settings, "image")
     team = _team_of(conn, uid)
     if not team:
         raise ContestError(404, "속한 팀이 없습니다.")
-    if team["leader_user_id"] != uid:
-        raise ContestError(403, "제목은 팀장이 적습니다.")
     conn.execute("UPDATE tree_contest_teams SET title=? WHERE id=?", (_clean_title(title), team["id"]))
     conn.commit()
     return my_status(conn, uid)
