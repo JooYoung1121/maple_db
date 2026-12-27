@@ -1,21 +1,18 @@
 "use client";
-import { formatDropRate } from "@/components/DropRateBadge";
 
 import PageGuide from "@/components/PageGuide";
 import { DROP_SEARCH_GUIDE } from "@/lib/pageGuides";
 import { useState, useEffect, useCallback } from "react";
 import { getItems, getItem } from "@/lib/api";
 import type { Item } from "@/lib/types";
-import DropRateBadge from "@/components/DropRateBadge";
+import { DropPatchNotes, DropRateGuide, DropRateValue, type DropRateInfo } from "@/components/DropRateBadge";
 import Link from "next/link";
 
-interface DropSource {
+interface DropSource extends DropRateInfo {
   mob_id: number;
   mob_name: string;
   mob_name_kr?: string | null;
   icon_url?: string | null;
-  drop_rate: number | null;
-  drop_rate_source?: string | null;
   spawn_maps?: {
     map_id: number;
     map_name: string;
@@ -180,6 +177,10 @@ export default function DropSearchPage() {
             </div>
           ) : (
             <div className="space-y-3">
+              <div>
+                <DropPatchNotes rows={dropSources} />
+                <DropRateGuide sources={dropSources.map((row) => row.drop_rate_source)} />
+              </div>
               {dropSources.map((mob) => (
                 <article key={mob.mob_id} className="pixel-card px-4 py-3">
                   <div className="flex items-center justify-between gap-3">
@@ -194,18 +195,9 @@ export default function DropSearchPage() {
                         <span className="text-[10px] text-dim">몬스터 ID {mob.mob_id}</span>
                       </span>
                     </Link>
-                    {mob.drop_rate !== null && (
-                      <span className={`text-sm font-mono px-2 py-1 rounded ${
-                        mob.drop_rate >= 0.1
-                          ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300"
-                          : mob.drop_rate >= 0.01
-                            ? "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300"
-                            : "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300"
-                      }`}>
-                        {formatDropRate(mob.drop_rate)}
-                      </span>
-                    )}
-                    <DropRateBadge source={mob.drop_rate_source} />
+                    <span className="flex max-w-[48%] flex-wrap items-center justify-end gap-1 text-right text-sm text-dim">
+                      <DropRateValue info={mob} />
+                    </span>
                   </div>
                   {(mob.spawn_maps || []).length > 0 ? (
                     <div className="mt-3 pt-3 border-t border-edge/60">

@@ -1,5 +1,4 @@
 "use client";
-import { formatDropRate, DropRateGuide } from "@/components/DropRateBadge";
 import EntityIcon from "@/components/EntityIcon";
 import OriginalBadge from "@/components/OriginalBadge";
 
@@ -18,16 +17,12 @@ import { toCategoryKr, toSubcategoryKr } from "@/lib/translations";
 import EntityCanonDiffPanel from "@/components/EntityCanonDiffPanel";
 import DatasetComparisonNotice from "@/components/DatasetComparisonNotice";
 import { getEntityCanonDiffs } from "@/lib/entityCanonDiffs";
-import DropRateBadge, { AltRateHint, UnverifiedBadge } from "@/components/DropRateBadge";
+import { DropPatchNotes, DropRateGuide, DropRateValue, UnverifiedBadge, type DropRateInfo } from "@/components/DropRateBadge";
 
-interface DroppedByMob {
+interface DroppedByMob extends DropRateInfo {
   mob_id: number;
   mob_name: string;
   mob_name_kr?: string | null;
-  drop_rate: number | null;
-  drop_rate_source?: string | null;
-  matip_rate?: number | null;
-  kibun_rate?: number | null;
   unverified?: number | boolean | null;
 }
 
@@ -105,10 +100,7 @@ export default function ItemDetailPage() {
 
       <div className="mt-6">
         <h2 className="font-pixel text-lg font-semibold mb-1 text-ink">{original ? "원작 드롭 몬스터" : "드롭 몬스터"}</h2>
-        {droppedBy.length > 0 &&
-          ((kr || "").endsWith("카드") || (item.name || "").endsWith("Card")) && (
-            <p className="text-[11px] text-dim mb-2">※ 몬스터 카드 드롭률은 7/31 패치로 메랜에서 전면 재조정 — 표기 수치(원작 기준)와 다를 수 있습니다</p>
-          )}
+        <DropPatchNotes rows={droppedBy} />
         <DropRateGuide sources={droppedBy.map((row) => row.drop_rate_source)} />
         {droppedBy.some((m) => m.unverified) && (
           <p className="text-[11px] text-dim mb-2">※ 점선 「미확인」 표시는 메팁 드롭 테이블에만 있는 연결입니다 — 메랜DB·블로그·실측 어디에도 없어 뒤쪽에 따로 둡니다</p>
@@ -123,13 +115,9 @@ export default function ItemDetailPage() {
               >
                 <EntityIcon type="mob" id={m.mob_id} />
                 <span className="min-w-0 flex-1 font-medium [overflow-wrap:anywhere]">{m.mob_name_kr || m.mob_name}<UnverifiedBadge unverified={m.unverified} /></span>
-                {(m.drop_rate != null || m.drop_rate_source) && (
-                  <span className="flex max-w-[42%] flex-wrap items-center justify-end gap-1 text-right text-sm text-dim">
-                    {m.drop_rate != null && formatDropRate(m.drop_rate)}
-                    <DropRateBadge source={m.drop_rate_source} />
-                    <AltRateHint rate={m.drop_rate} source={m.drop_rate_source} matipRate={m.matip_rate} kibunRate={m.kibun_rate} />
-                  </span>
-                )}
+                <span className="flex max-w-[48%] flex-wrap items-center justify-end gap-1 text-right text-sm text-dim">
+                  <DropRateValue info={m} />
+                </span>
               </Link>
             ))}
           </div>

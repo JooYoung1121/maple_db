@@ -1,5 +1,4 @@
 "use client";
-import { formatDropRate, DropRateGuide } from "@/components/DropRateBadge";
 import EntityIcon from "@/components/EntityIcon";
 import NeoTokyoLink from "@/components/NeoTokyoLink";
 
@@ -11,7 +10,7 @@ import type { Mob, MobDrop, MobSpawn } from "@/lib/types";
 import EntityCanonDiffPanel from "@/components/EntityCanonDiffPanel";
 import DatasetComparisonNotice from "@/components/DatasetComparisonNotice";
 import FieldEvidence from "@/components/FieldEvidence";
-import DropRateBadge, { AltRateHint, UnverifiedBadge } from "@/components/DropRateBadge";
+import { DropPatchNotes, DropRateGuide, DropRateValue, UnverifiedBadge } from "@/components/DropRateBadge";
 import { getEntityCanonDiffs } from "@/lib/entityCanonDiffs";
 import { requiredAccuracy } from "@/lib/damageFormula";
 import { toCategoryKr } from "@/lib/translations";
@@ -117,9 +116,7 @@ export default function MobDetailPage() {
         <div className="mt-6">
           <h2 className="font-pixel text-lg font-semibold mb-1">드롭 아이템</h2>
           <DropRateGuide sources={drops.map((row) => row.drop_rate_source)} />
-          {drops.some((d) => (d.name_kr || d.name || "").endsWith("카드")) && (
-            <p className="text-[11px] text-dim mb-2">※ 몬스터 카드 드롭률은 7/31 패치로 메랜에서 전면 재조정 — 표기 수치(원작 기준)와 다를 수 있습니다</p>
-          )}
+          <DropPatchNotes rows={drops} />
           {drops.some((d) => d.unverified) && (
             <p className="text-[11px] text-dim mb-2">※ 점선 「미확인」 표시는 메팁 드롭 테이블에만 있는 연결입니다 — 메랜DB·블로그·실측 어디에도 없어 뒤쪽에 따로 둡니다</p>
           )}
@@ -132,13 +129,9 @@ export default function MobDetailPage() {
                   {d.category && <span className="text-xs text-dim bg-surface2 px-1.5 py-0.5 rounded">{toCategoryKr(d.category)}</span>}
                   <UnverifiedBadge unverified={d.unverified} />
                 </div>
-                {(d.drop_rate != null || d.drop_rate_source) && (
-                  <span className="flex max-w-[42%] flex-wrap items-center justify-end gap-1 text-right text-sm text-dim">
-                    {d.drop_rate != null && formatDropRate(d.drop_rate)}
-                    <DropRateBadge source={d.drop_rate_source} />
-                    <AltRateHint rate={d.drop_rate} source={d.drop_rate_source} matipRate={d.matip_rate} kibunRate={d.kibun_rate} />
-                  </span>
-                )}
+                <span className="flex max-w-[48%] flex-wrap items-center justify-end gap-1 text-right text-sm text-dim">
+                  <DropRateValue info={d} />
+                </span>
               </Link>
             ))}
           </div>

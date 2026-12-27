@@ -141,8 +141,10 @@ export interface MobDrop {
   category?: string | null;
   drop_rate: number | null;
   drop_rate_source?: string | null;
-  matip_rate?: number | null;       // 메팁 드롭 테이블 값(대조용) — 표시값과 다를 때만 화면에 함께 표기
-  kibun_rate?: number | null;       // 메이플기분 블로그 값(척도 통일 전 표시값, 참고)
+  matip_rate?: number | null;       // 메팁 드롭 테이블 값(대조용)
+  rate_min?: number | null;         // 메랜DB와 메팁이 2배 넘게 다를 때의 범위
+  rate_max?: number | null;
+  patch_note?: { date: string; text: string; url: string } | null; // 패치로 바뀌었지만 새 수치가 미공개
   unverified?: number | boolean | null; // 메팁 드롭 테이블에만 있는 연결(메랜DB·블로그·실측 미확인)
 }
 
@@ -195,7 +197,14 @@ export interface MapDrop {
   category: string | null;
   icon_url: string | null;
   mob_ids: number[];
-  sources?: { mob_id: number; rate: number | null }[];
+  sources?: {
+    mob_id: number;
+    rate: number | null;
+    drop_rate_source?: string | null;
+    rate_min?: number | null;
+    rate_max?: number | null;
+    patch_note?: { date: string; text: string; url: string } | null;
+  }[];
   max_rate?: number | null;
   unverified?: boolean;             // 이 맵의 연결이 전부 메팁 단독이면 true
 }

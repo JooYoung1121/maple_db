@@ -26,6 +26,7 @@ from urllib.parse import quote, urlparse
 
 import httpx
 
+from api.drop_rates import RATE_COLUMNS, rate_text
 from api.routes.mapleland_reference import id_filter_sql
 from api.routes.ox_quiz import format_ox_reply, parse_ox_query
 from crawler.db import get_connection
@@ -908,7 +909,7 @@ def _drop_rows(conn, mob_id: int, equipment_only: bool = False):
         params.extend(sorted(EQUIPMENT_CATEGORIES))
     return conn.execute(
         f"""
-        SELECT i.id, i.category, md.drop_rate,
+        SELECT i.id, i.category, {RATE_COLUMNS},
                COALESCE(
                  (SELECT name_en FROM entity_names_en
                   WHERE entity_type='item' AND entity_id=i.id AND source='kms'
@@ -928,15 +929,7 @@ def _drop_rows(conn, mob_id: int, equipment_only: bool = False):
     ).fetchall()
 
 
-def _format_drop_rate(value: Any) -> str:
-    if value is None:
-        return "확률 미상"
-    percent = float(value) * 100
-    if percent >= 1:
-        return f"{percent:.2f}%"
-    if percent >= 0.01:
-        return f"{percent:.3f}%"
-    return f"{percent:.4f}%"
+DROP_RATE_FOOTNOTE = "※ 메랜은 확률을 공개하지 않아요. 괄호 안 자료의 참고값이에요."
 
 
 def _mob_drops_reply(
@@ -961,9 +954,10 @@ def _mob_drops_reply(
         f"{qualifier.strip() or '전체'} 드랍 **{len(rows)}종** 중 주요 항목이에요.",
     ]
     for row in rows[:8]:
-        lines.append(f"• {row['name_kr']} — {_format_drop_rate(row['drop_rate'])}")
+        lines.append(f"• {row['name_kr']} — {rate_text(dict(row), int(mob['id']), int(row['id']))}")
     if len(rows) > 8:
         lines.append(f"• 외 {len(rows) - 8}종")
+    lines.append(DROP_RATE_FOOTNOTE)
     lines.append(f"전체 보기: {_site()}/mobs/{mob['id']}")
     return "\n".join(lines)
 
@@ -979,8 +973,8 @@ def _mob_info_reply(mob) -> str:
 
 def _item_drop_sources_reply(conn, item) -> str:
     rows = conn.execute(
-        """
-        SELECT m.id, m.level, md.drop_rate,
+        f"""
+        SELECT m.id, m.level, {RATE_COLUMNS},
                COALESCE(
                  (SELECT name_en FROM entity_names_en
                   WHERE entity_type='mob' AND entity_id=m.id AND source='kms'
@@ -1006,8 +1000,9 @@ def _item_drop_sources_reply(conn, item) -> str:
     lines = [f"🗡️ **{item['name_kr']}** 드랍 몬스터"]
     for row in rows:
         lines.append(
-            f"• {row['name_kr']} (Lv.{row['level']}) — {_format_drop_rate(row['drop_rate'])}"
+            f"• {row['name_kr']} (Lv.{row['level']}) — {rate_text(dict(row), int(row['id']), int(item['id']))}"
         )
+    lines.append(DROP_RATE_FOOTNOTE)
     lines.append(f"아이템 상세: {_site()}/items/{item['id']}")
     return "\n".join(lines)
 

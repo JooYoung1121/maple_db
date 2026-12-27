@@ -9,6 +9,7 @@ import json
 
 from fastapi import APIRouter, HTTPException, Query
 
+from api.drop_rates import RATE_COLUMNS, rate_text
 from crawler.db import get_connection
 from api.routes.mapleland_reference import id_filter_sql, mapleland_name_kr_map
 
@@ -253,15 +254,14 @@ def brain_expand(type: str = Query(pattern="^(map|mob|item|quest)$"), id: int = 
             items_filter = id_filter_sql("i.id", "items")
             extra = f"AND {items_filter}" if items_filter else ""
             rows = conn.execute(
-                f"""SELECT i.id, i.icon_url, d.drop_rate
-                    FROM mob_drops d JOIN items i ON i.id = d.item_id
-                    WHERE d.mob_id = ? {extra}
-                    ORDER BY d.drop_rate IS NULL, d.drop_rate DESC""",
+                f"""SELECT i.id, i.icon_url, {RATE_COLUMNS}
+                    FROM mob_drops md JOIN items i ON i.id = md.item_id
+                    WHERE md.mob_id = ? {extra}
+                    ORDER BY md.drop_rate IS NULL, md.drop_rate DESC""",
                 [id],
             ).fetchall()
             for r in rows:
-                rate = r["drop_rate"]
-                rate_txt = (f"{rate * 100:.2f}%" if rate < 0.1 else f"{rate * 100:.0f}%") if rate else "확률 미상"
+                rate_txt = rate_text(dict(r), id, r["id"])
                 label = _kr(conn, "item", r["id"]) or str(r["id"])
                 icon = _mastery_book_icon(conn, label) or r["icon_url"]
                 nodes.append({
@@ -292,15 +292,14 @@ def brain_expand(type: str = Query(pattern="^(map|mob|item|quest)$"), id: int = 
             mobs_filter = id_filter_sql("m.id", "mobs")
             extra = f"AND {mobs_filter}" if mobs_filter else ""
             rows = conn.execute(
-                f"""SELECT m.id, m.level, m.icon_url, d.drop_rate
-                    FROM mob_drops d JOIN mobs m ON m.id = d.mob_id
-                    WHERE d.item_id = ? AND m.id < 9000000 AND COALESCE(m.is_hidden,0)=0 {extra}
-                    ORDER BY d.drop_rate IS NULL, d.drop_rate DESC""",
+                f"""SELECT m.id, m.level, m.icon_url, {RATE_COLUMNS}
+                    FROM mob_drops md JOIN mobs m ON m.id = md.mob_id
+                    WHERE md.item_id = ? AND m.id < 9000000 AND COALESCE(m.is_hidden,0)=0 {extra}
+                    ORDER BY md.drop_rate IS NULL, md.drop_rate DESC""",
                 [id],
             ).fetchall()
             for r in rows:
-                rate = r["drop_rate"]
-                rate_txt = (f"{rate * 100:.2f}%" if rate < 0.1 else f"{rate * 100:.0f}%") if rate else "확률 미상"
+                rate_txt = rate_text(dict(r), r["id"], id)
                 nodes.append({
                     "id": f"mob:{r['id']}", "type": "mob", "entity_id": r["id"],
                     "label": _kr(conn, "mob", r["id"]) or str(r["id"]),
