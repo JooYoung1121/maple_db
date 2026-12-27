@@ -172,7 +172,7 @@ export default function FortunePage() {
                 onClick={() => setJob(j.key)}
                 className={`py-3 text-sm font-bold border-2 transition-all font-pixel ${
                   job === j.key
-                    ? "bg-maple text-white border-maple scale-105"
+                    ? "bg-maple text-bg border-maple scale-105"
                     : "bg-surface text-dim border-edge hover:border-maple"
                 }`}
               >
@@ -252,7 +252,7 @@ export default function FortunePage() {
               onClick={() => setActiveTab("maple")}
               className={`flex-1 py-2.5 text-sm font-bold transition-colors font-pixel ${
                 activeTab === "maple"
-                  ? "bg-maple text-white"
+                  ? "bg-maple text-bg"
                   : "bg-surface text-dim hover:text-maple"
               }`}
             >
@@ -262,7 +262,7 @@ export default function FortunePage() {
               onClick={() => setActiveTab("real")}
               className={`flex-1 py-2.5 text-sm font-bold transition-colors font-pixel ${
                 activeTab === "real"
-                  ? "bg-maple text-white"
+                  ? "bg-maple text-bg"
                   : "bg-surface text-dim hover:text-maple"
               }`}
             >

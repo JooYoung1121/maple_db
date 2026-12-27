@@ -116,7 +116,7 @@ function OxQuizContent() {
             <div className="min-w-0 flex-1">
               <p className="text-ink font-medium break-keep">
                 {it.basis === "observed" && (
-                  <span className="mr-1.5 px-1.5 py-0.5 text-[11px] font-pixel bg-maple text-white align-middle">🆕 메랜 {it.seen?.slice(5).replace("-", "/")} 출제</span>
+                  <span className="mr-1.5 px-1.5 py-0.5 text-[11px] font-pixel bg-maple text-bg align-middle">🆕 메랜 {it.seen?.slice(5).replace("-", "/")} 출제</span>
                 )}
                 {it.basis === "translated" && (
                   <span className="mr-1.5 px-1.5 py-0.5 text-[11px] font-pixel bg-surface2 text-dim align-middle" title="원작 데이터 중국판을 한국어로 옮긴 문장 — 실제 출제 문구와 다를 수 있어요">번역문</span>

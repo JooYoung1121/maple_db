@@ -1,5 +1,6 @@
 "use client";
 
+import EntityIcon from "@/components/EntityIcon";
 import PageGuide from "@/components/PageGuide";
 import { PAGE_GUIDES } from "@/lib/pageGuides";
 import { useCallback, useEffect, useState } from "react";
@@ -60,8 +61,8 @@ export default function HighLowPage() {
               return (
                 <button key={mob.id} onClick={() => choose(mob.id)} disabled={picked !== null}
                   className={`pixel-card p-4 sm:p-7 min-w-0 hover:border-maple transition-all ${correct ? "border-green-500 bg-green-500/10" : wrong ? "border-red-500 bg-red-500/10" : ""}`}>
-                  <img src={mob.icon_url} alt="" className="w-20 h-20 sm:w-28 sm:h-28 mx-auto object-contain [image-rendering:pixelated]" />
-                  <strong className="block mt-3 text-sm sm:text-lg truncate">{mob.name}</strong>
+                  <span className="flex justify-center"><EntityIcon type="mob" id={mob.id} size={80} /></span>
+                  <strong className="block mt-3 text-sm sm:text-lg [overflow-wrap:anywhere]">{mob.name}</strong>
                   <span className="block text-xs text-dim mt-1">Lv.{mob.level}</span>
                   {picked !== null && <span className={`block font-pixel mt-3 text-sm ${correct ? "text-green-500" : "text-dim"}`}>{METRIC_LABEL[round.metric]} {value(mob)}</span>}
                 </button>

@@ -1,5 +1,6 @@
 "use client";
 
+import EntityIcon from "@/components/EntityIcon";
 import PageGuide from "@/components/PageGuide";
 import { PAGE_GUIDES } from "@/lib/pageGuides";
 import { useCallback, useEffect, useState } from "react";
@@ -33,7 +34,7 @@ export default function DropChainPage() {
         <div className="pixel-panel p-4 sm:p-6">
           <div className="grid lg:grid-cols-[220px_1fr_1fr] gap-4 items-stretch">
             <div className="pixel-card p-5 flex lg:flex-col items-center justify-center gap-3 text-center border-maple">
-              <img src={round.mob.icon_url} alt="" className="w-24 h-24 object-contain [image-rendering:pixelated]" /><div><span className="text-xs text-dim font-pixel">MONSTER</span><strong className="block mt-1">{round.mob.name}</strong></div>
+              <EntityIcon type="mob" id={round.mob.id} size={96} /><div><span className="text-xs text-dim font-pixel">MONSTER</span><strong className="block mt-1">{round.mob.name}</strong></div>
             </div>
             <div className="border-2 border-edge p-3">
               <h2 className="font-pixel text-xs mb-3"><span className="text-maple">1</span> 어떤 아이템을 드랍할까?</h2>

@@ -1,5 +1,6 @@
 "use client";
 
+import EntityIcon from "@/components/EntityIcon";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "";
@@ -199,13 +200,13 @@ export default function FieldBossPage() {
             onClick={() => selectBoss(b.id)}
             className={`flex items-center gap-1.5 px-2.5 py-1.5 border-2 text-sm transition-colors ${
               b.id === selected
-                ? "border-maple bg-maple text-white"
+                ? "border-maple bg-maple text-bg"
                 : "border-edge bg-surface2 text-ink hover:border-maple"
             }`}
           >
-            {b.icon_url && <img src={b.icon_url} alt="" className="w-5 h-5 object-contain" />}
+            <EntityIcon type="mob" id={b.id} size={20} />
             <span className="font-pixel text-xs">{b.name}</span>
-            {b.level ? <span className={`text-[10px] ${b.id === selected ? "text-white/80" : "text-dim"}`}>Lv{b.level}</span> : null}
+            {b.level ? <span className={`text-[10px] ${b.id === selected ? "text-bg" : "text-dim"}`}>Lv{b.level}</span> : null}
           </button>
         ))}
       </div>
@@ -213,7 +214,7 @@ export default function FieldBossPage() {
       {boss && (
         <div className="pixel-panel p-3 mb-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
           <div className="flex items-center gap-2">
-            {boss.icon_url && <img src={boss.icon_url} alt={boss.name} className="w-9 h-9 object-contain" />}
+            <EntityIcon type="mob" id={boss.id} size={36} />
             <div>
               <div className="font-pixel text-sm text-ink">{boss.name}</div>
               <div className="text-[11px] text-dim">

@@ -8,14 +8,16 @@ import DataTable, { Column } from "@/components/DataTable";
 import Pagination from "@/components/Pagination";
 import FilterPanel, { FilterDef } from "@/components/FilterPanel";
 import { useQueryState } from "@/lib/useQueryState";
-import { entityIconUrl, hideIconOnError } from "@/lib/icons";
+import Link from "next/link";
+import EntityIcon from "@/components/EntityIcon";
+import CatalogLoading from "@/components/CatalogLoading";
 
 interface BossRow extends Boss {
   name_kr?: string | null;
 }
 
 const columns: Column<BossRow>[] = [
-  { key: "icon", label: "", render: (r) => <img src={entityIconUrl("mob", r.id)} alt="" className="w-10 h-10 object-contain [image-rendering:pixelated]" loading="lazy" onError={hideIconOnError} /> },
+  { key: "icon", label: "", render: (r) => <EntityIcon type="mob" id={r.id} size={40} /> },
   { key: "name", label: "이름", render: (r) => r.name_kr ? <><span>{r.name_kr}</span> <span className="text-dim text-xs">({r.name})</span></> : r.name },
   { key: "level", label: "레벨", render: (r) => r.level ?? "미공개" },
   { key: "hp", label: "HP", render: (r) => r.hp == null ? "미확인" : r.hp.toLocaleString() },
@@ -36,15 +38,20 @@ function BossesPageContent() {
   const [bosses, setBosses] = useState<BossRow[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
   const perPage = 30;
 
   useEffect(() => {
+    let cancelled = false;
+    setFailed(false);
     setLoading(true);
     getBosses({ page, per_page: perPage, ...filterValues })
-      .then((d) => { setBosses(d.bosses); setTotal(d.total); })
-      .catch(() => setBosses([]))
-      .finally(() => setLoading(false));
-  }, [page, filterValues]);
+      .then((d) => { if (!cancelled) { setBosses(d.bosses); setTotal(d.total); } })
+      .catch(() => { if (!cancelled) setFailed(true); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [page, filterValues, retry]);
 
   return (
     <div>
@@ -54,11 +61,36 @@ function BossesPageContent() {
       <FilterPanel filters={filters} values={filterValues} onChange={setFilterValues} />
       <div className="mt-4">
         {loading ? (
-          <div className="text-center py-12 text-dim">로딩 중...</div>
+          <CatalogLoading />
+        ) : failed ? (
+          <div role="alert" className="pixel-panel text-center p-6">
+            <p>보스 목록을 불러오지 못했습니다.</p>
+            <button className="mt-2 min-h-11 text-maple" onClick={() => setRetry((n) => n + 1)}>다시 시도</button>
+          </div>
         ) : (
           <>
             <p className="text-sm text-dim mb-2">총 {total.toLocaleString()}건</p>
-            <DataTable columns={columns} data={bosses} onRowClick={(row) => router.push(`/mobs/${row.id}`)} />
+            {bosses.length > 0 && (
+              <ul className="pixel-panel divide-y divide-edge/50 lg:hidden">
+                {bosses.map((boss) => (
+                  <li key={boss.id}>
+                    <Link href={`/mobs/${boss.id}`} className="flex items-center gap-3 p-3 hover:bg-surface2">
+                      <EntityIcon type="mob" id={boss.id} size={48} />
+                      <div className="min-w-0 space-y-1 text-xs text-dim [overflow-wrap:anywhere]">
+                        <p className="text-maple">Lv. {boss.level ?? "미공개"}</p>
+                        <strong className="block text-base text-ink">{boss.name_kr || boss.name}</strong>
+                        <p>HP {boss.hp?.toLocaleString() ?? "미확인"} · 드롭 {boss.drop_count ?? 0}종</p>
+                        {boss.spawn_map && <p>{boss.spawn_map}</p>}
+                        {boss.spawn_time && <p>젠타임 {boss.spawn_time}</p>}
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className={bosses.length ? "hidden lg:block" : ""}>
+              <DataTable columns={columns} data={bosses} onRowClick={(row) => router.push(`/mobs/${row.id}`)} />
+            </div>
             <Pagination page={page} totalPages={Math.ceil(total / perPage)} onChange={setPage} />
           </>
         )}
@@ -69,7 +101,7 @@ function BossesPageContent() {
 
 export default function BossesPage() {
   return (
-    <Suspense fallback={<div className="text-center py-12 text-dim">로딩 중...</div>}>
+    <Suspense fallback={<CatalogLoading />}>
       <BossesPageContent />
     </Suspense>
   );

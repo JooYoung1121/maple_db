@@ -6,7 +6,7 @@ import { TITLE_MAX } from "@/lib/treeContest";
 /** 작품 제목 표시 — 제목이 없거나 아직 볼 수 없으면 아무것도 그리지 않는다 */
 export function WorkTitle({ title, className = "text-sm text-maple" }: { title?: string; className?: string }) {
   if (!title) return null;
-  return <div className={`${className} [overflow-wrap:anywhere]`}>「{title}」</div>;
+  return <span className={`block ${className} [overflow-wrap:anywhere]`}>「{title}」</span>;
 }
 
 /** 팀장 제목 칸의 상태. 저장된 값이 바뀌면(저장 · 새로고침) 칸도 맞춘다 */

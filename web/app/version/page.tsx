@@ -30,13 +30,13 @@ const TYPE_LABEL: Record<"major" | "minor" | "patch", string> = {
 
 export default function VersionPage() {
   return (
-    <div className="max-w-4xl mx-auto px-4 py-10 space-y-8">
+    <div className="max-w-4xl mx-auto sm:px-4 sm:py-10 space-y-8">
       {/* Header */}
       <div className="text-center space-y-3">
-        <span className="inline-block bg-maple text-ink text-2xl font-bold px-6 py-2 rounded-full tracking-wide font-pixel">
+        <span className="inline-block bg-maple text-bg text-2xl font-bold px-6 py-2 rounded-full tracking-wide font-pixel">
           v{VERSION}
         </span>
-        <h1 className="text-3xl font-bold text-ink font-pixel">버전 정보 / 변경 이력</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold text-ink font-pixel">버전 정보 / 변경 이력</h1>
         <p className="text-dim text-sm">추억길드 전용 메랜 정보 사이트</p>
       </div>
 
@@ -66,7 +66,7 @@ export default function VersionPage() {
             </div>
 
             {/* Card */}
-            <div className="pixel-panel p-5 mb-6 flex-1 space-y-4">
+            <div className="pixel-panel min-w-0 p-3 sm:p-5 mb-6 flex-1 space-y-4 [overflow-wrap:anywhere]">
               {/* Version header */}
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-lg font-bold text-ink font-pixel">v{entry.version}</span>

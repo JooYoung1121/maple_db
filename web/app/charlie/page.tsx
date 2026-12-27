@@ -1,5 +1,6 @@
 "use client";
 
+import EntityIcon from "@/components/EntityIcon";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
@@ -14,7 +15,6 @@ import {
 } from "@/lib/charlieExchange";
 
 
-const icon = (id: number) => `https://maplestory.io/api/gms/92/item/${id}/icon`;
 
 function fmtMeso(n: number): string {
   if (!Number.isFinite(n)) return "-";
@@ -131,9 +131,9 @@ export default function CharliePage() {
             <div key={m.itemId} className="pixel-card">
               <button onClick={() => setOpen(isOpen ? null : m.itemId)} className="w-full text-left p-3">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <img src={icon(m.itemId)} alt="" className="w-7 h-7 object-contain shrink-0" />
+                  <EntityIcon type="item" id={m.itemId} size={28} />
                   <span className="font-medium text-ink">{m.name}</span>
-                  {m.hasMeasured && <span className="font-pixel text-[10px] px-1 py-0.5 bg-maple text-white">★ 실측</span>}
+                  {m.hasMeasured && <span className="font-pixel text-[10px] px-1 py-0.5 bg-maple text-bg">★ 실측</span>}
                   <span className="ml-auto flex items-center gap-3 text-xs">
                     <span className="text-dim hidden sm:inline">
                       비용 {cost != null ? fmtMeso(cost) : "시세없음"}
@@ -187,7 +187,7 @@ export default function CharliePage() {
                           <tr key={i} className="border-b border-edge/30">
                             <td className="px-2 py-1.5">
                               <span className="flex items-center gap-1.5">
-                                {rw.itemId && <img src={icon(rw.itemId)} alt="" className="w-5 h-5 object-contain" />}
+                                {rw.itemId && <EntityIcon type="item" id={rw.itemId} size={20} />}
                                 {rw.itemId ? (
                                   <Link href={`/items/${rw.itemId}`} className="text-ink hover:text-maple">{rw.name}</Link>
                                 ) : (

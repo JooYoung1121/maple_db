@@ -15,6 +15,24 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.60.1",
+    date: "2026-12-27",
+    type: "patch",
+    title: "모바일 계산기 · 도감 이미지 · 다크 모드 가독성 개선",
+    pages: ["/bosses", "/codi", "/damage", "/version", "/maps", "/medals", "/gear-sim", "/skill-sim", "/quests", "/guild/tree-contest"],
+    features: [
+      { category: "화면", items: [
+        "작은 화면에서 스공 계산기와 변경 이력이 옆으로 밀리던 문제를 고치고 어두운 테마의 선택 표시를 다듬었습니다.",
+        "퀘스트 안내가 검색 조건을 가리지 않게 하고 트리 결과에 긴 제목과 팀원 이름을 줄바꿈했습니다.",
+      ] },
+      { category: "도감과 시뮬레이터", items: [
+        "보스 목록에 모바일 카드를 추가하고 코디 미리보기에 재시도 버튼을 넣었습니다.",
+        "훈장 안내의 첫 화면 오류를 고치고 도감 로딩 표시와 아이콘 대체 표시를 통일했습니다.",
+        "큰 맵 이미지를 읽지 못하면 미니맵을 표시합니다. 장비 선택창과 스킬 조작 버튼도 개선했습니다.",
+      ] },
+    ],
+  },
+  {
     version: "4.60.0",
     date: "2026-12-26",
     type: "minor",

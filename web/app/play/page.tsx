@@ -200,7 +200,7 @@ function DiceTab({ onResult }: { onResult: (participants: string[], winner: stri
           <div className="flex gap-2">
             {[1, 2, 3, 4, 5, 6].map((n) => (
               <button key={n} onClick={() => setDiceCount(n)}
-                className={`w-10 h-10 text-sm font-bold border-2 transition-colors ${diceCount === n ? "bg-maple text-white border-maple" : "bg-surface2 text-dim border-edge hover:border-maple"}`}>
+                className={`w-10 h-10 text-sm font-bold border-2 transition-colors ${diceCount === n ? "bg-maple text-bg border-maple" : "bg-surface2 text-dim border-edge hover:border-maple"}`}>
                 {n}
               </button>
             ))}

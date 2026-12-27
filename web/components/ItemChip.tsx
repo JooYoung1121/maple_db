@@ -1,11 +1,13 @@
+import EntityIcon from "@/components/EntityIcon";
+import { entityIconUrl } from "@/lib/icons";
 import Link from "next/link";
 
 /**
  * 아이템 아이콘 칩 — 가이드 페이지 어디서나 실제 인게임 아이콘 + 상세 링크로 표시.
- * 아이콘은 maplestory.io GMS v92 핫링크 (items.icon_url과 동일 패턴, 무료 공개 API).
+ * 아이콘은 도감과 같은 프록시를 사용한다.
  */
 export function itemIcon(id: number): string {
-  return `https://maplestory.io/api/gms/92/item/${id}/icon`;
+  return entityIconUrl("item", id);
 }
 
 export default function ItemChip({
@@ -25,11 +27,10 @@ export default function ItemChip({
   size?: "sm" | "md";
   link?: boolean;
 }) {
-  const iconCls = size === "sm" ? "w-5 h-5" : "w-7 h-7";
   const body = (
     <span className={`inline-flex items-center gap-1.5 align-middle ${link ? "group" : ""}`}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={itemIcon(id)} alt="" className={`${iconCls} object-contain shrink-0`} loading="lazy" />
+
+      <EntityIcon type="item" id={id} size={size === "sm" ? 20 : 28} />
       <span className={`${size === "sm" ? "text-xs" : "text-sm"} text-ink ${link ? "group-hover:text-maple" : ""}`}>
         {name}
         {qty !== undefined && <span className="text-dim"> ×{qty}</span>}

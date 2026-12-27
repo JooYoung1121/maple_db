@@ -218,7 +218,7 @@ function TableTab() {
             }}
             className={`px-3 py-1.5 text-xs font-medium transition-colors font-pixel ${
               rangeStart === r.start && !search
-                ? "bg-maple text-white"
+                ? "bg-maple text-bg"
                 : "bg-surface2 text-dim hover:text-maple"
             }`}
           >

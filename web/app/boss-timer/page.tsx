@@ -452,7 +452,7 @@ function TimerCard({
           onClick={onStart}
           onContextMenu={(e) => { e.preventDefault(); onStop(); }}
           className={`w-16 shrink-0 font-pixel text-[13px] transition-colors border-l-2 border-edge ${
-            expired ? "bg-red-500 text-white hover:bg-red-600" : "bg-maple text-white hover:brightness-110"
+            expired ? "bg-red-500 text-white hover:bg-red-600" : "bg-maple text-bg hover:brightness-110"
           }`}
           title={expired ? "다시 시작 (우클릭: 초기 상태로)" : "시작"}
         >

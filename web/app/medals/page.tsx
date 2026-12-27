@@ -1,5 +1,6 @@
 "use client";
 
+import EntityIcon from "@/components/EntityIcon";
 import { useState } from "react";
 import Link from "next/link";
 import CanonDiffInfo from "@/components/CanonDiffInfo";
@@ -118,10 +119,12 @@ function MedalCard({ m }: { m: Medal }) {
   const content = (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={iconUrl(m.id, m.iconVersion)} alt="" className="w-9 h-9 object-contain shrink-0" loading="lazy" />
+      {m.iconVersion ? (
+        <img src={iconUrl(m.id, m.iconVersion)} alt="" className="w-9 h-9 object-contain shrink-0" loading="lazy" />
+      ) : <EntityIcon type="item" id={m.id} size={36} />}
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline gap-2">
-          <span className="text-sm font-semibold truncate">{m.name}</span>
+          <span className="text-sm font-semibold [overflow-wrap:anywhere]">{m.name}</span>
           {m.level > 0 && <span className="text-[11px] text-dim shrink-0">Lv.{m.level}</span>}
         </span>
         <span className="block text-xs text-skill">{m.stats}</span>
@@ -144,11 +147,11 @@ export default function MedalsPage() {
   return (
     <div className="max-w-4xl mx-auto">
       <h1 className="font-pixel text-2xl font-bold mb-1">🎖️ 훈장 가이드</h1>
-      <p className="text-sm text-dim mb-4">
+      <div className="text-sm text-dim mb-4">
         캐릭터 이름 아래에 표시되는 장착형 훈장 — 획득 조건과 스탯 정리.
         탐험가 훈장 스탯은 <span className="text-maple">메이플랜드 정상화 수치</span>(원작보다 하향)를 반영했습니다.{" "}
         <CanonDiffInfo entry={CANON_DIFFS["medals.explorer-stats"]} />
-      </p>
+      </div>
 
       {/* 탐험가 트리 */}
       <section className="mb-8">

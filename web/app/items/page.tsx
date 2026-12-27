@@ -1,4 +1,5 @@
 "use client";
+import CatalogLoading from "@/components/CatalogLoading";
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -455,7 +456,7 @@ function ItemsPageContent() {
       </dialog>
       <div className="mt-3" aria-live="polite" aria-busy={loading}>
         {loading ? (
-          <p className="py-12 text-center text-dim">장비를 불러오는 중...</p>
+          <CatalogLoading />
         ) : error ? (
           <div className="pixel-panel p-8 text-center">
             <p>아이템을 불러오지 못했습니다.</p>
@@ -555,7 +556,7 @@ function ItemsPageContent() {
 export default function ItemsPage() {
   return (
     <Suspense
-      fallback={<div className="py-12 text-center text-dim">로딩 중...</div>}
+      fallback={<CatalogLoading />}
     >
       <ItemsPageContent />
     </Suspense>

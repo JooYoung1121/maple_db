@@ -1,3 +1,4 @@
+import EntityIcon from "@/components/EntityIcon";
 import Link from "next/link";
 import ItemChip from "@/components/ItemChip";
 
@@ -138,7 +139,7 @@ export default function WeddingPage() {
           {WEDDING_RINGS.map((r) => (
             <div key={r.id} className="pixel-card p-3 text-center space-y-1">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`https://maplestory.io/api/gms/92/item/${r.id}/icon`} alt={r.name} className="w-10 h-10 object-contain mx-auto [image-rendering:pixelated]" />
+              <span className="flex justify-center"><EntityIcon type="item" id={r.id} size={40} /></span>
               <div className="text-sm font-medium text-ink">{r.name} <span className="text-[10px] text-dim">3캐럿</span></div>
               <div className="text-xs text-maple">올스탯 +3 · {r.unique}</div>
               <div className="text-[10px] text-dim">착용 Lv.{r.reqLev} · 고유 아이템 · 교환 불가</div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { entityIconUrl } from "@/lib/icons";
 import PageGuide from "@/components/PageGuide";
 import { PAGE_GUIDES } from "@/lib/pageGuides";
 import { useEffect, useMemo, useState } from "react";
@@ -16,7 +17,7 @@ const BRACKETS: [number, number, string][] = [
 const JOB_FILTERS = ["전체", "전사", "마법사", "궁수", "도적", "해적"];
 
 function itemIcon(id: number | null) {
-  return id ? `https://maplestory.io/api/gms/92/item/${id}/icon` : null;
+  return id ? entityIconUrl("item", id) : null;
 }
 
 function fmtNum(n: number) {

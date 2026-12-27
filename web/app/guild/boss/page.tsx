@@ -289,10 +289,10 @@ function CooldownTab() {
   return (
     <div className="space-y-4">
       {/* 보스별 쿨 규칙 안내 */}
-      <div className="bg-blue-50 border-2 border-blue-200 p-4 space-y-1">
-        <p className="text-xs font-semibold text-blue-700 mb-1">보스별 쿨타임 규칙</p>
+      <div className="bg-surface2 border-2 border-edge p-4 space-y-1">
+        <p className="text-xs font-semibold text-maple mb-1">보스별 쿨타임 규칙</p>
         {BOSSES.map((b) => (
-          <p key={b.name} className="text-xs text-blue-600">
+          <p key={b.name} className="text-xs text-ink">
             <span className="font-medium">{b.name}</span>: {b.note}
           </p>
         ))}
@@ -305,7 +305,7 @@ function CooldownTab() {
             key={b}
             onClick={() => setFilter(b)}
             className={`px-3 py-1.5 text-xs font-medium transition-colors font-pixel ${
-              filter === b ? "bg-maple text-white" : "bg-surface2 text-dim hover:text-maple"
+              filter === b ? "bg-maple text-bg" : "bg-surface2 text-dim hover:text-maple"
             }`}
           >
             {b}
@@ -757,7 +757,7 @@ function DropsTab() {
             key={b}
             onClick={() => setFilter(b)}
             className={`px-3 py-1.5 text-xs font-medium transition-colors font-pixel ${
-              filter === b ? "bg-maple text-white" : "bg-surface2 text-dim hover:text-maple"
+              filter === b ? "bg-maple text-bg" : "bg-surface2 text-dim hover:text-maple"
             }`}
           >
             {b}

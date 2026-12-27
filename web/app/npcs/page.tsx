@@ -1,4 +1,5 @@
 "use client";
+import CatalogLoading from "@/components/CatalogLoading";
 
 import { Suspense, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -55,7 +56,7 @@ function NpcsPageContent() {
       <FilterPanel filters={filters} values={filterValues} onChange={setFilterValues} />
       <div className="mt-4">
         {loading ? (
-          <div className="text-center py-12 text-dim">로딩 중...</div>
+          <CatalogLoading />
         ) : error ? (
           <div role="alert" className="pixel-panel p-8 text-center"><p>목록을 불러오지 못했습니다.</p><button onClick={() => setRetry((v) => v + 1)} className="mt-3 text-maple">다시 시도</button></div>
         ) : (
@@ -90,7 +91,7 @@ function NpcsPageContent() {
 
 export default function NpcsPage() {
   return (
-    <Suspense fallback={<div className="text-center py-12 text-dim">로딩 중...</div>}>
+    <Suspense fallback={<CatalogLoading />}>
       <NpcsPageContent />
     </Suspense>
   );
