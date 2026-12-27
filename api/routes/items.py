@@ -5,6 +5,7 @@ import json
 from fastapi import APIRouter, Query, HTTPException
 from typing import Optional
 
+from api.drop_rates import RATE_COLUMNS, annotate
 from crawler.db import get_connection
 from crawler.catalog_data import equipment_notes
 from api.routes.mapleland_reference import id_filter_sql, require_mapleland_id
@@ -322,14 +323,9 @@ def get_item(item_id: int, original: bool = False):
             drop_conditions.append(mob_filter)
         drop_rows = conn.execute(
             f"""
-            SELECT m.id as mob_id, m.name as mob_name, m.level, m.is_boss, m.icon_url, md.drop_rate,
-                   COALESCE(md.drop_rate_source, md.list_source) AS drop_rate_source,
+            SELECT m.id as mob_id, m.name as mob_name, m.level, m.is_boss, m.icon_url, {RATE_COLUMNS},
                    (SELECT name_en FROM entity_names_en
                     WHERE entity_type='mob' AND entity_id=m.id AND source='kms') as mob_name_kr,
-                   (SELECT s.rate FROM mob_drop_sources s WHERE s.mob_id = md.mob_id AND s.item_id = md.item_id AND s.source = 'matip'
-                      AND s.rate > 0 AND s.rate <= 1) AS matip_rate,
-                   (SELECT s.rate FROM mob_drop_sources s WHERE s.mob_id = md.mob_id AND s.item_id = md.item_id AND s.source = 'maplekibun'
-                      AND s.rate > 0 AND s.rate <= 1) AS kibun_rate,
                    (md.list_source = 'matip') AS unverified
             FROM mob_drops md
             JOIN mobs m ON m.id = md.mob_id
@@ -338,7 +334,7 @@ def get_item(item_id: int, original: bool = False):
             """,
             (item_id,),
         ).fetchall()
-        dropped_by = [dict(r) for r in drop_rows]
+        dropped_by = [annotate(dict(r), r["mob_id"], item_id) for r in drop_rows]
         mob_ids = [mob["mob_id"] for mob in dropped_by]
         spawn_map: dict[int, list[dict]] = {mob_id: [] for mob_id in mob_ids}
         if mob_ids:

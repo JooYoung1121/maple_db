@@ -15,6 +15,22 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.60.3",
+    date: "2026-12-27",
+    type: "patch",
+    title: "드롭 확률 전체 점검",
+    pages: ["/mobs", "/items", "/maps", "/drop-search"],
+    features: [
+      { category: "드롭 확률", items: [
+        "실제보다 수십 배 높게 보이던 옛 블로그 기준 확률을 내리고 확률 미상으로 바꿨습니다. 드롭 목록은 그대로입니다.",
+        "두 자료의 확률이 2배 넘게 다르면 한쪽 숫자 대신 범위로 보여줍니다.",
+        "공식 패치로 드롭률이 바뀐 항목에 패치로 변경됨 표시와 공지 링크를 붙였습니다. 새 수치는 공개되지 않았습니다.",
+        "0.01%보다 낮은 확률이 0.00%나 0.01%로 뭉뚱그려 보이던 문제를 고쳤습니다.",
+        "맵 화면 · 드랍 검색 · 챗봇에서도 확률의 출처를 함께 보여줍니다.",
+      ] },
+    ],
+  },
+  {
     version: "4.60.2",
     date: "2026-12-27",
     type: "patch",

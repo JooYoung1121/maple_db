@@ -3,6 +3,7 @@ from fastapi import APIRouter, Query, HTTPException
 from typing import Optional
 import json
 
+from api.drop_rates import RATE_COLUMNS, annotate
 from crawler.db import get_connection
 from api.routes.mapleland_reference import (
     id_filter_sql,
@@ -289,7 +290,7 @@ def get_map(map_id: int):
                 f"""SELECT i.id as item_id, i.name as item_name, i.category, i.icon_url,
                            (SELECT name_en FROM entity_names_en
                             WHERE entity_type='item' AND entity_id=i.id AND source='kms') as item_name_kr,
-                           md.mob_id, md.drop_rate, (md.list_source = 'matip') AS unverified
+                           md.mob_id, {RATE_COLUMNS}, (md.list_source = 'matip') AS unverified
                     FROM mob_drops md
                     JOIN items i ON i.id = md.item_id
                     WHERE md.mob_id IN ({mob_ph}){item_cond}
@@ -310,7 +311,9 @@ def get_map(map_id: int):
                 if not r["unverified"]:
                     it["unverified"] = False
                 it["mob_ids"].append(r["mob_id"])
-                it["sources"].append({"mob_id": r["mob_id"], "rate": r["drop_rate"]})
+                info = annotate(dict(r), r["mob_id"], r["item_id"])
+                it["sources"].append({"mob_id": r["mob_id"], "rate": r["drop_rate"],
+                                      **{k: info[k] for k in ("drop_rate_source", "rate_min", "rate_max", "patch_note")}})
                 if r["drop_rate"] is not None and (it["max_rate"] is None or r["drop_rate"] > it["max_rate"]):
                     it["max_rate"] = r["drop_rate"]
             drops = list(by_item.values())

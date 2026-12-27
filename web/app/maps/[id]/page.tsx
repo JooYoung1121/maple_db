@@ -1,5 +1,6 @@
 "use client";
 import EntityIcon from "@/components/EntityIcon";
+import DropRateBadge, { DropPatchNotes, DropRateGuide, dropRateText } from "@/components/DropRateBadge";
 import NeoTokyoLink from "@/components/NeoTokyoLink";
 
 import { useEffect, useMemo, useState } from "react";
@@ -280,23 +281,35 @@ export default function MapDetailPage() {
     (acc[c] = acc[c] || []).push(d);
     return acc;
   }, {});
-  const renderDropCard = (d: MapDrop) => (
+  const dropRows = drops.flatMap((d) => d.sources || []);
+  const infoOf = (s: NonNullable<MapDrop["sources"]>[number]) => ({ ...s, drop_rate: s.rate });
+  const renderDropCard = (d: MapDrop) => {
+    // 카드에는 이 맵에서 가장 높은 값을 가진 몬스터의 확률과 그 출처를 보여준다
+    const top = (d.sources || []).reduce<NonNullable<MapDrop["sources"]>[number] | null>((a, s) => (!a || (s.rate ?? -1) > (a.rate ?? -1) ? s : a), null);
+    return (
     <Link
       key={d.item_id}
       href={`/items/${d.item_id}`}
-      title={`드랍: ${(d.sources || d.mob_ids.map((m) => ({ mob_id: m, rate: null as number | null })))
-        .map((s) => `${mobNameOf.get(s.mob_id) || `#${s.mob_id}`}${s.rate != null ? ` ${(s.rate * 100).toFixed(2)}%` : ""}`)
+      title={`드랍: ${(d.sources || [])
+        .map((s) => `${mobNameOf.get(s.mob_id) || `#${s.mob_id}`} ${dropRateText(infoOf(s))}`)
         .join(", ")}`}
       className="pixel-card flex items-center gap-2 px-2.5 py-1.5 hover:border-maple transition-colors"
     >
 
       <EntityIcon type="item" id={d.item_id} size={24} />
-      <span className="text-xs truncate flex-1">{d.item_name_kr || d.item_name}</span>
-      {d.max_rate != null && (
-        <span className="text-[10px] text-skill shrink-0 font-mono">{(d.max_rate * 100).toFixed(d.max_rate >= 0.1 ? 0 : 2)}%</span>
-      )}
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-xs">{d.item_name_kr || d.item_name}</span>
+        {top && (
+          <span className="block text-[10px] text-dim">
+            {dropRateText(infoOf(top))}
+            <DropRateBadge source={top.drop_rate_source} />
+            {top.patch_note && <span className="ml-1 text-red-700 dark:text-red-300">패치로 변경됨</span>}
+          </span>
+        )}
+      </span>
     </Link>
-  );
+    );
+  };
 
   return (
     <div className="max-w-5xl mx-auto">
@@ -445,8 +458,10 @@ export default function MapDetailPage() {
         <div className="mb-6">
           <h2 className="font-pixel text-lg font-semibold mb-1 text-ink">💰 이 맵에서 얻는 드랍템 <span className="text-sm font-normal text-dim">({confirmedDrops.length}종)</span></h2>
           <p className="text-[11px] text-dim mb-2">
-            출현 몬스터들의 드랍 목록 합계 — 우측 %는 이 맵에서의 최고 드랍률(메랜DB·메팁 척도), 마우스를 올리면 몹별 확률이 표시됩니다
+            출현 몬스터들의 드랍 목록 합계 — 확률은 이 맵에서 가장 높은 몬스터 기준이며 옆 표시는 그 숫자의 출처입니다
           </p>
+          <DropPatchNotes rows={dropRows} />
+          <DropRateGuide sources={dropRows.map((s) => s.drop_rate_source)} />
           {Object.entries(dropsByCategory).map(([cat, list]) => (
             <div key={cat} className="mb-3">
               <h3 className="text-xs font-pixel text-dim mb-1.5">{CATEGORY_KR[cat] || cat} ({list.length})</h3>

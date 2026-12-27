@@ -399,6 +399,9 @@ v3.29.0 (2026-07-10) 신기능 운영 메모:
 - **목록 검증과 확률 실측 분리 (2026-09-30)**: `mob_drops.list_source='community'` = 드랍 *목록*이 몬스터북·툴팁 스크린샷으로 검증됨(확률 실측 아님). 과거 이걸 drop_rate_source='community'로 표기해 에델 36행의 확률 백필이 영구 차단됐던 것을 해소 — 목록 검증 행도 rate가 비면 mapledb 확률을 받는다. 몹/아이템 상세 API는 COALESCE(drop_rate_source, list_source)로 배지 유지.
 - **범위 밖 값 (2026-12-25)**: 0 이하 · 100% 초과는 뜻(확률 · 기대 수량)을 알 수 없어 `drop_rate=NULL`(확률 미상)로 두고 원본은 `mob_drop_sources`에 남긴다. 100%로 자르거나 자릿수를 고치지 않는다. 메팁 원본은 같은 짝이 여러 줄일 수 있는데(43쌍) `mob_drop_sources`에는 마지막 줄만 남는다.
 - 재동기화: `python3 scripts/sync_drop_rates_from_mapledb.py --apply` (dry-run 기본, 레퍼런스 몹 939종 크롤 ~15분, robots 허용 확인됨). 읽기 전용 신규 파서라 `project-mapledb-parser-broken`의 몹 이름·레벨 훼손 문제와 무관.
+- **옛메 확률 비노출 (2026-12-27)**: 겹치는 짝에서 옛메 값이 메랜DB·메팁보다 중앙값 기준 장비 43배·주문서 35배 높아, 옛메 값뿐인 1,439행을 `drop_rate=NULL, list_source='maplekibun'`으로 돌렸다(원본은 `mob_drop_sources`). `sync_drop_rates_from_mapledb.py` 재실행 뒤에는 `scripts/patch_20261227_drop_rate_verify.py --apply`를 다시 돌린다.
+- **표시 규칙은 `api/drop_rates.py` 한 곳**: 출처 표기, 메랜DB·메팁 2배 초과 시 범위, 공식 패치로 바뀐 항목 안내(`_PATCH_RULES`). 새 패치노트에 드롭률 변경이 나오면 여기에 규칙을 추가한다.
+- 메랜Hub(maplelandhub.com)는 robots.txt로 자동 수집을 막고 있어 수집하지 않는다. 자쿰 → [스킬북]콤보 배리어는 2026-07 공지에서 제거됐지만 아란 출시(12/24) 전 이야기이고 원작 드롭처라 유지한다.
 - 신규 실측 반영 시(에델 패치 방식) drop_rate_source='community'를 반드시 설정해야 이후 동기화에서 보존됨.
 - 프론트 표기: `web/components/DropRateBadge.tsx` — 실측/메랜DB/참고 배지. API는 mobs·items 상세에서 drop_rate_source 반환.
 - 메랜DB 미등록 몹(sitemap 749종 전수 확인, 2026-09-23): **혼테일 파츠(8810xxx)·핑크빈 계열(8820xxx)·카오스 자쿰(8800100)·시간의 신전 몹(8200xxx)·에델 몹·변형몹 190종** — blog 참고값 유지 중, 등록되면 재동기화.

@@ -48,7 +48,15 @@ class ChatbotServiceTests(unittest.IsolatedAsyncioTestCase):
                 mob_id INTEGER NOT NULL,
                 item_id INTEGER NOT NULL,
                 item_name TEXT,
-                drop_rate REAL
+                drop_rate REAL,
+                drop_rate_source TEXT,
+                list_source TEXT
+            );
+            CREATE TABLE mob_drop_sources (
+                mob_id INTEGER,
+                item_id INTEGER,
+                source TEXT,
+                rate REAL
             );
             CREATE TABLE maple_land_posts (
                 id INTEGER PRIMARY KEY,
@@ -137,7 +145,7 @@ class ChatbotServiceTests(unittest.IsolatedAsyncioTestCase):
             [(4000273, "오래된 뼈"), (1040121, "블루 네오스")],
         )
         conn.executemany(
-            "INSERT INTO mob_drops VALUES (8190004, ?, NULL, ?)",
+            "INSERT INTO mob_drops VALUES (8190004, ?, NULL, ?, 'mapledb', NULL)",
             [(4000273, 0.9234), (1040121, 0.003)],
         )
         conn.execute(
