@@ -84,6 +84,7 @@ function roundLabel(remaining: number): string {
 function CandidateImg({ c, className }: { c: Candidate; className: string }) {
   const [src, setSrc] = useState(c.img);
   useEffect(() => setSrc(c.img), [c.img]);
+  if (!src) return <span className="block py-5 text-sm text-dim">이미지 없음</span>;
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
@@ -91,7 +92,7 @@ function CandidateImg({ c, className }: { c: Candidate; className: string }) {
       alt={c.name}
       className={className}
       style={{ imageRendering: "pixelated" }}
-      onError={() => { if (c.fallback_img && src !== c.fallback_img) setSrc(c.fallback_img); }}
+      onError={() => { setSrc(c.fallback_img && src !== c.fallback_img ? c.fallback_img : ""); }}
       loading="lazy"
     />
   );

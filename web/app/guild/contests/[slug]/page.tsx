@@ -1,11 +1,12 @@
 "use client";
 
+import { Artwork, ArtworkViewer } from "../../tree-contest/ArtworkViewer";
+import { ImageSubmission, TeamImage } from "../../tree-contest/TeamImage";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { TEAM_NAME_MAX,
   eventsApi,
   fmtKst,
-  shrinkImage,
   type ContestMe,
   type ContestTeam,
   type EventOverview,
@@ -183,37 +184,20 @@ function TeamPanel({ api, space, me, act }: { api: Api; space: ParticipantSpace;
   const team = me.team!;
   const { settings, phase, prize } = space;
   const f = settings.features ?? { teams: true, image: false, vote: false, fee: false };
-  const [preview, setPreview] = useState<{ url: string; blob: Blob } | null>(null);
-  const [uploading, setUploading] = useState(false);
   const [copied, setCopied] = useState(false);
   const title = useTitleDraft(team.title);
-  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview.url); }, [preview]);
-
-  const pick = async (file: File | undefined) => {
-    if (!file) return;
+  const [copyError, setCopyError] = useState(false);
+  const copyCode = async () => {
+    setCopyError(false);
     try {
-      const blob = await shrinkImage(file);
-      setPreview({ url: URL.createObjectURL(blob), blob });
-    } catch (e) {
-      window.alert(String((e as Error).message));
-    }
-  };
-  const upload = async () => {
-    if (!preview || !window.confirm("팀당 이미지는 1장만 낼 수 있고, 제출하면 바꿀 수 없어요. 제출할까요?")) return;
-    setUploading(true);
-    const ok = await act(async () => {
-      if (title.changed) await api.setTitle(title.draft.trim()); // 저장을 안 누르고 바로 제출해도 제목이 남게
-      await api.uploadImage(preview.blob);
-    });
-    setUploading(false);
-    if (ok) setPreview(null); // 실패하면 고른 사진을 그대로 두어 바로 다시 낼 수 있게
-  };
-  const copyCode = () => {
-    navigator.clipboard?.writeText(team.invite_code).then(() => {
+      await navigator.clipboard.writeText(team.invite_code);
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
-    }).catch(() => {});
+    } catch {
+      setCopyError(true);
+    }
   };
+
 
   return (
     <div className="pixel-panel p-4 mb-4">
@@ -225,8 +209,9 @@ function TeamPanel({ api, space, me, act }: { api: Api; space: ParticipantSpace;
       {!team.locked && (
         <div className="flex flex-wrap items-center gap-2 mb-3 text-sm">
           <span className="text-dim">초대 코드</span>
-          <code className="font-mono text-ink text-base tracking-widest">{team.invite_code}</code>
-          <button onClick={copyCode} className="pixel-btn px-2 py-1 text-xs">{copied ? "복사됨" : "복사"}</button>
+          <code className="font-mono text-ink text-base tracking-widest select-all">{team.invite_code}</code>
+          <button onClick={copyCode} className="pixel-btn px-3 min-h-11 text-xs">{copied ? "복사됨" : "복사"}</button>
+            {copyError && <span role="status" className="text-xs text-mush">코드를 길게 눌러 직접 복사해 주세요.</span>}
           <span className="text-xs text-dim">팀원에게만 알려 주세요</span>
         </div>
       )}
@@ -267,28 +252,17 @@ function TeamPanel({ api, space, me, act }: { api: Api; space: ParticipantSpace;
           <div className="text-xs text-dim mb-2">팀 이미지 (팀당 1장 · {fmtKst(settings.submit_deadline)}까지)</div>
           {team.has_image ? (
             <div>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={api.imageUrl(team.id, team.image_at)} alt="우리 팀 이미지" className="max-h-80 rounded border border-edge" />
+              <TeamImage key={team.image_at} src={api.imageUrl(team.id, team.image_at)} alt="우리 팀 이미지" />
               <p className="text-xs text-maple mt-1">✅ 제출 완료 — 바꿀 수 없어요. 문제가 있으면 운영진에게 말해 주세요.</p>
             </div>
           ) : !phase.submit_open ? (
             <p className="text-sm text-dim">제출 기간이 끝났습니다.</p>
           ) : team.is_leader ? (
-            <div className="space-y-2">
-              <label className="pixel-btn inline-flex px-4 py-2 text-sm cursor-pointer">
-                📷 {preview ? "다른 스크린샷 고르기" : "스크린샷 고르기"}
-                <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => pick(e.target.files?.[0])} className="sr-only" />
-              </label>
-              {preview && (
-                <div>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={preview.url} alt="제출 전 미리보기" className="max-h-80 rounded border border-edge" />
-                  <button onClick={upload} disabled={uploading || !team.enough_members} className="pixel-btn px-4 py-2 text-sm mt-2 disabled:opacity-50">
-                    {uploading ? "올리는 중…" : team.enough_members ? "이 이미지로 제출 (1회)" : `${settings.team_min}명 이상 모이면 제출할 수 있어요`}
-                  </button>
-                </div>
-              )}
-            </div>
+            <ImageSubmission enough={team.enough_members} minimum={settings.team_min}
+              submit={(blob) => act(async () => {
+                if (title.changed) await api.setTitle(title.draft.trim());
+                await api.uploadImage(blob);
+              })} />
           ) : (
             <p className="text-sm text-dim">팀장({team.leader})이 제출합니다.</p>
           )}
@@ -313,11 +287,14 @@ function Gallery({ api, data, act }: { api: Api; data: EventOverview; act: Act }
   const canSee = !!me.logged_in && !!me.guild_member;
   const votedId = me.voted_team_id ?? null;
   const live = data.event.status === "published";
-  const [zoom, setZoom] = useState<ContestTeam | null>(null);
+  const [zoomId, setZoomId] = useState<number | null>(null);
+  const [voting, setVoting] = useState(false);
+  const visible = canSee ? teams.filter((t) => t.id === me.team?.id || phase.images_open !== false) : [];
 
-  const vote = (t: ContestTeam) => {
+  const vote = async (t: ContestTeam) => {
     if (!window.confirm(`'${t.name}' 팀에 투표할까요?\n투표는 1인 1회이고, 바꿀 수 없습니다.`)) return;
-    act(() => api.vote(t.id));
+    setVoting(true);
+    try { await act(() => api.vote(t.id)); } finally { setVoting(false); }
   };
 
   return (
@@ -364,19 +341,20 @@ function Gallery({ api, data, act }: { api: Api; data: EventOverview; act: Act }
                     🔒 제출 완료<br />{fmtKst(settings.vote_open)} 투표가 시작되면 공개돼요
                   </div>
                 ) : canSee ? (
-                  <button type="button" onClick={() => setZoom(t)} className="block bg-surface aspect-[4/3] overflow-hidden">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={api.imageUrl(t.id, t.image_at)} alt={`${t.name} 팀 작품`} className="w-full h-full object-contain" loading="lazy" />
+                  <button type="button" onClick={() => setZoomId(t.id)} aria-label={`${t.name} 팀 작품 크게 보기`}
+                    className="relative grid place-items-center bg-surface aspect-[4/3] overflow-hidden">
+                    <Artwork team={t} imageUrl={api.imageUrl} label="작품" />
+                    <span className="absolute bottom-2 right-2 rounded bg-black/70 px-2 py-1 text-xs text-white">⤢ 확대</span>
                   </button>
                 ) : (
                   <div className="bg-surface aspect-[4/3] flex items-center justify-center text-xs text-dim p-4 text-center">길드원 로그인 후 볼 수 있어요</div>
                 )}
-                <div className="p-3 flex-1 flex flex-col gap-1">
+                <div className="p-3 flex-1 flex flex-col gap-2">
                   <div className="font-semibold text-ink [overflow-wrap:anywhere]">{t.name}{own && <span className="pixel-badge ml-2 px-1.5 text-[10px]">우리 팀</span>}</div>
                   <WorkTitle title={t.title} />
-                  <div className="text-xs text-dim">{t.members.join(", ")}</div>
+                  <div className="text-xs text-dim [overflow-wrap:anywhere]">{t.members.join(", ")}</div>
                   {f.vote && live && canSee && phase.vote_open && votedId === null && (
-                    <button onClick={() => vote(t)} disabled={own} className="pixel-btn px-3 py-1.5 text-sm mt-2 disabled:opacity-50">
+                    <button onClick={() => vote(t)} disabled={own || voting} className="pixel-btn px-3 min-h-11 text-sm mt-auto disabled:opacity-50">
                       {own ? "자기 팀에는 투표할 수 없어요" : "이 작품에 투표"}
                     </button>
                   )}
@@ -386,18 +364,7 @@ function Gallery({ api, data, act }: { api: Api; data: EventOverview; act: Act }
           })}
         </div>
       )}
-      {zoom && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" onClick={() => setZoom(null)} role="dialog" aria-label={`${zoom.name} 팀 작품 크게 보기`}>
-          <div className="max-w-5xl w-full" onClick={(e) => e.stopPropagation()}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={api.imageUrl(zoom.id, zoom.image_at)} alt={`${zoom.name} 팀 작품`} className="w-full max-h-[80vh] object-contain" />
-            <div className="flex items-center justify-between mt-2 text-sm text-white">
-              <span className="min-w-0 [overflow-wrap:anywhere]">{zoom.name}{zoom.title && ` 「${zoom.title}」`} · {zoom.members.join(", ")}</span>
-              <button onClick={() => setZoom(null)} className="pixel-btn px-3 py-1 text-sm">닫기</button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ArtworkViewer visible={visible} zoomId={zoomId} setZoomId={setZoomId} imageUrl={api.imageUrl} label="작품" />
     </>
   );
 }

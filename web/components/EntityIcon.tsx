@@ -13,10 +13,10 @@ export default function EntityIcon({ type, id, size = 32 }: {
   const [failed, setFailed] = useState<string>();
   return (
     <span aria-hidden="true" style={{ width: size, height: size }}
-      className="inline-grid shrink-0 place-items-center text-dim">
-      {failed === src ? "◇" : (
+      className="inline-flex shrink-0 items-center justify-center overflow-hidden text-dim">
+      {failed === src ? (size >= 40 ? <span className="text-center text-xs leading-tight">이미지<br />없음</span> : "◇") : (
         <img src={src} alt="" loading="lazy" onError={() => setFailed(src)}
-          className="h-full w-full object-contain [image-rendering:pixelated]" />
+          className="pointer-events-none min-h-0 min-w-0 h-full w-full object-contain [image-rendering:pixelated]" />
       )}
     </span>
   );

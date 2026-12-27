@@ -22,6 +22,7 @@ export default function RouteQuizPage() {
   const [rounds, setRounds] = useState<Round[]>([]);
   const [answers, setAnswers] = useState<number[]>([]);
   const [paths, setPaths] = useState<Record<number, Step[]>>({});
+  const [attempt, setAttempt] = useState(0);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
 
@@ -37,7 +38,7 @@ export default function RouteQuizPage() {
         } catch { /* ignore */ }
       })
       .catch(() => setError("문제를 불러오지 못했습니다."));
-  }, []);
+  }, [attempt]);
 
   const idx = answers.length;
   const finished = rounds.length > 0 && idx >= rounds.length;
@@ -70,7 +71,7 @@ export default function RouteQuizPage() {
     navigator.clipboard.writeText(text).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }).catch(() => { /* ignore */ });
   };
 
-  if (error) return <div className="max-w-2xl mx-auto pixel-panel p-6 text-sm">{error}</div>;
+  if (error) return <div className="max-w-2xl mx-auto pixel-panel p-6 text-sm" role="alert">{error} <button className="pixel-btn px-3 min-h-11" onClick={() => { setError(""); setAttempt((n) => n + 1); }}>다시 시도</button></div>;
   if (!rounds.length) return <p className="text-center py-12 text-dim">오늘의 문제를 불러오는 중…</p>;
 
   return (

@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { contestApi, fmtKst, type ContestOverview, type ContestTeam } from "@/lib/treeContest";
+import { ArtworkViewer, Artwork } from "./ArtworkViewer";
 import { WorkTitle } from "./Title";
 import { AuthGate, ContestHeader, ErrorText, GuideHint, NoticeBox, RulesBox, ScheduleBox } from "./Shared";
 
@@ -11,10 +12,9 @@ export default function TreeContestVotePage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [zoomId, setZoomId] = useState<number | null>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
 
   const load = useCallback(() => {
-    contestApi.overview().then(setData).catch((e) => setError(String(e.message)));
+    return contestApi.overview().then(setData).catch((e) => setError(String(e.message)));
   }, []);
   useEffect(() => { load(); }, [load]);
 
@@ -26,32 +26,15 @@ export default function TreeContestVotePage() {
   const visible = canSee ? (data?.teams ?? []).filter(
     (team) => team.id === myTeamId || data?.phase.images_open !== false
   ) : [];
-  const index = visible.findIndex((team) => team.id === zoomId);
-  const zoom = visible[index];
-  function move(step: number) {
-    setZoomId(visible[(index + step + visible.length) % visible.length].id);
-  }
-  const showing = !!zoom;
-  useEffect(() => {
-    if (!showing) {
-      setZoomId(null);
-      return;
-    }
-    if (!dialog.current) return;
-    const element = dialog.current;
-    element.showModal();
-    return () => element.close();
-  }, [showing]);
-
   const vote = async (team: ContestTeam) => {
     if (!window.confirm(`'${team.name}' 팀에 투표할까요?\n투표는 1인 1회이고, 바꿀 수 없습니다.`)) return;
     setBusy(true);
     setError(null);
     try {
       await contestApi.vote(team.id);
-      load();
+      await load();
     } catch (e) {
-      load(); // 마감됐거나 이미 투표했을 수 있어 화면도 최신으로
+      await load(); // 마감됐거나 이미 투표했을 수 있어 화면도 최신으로
       setError(String((e as Error).message));
     } finally {
       setBusy(false);
@@ -150,7 +133,7 @@ export default function TreeContestVotePage() {
                   <button type="button" onClick={() => setZoomId(t.id)}
                     aria-label={`${t.name} 팀 트리 크게 보기`}
                     className="relative grid place-items-center bg-surface aspect-[4/3] overflow-hidden">
-                    <TreeImage team={t} />
+                    <Artwork team={t} imageUrl={contestApi.imageUrl} label="트리" />
                     <span className="absolute bottom-2 right-2 rounded bg-black/70 px-2 py-1 text-xs text-white">⤢ 확대</span>
                   </button>
                 ) : (
@@ -178,47 +161,8 @@ export default function TreeContestVotePage() {
         </div>
       )}
 
-      {zoom && (
-        <dialog ref={dialog} aria-label="트리 크게 보기"
-          className="m-auto w-[94vw] max-w-5xl bg-surface text-ink rounded-lg backdrop:bg-black/80"
-          onCancel={() => setZoomId(null)}
-          onClick={(e) => { if (e.target === e.currentTarget) setZoomId(null); }}
-          onKeyDown={(e) => {
-            if (e.key === "ArrowLeft") move(-1);
-            if (e.key === "ArrowRight") move(1);
-          }}>
-          <div className="p-3">
-            <div className="flex items-center justify-between gap-2 mb-3">
-              <div aria-live="polite" className="min-w-0 [overflow-wrap:anywhere]">
-                <strong>{zoom.name}</strong>
-                <WorkTitle title={zoom.title} />
-                <p className="text-xs text-dim">{zoom.members.join(", ")}</p>
-              </div>
-              <button onClick={() => setZoomId(null)} className="pixel-btn shrink-0 px-3 min-h-11 text-sm">닫기</button>
-            </div>
-            <TreeImage team={zoom} large />
-            {visible.length > 1 && (
-              <div className="flex justify-between items-center mt-3 text-sm">
-                <button className="pixel-btn px-3 min-h-11" onClick={() => move(-1)}>← 이전</button>
-                <span>{index + 1} / {visible.length}</span>
-                <button className="pixel-btn px-3 min-h-11" onClick={() => move(1)}>다음 →</button>
-              </div>
-            )}
-          </div>
-        </dialog>
-      )}
+      <ArtworkViewer visible={visible} zoomId={zoomId} setZoomId={setZoomId} imageUrl={contestApi.imageUrl} label="트리" />
     </div>
-  );
-}
-
-function TreeImage({ team, large = false }: { team: ContestTeam; large?: boolean }) {
-  const src = contestApi.imageUrl(team.id, team.image_at);
-  const [failed, setFailed] = useState<string>();
-  if (failed === src) return <span className="block p-5 text-center text-sm text-dim">사진을 불러오지 못했습니다.</span>;
-  return (
-    <img src={src} alt={`${team.name} 팀 트리`} loading={large ? "eager" : "lazy"}
-      onError={() => setFailed(src)}
-      className={large ? "w-full max-h-[68dvh] object-contain" : "absolute inset-0 w-full h-full object-contain"} />
   );
 }
 

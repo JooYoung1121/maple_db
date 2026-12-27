@@ -13,7 +13,6 @@ import DatasetComparisonNotice from "@/components/DatasetComparisonNotice";
 import FieldEvidence from "@/components/FieldEvidence";
 import DropRateBadge, { AltRateHint, UnverifiedBadge } from "@/components/DropRateBadge";
 import { getEntityCanonDiffs } from "@/lib/entityCanonDiffs";
-import { entityIconUrl, hideIconOnError } from "@/lib/icons";
 import { requiredAccuracy } from "@/lib/damageFormula";
 import { toCategoryKr } from "@/lib/translations";
 
@@ -62,7 +61,7 @@ export default function MobDetailPage() {
       <Link href="/mobs" className="text-sm text-maple hover:underline">&larr; 몬스터 목록</Link>
       <div className="pixel-panel p-6 mt-3">
         <div className="flex items-start gap-4">
-          <img src={entityIconUrl("mob", mob.id)} alt={mob.name} className="w-16 h-16 object-contain" onError={hideIconOnError} />
+          <EntityIcon type="mob" id={mob.id} size={64} />
           <div>
             <h1 className="font-pixel text-2xl font-bold">
               {(() => {

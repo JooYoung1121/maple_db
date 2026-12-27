@@ -7,7 +7,7 @@
  * 어떤 출처도 모르는 아이템은 items.stats(GMS v92 원작 + 오버라이드)로 그린다. */
 
 import type { Item, MaplelandItemStats } from "@/lib/types";
-import { entityIconUrl, hideIconOnError } from "@/lib/icons";
+import EntityIcon from "@/components/EntityIcon";
 import { toSubcategoryKr } from "@/lib/translations";
 
 const JOBS = ["초보자", "전사", "마법사", "궁수", "도적", "해적"] as const;
@@ -105,7 +105,7 @@ export default function ItemTooltip({ item, nameKr, mapleland }: ItemTooltipProp
         {/* 아이콘 + REQ */}
         <div className="mt-3 flex items-center gap-4">
           <div className="w-[88px] h-[88px] shrink-0 rounded border border-[#2a2e38] bg-[#0f1116] flex items-center justify-center">
-            <img src={entityIconUrl("item", item.id)} alt="" className="w-16 h-16 object-contain [image-rendering:pixelated]" onError={hideIconOnError} />
+            <EntityIcon type="item" id={item.id} size={64} />
           </div>
           {isEquip && <dl className="text-[13px] tabular-nums space-y-0.5">
             {(["LEV", "STR", "DEX", "INT", "LUK", "POP"] as const).map((k) => {

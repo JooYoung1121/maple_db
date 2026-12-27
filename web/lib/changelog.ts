@@ -19,13 +19,16 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-12-27",
     type: "patch",
     title: "모바일 계산기 · 도감 이미지 · 다크 모드 가독성 개선",
-    pages: ["/bosses", "/codi", "/damage", "/version", "/maps", "/medals", "/gear-sim", "/skill-sim", "/quests", "/guild/tree-contest"],
+    pages: ["/bosses", "/codi", "/damage", "/version", "/maps", "/medals", "/gear-sim", "/skill-sim", "/quests", "/guild/tree-contest", "/guild/contests", "/highlow", "/drop-chain", "/map-guess", "/route-quiz"],
     features: [
       { category: "화면", items: [
+        "길드 출품 사진의 확대·선택 취소와 제출 재시도를 개선하고, 모바일 관리 화면의 표와 버튼을 정리했습니다.",
+        "하이로우 레벨 문제에서 미리 노출되던 정답을 숨기고 놀이터 문제 로딩 실패 시 다시 시도할 수 있게 했습니다.",
         "작은 화면에서 스공 계산기와 변경 이력이 옆으로 밀리던 문제를 고치고 어두운 테마의 선택 표시를 다듬었습니다.",
         "퀘스트 안내가 검색 조건을 가리지 않게 하고 트리 결과에 긴 제목과 팀원 이름을 줄바꿈했습니다.",
       ] },
       { category: "도감과 시뮬레이터", items: [
+        "네오도쿄 몬스터 12종의 누락된 그림을 복구했습니다.",
         "보스 목록에 모바일 카드를 추가하고 코디 미리보기에 재시도 버튼을 넣었습니다.",
         "훈장 안내의 첫 화면 오류를 고치고 도감 로딩 표시와 아이콘 대체 표시를 통일했습니다.",
         "큰 맵 이미지를 읽지 못하면 미니맵을 표시합니다. 장비 선택창과 스킬 조작 버튼도 개선했습니다.",

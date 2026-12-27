@@ -25,6 +25,10 @@ CACHE_DIR.mkdir(parents=True, exist_ok=True)
 # maplestory.io 에 없는 메이플랜드 전용 그림(소다타운 등) — 저장소에 함께 배포
 BUNDLED_DIR = Path(__file__).resolve().parent.parent / "static_icons"
 
+# 네오도쿄 12종은 기본 GMS 아이콘이 없어 링크 미리보기용 원본 그림을 공유한다.
+NEO_TOKYO_ART = BUNDLED_DIR.parent / "assets" / "og_art"
+NEO_TOKYO_MOBS = frozenset({*range(9400253, 9400261), 9400263, 9400266, 9400270, 9400271})
+
 VALID_TYPES = {"item": "items", "mob": "mobs", "npc": "npcs"}
 MAX_BYTES = 200_000  # 아이콘은 수 KB — 비정상 대용량 차단
 CACHE_HEADERS = {"Cache-Control": "public, max-age=2592000, immutable"}  # 30일
@@ -62,6 +66,13 @@ def load_icon(entity_type: str, eid: int, timeout: float = 10, tries: int = 2) -
     bundled = BUNDLED_DIR / f"{entity_type}_{eid}.png"
     if bundled.exists():
         return bundled.read_bytes()
+
+    if entity_type == "mob" and eid in NEO_TOKYO_MOBS:
+        art = NEO_TOKYO_ART / f"mob_{eid}.png"
+        if art.is_file():
+            data = art.read_bytes()
+            if len(data) <= MAX_BYTES and _looks_like_image(data):
+                return data
 
     cache_path = CACHE_DIR / f"{entity_type}_{eid}.png"
     if cache_path.exists():
