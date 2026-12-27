@@ -163,7 +163,7 @@ export default function AttendancePage() {
                       d === null
                         ? "border-transparent"
                         : calendar.mySet.has(d)
-                        ? "border-maple bg-maple text-white font-bold"
+                        ? "border-maple bg-maple text-bg font-bold"
                         : "border-edge text-dim"
                     }`}
                   >

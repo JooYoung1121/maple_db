@@ -1,9 +1,10 @@
 "use client";
 
+import EntityIcon from "@/components/EntityIcon";
 import PageGuide from "@/components/PageGuide";
 import ProfileLoadHint from "@/components/ProfileLoadHint";
 import { GEAR_SIM_GUIDE } from "@/lib/pageGuides";
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import Link from "next/link";
 import { getItems } from "@/lib/api";
 import { expandGearVariants } from "@/lib/gearVariants";
@@ -116,6 +117,12 @@ function ItemPicker({
   onPick: (item: Item) => void;
   onClose: () => void;
 }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const element = ref.current;
+    element?.showModal();
+    return () => element?.close();
+  }, []);
   const [q, setQ] = useState("");
   const [results, setResults] = useState<Item[]>([]);
   const [total, setTotal] = useState(0);
@@ -156,11 +163,13 @@ function ItemPicker({
   const shown = useMemo(() => expandGearVariants(results), [results]);
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" onClick={onClose}>
-      <div className="pixel-panel w-full max-w-lg max-h-[80vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
+    <dialog ref={ref} aria-label={`${slotLabel} 선택`} onCancel={onClose}
+      className="m-auto w-[94vw] max-w-lg bg-transparent p-1 text-ink backdrop:bg-black/50"
+      onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <div className="pixel-panel w-full max-w-lg max-h-[84dvh] flex flex-col" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between px-4 py-3 border-b-2 border-edge">
           <h3 className="font-pixel font-bold">{slotLabel} 선택</h3>
-          <button onClick={onClose} className="text-dim hover:text-maple p-1">
+          <button onClick={onClose} aria-label="닫기" className="grid place-items-center size-11 text-dim hover:text-maple">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -171,7 +180,7 @@ function ItemPicker({
             type="text"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="아이템 이름 검색"
+            aria-label="아이템 이름 검색" placeholder="아이템 이름 검색"
             className="w-full pixel-input px-3 py-2 text-sm"
             autoFocus
           />
@@ -209,13 +218,13 @@ function ItemPicker({
                   onClick={() => onPick(it)}
                   className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-[color-mix(in_srgb,var(--c-maple)_10%,transparent)] border-b border-edge/40"
                 >
-                  {it.icon_url && <img src={it.icon_url} alt="" className="w-8 h-8 object-contain shrink-0" />}
+                  <EntityIcon type="item" id={it.id} />
                   <div className="min-w-0">
                     <p className="text-sm font-medium truncate">
                       {it.name_kr || it.name}
                       <span className="text-dim font-normal ml-1.5 text-xs">Lv.{itemLevel(it)}</span>
                     </p>
-                    <p className="text-[11px] text-dim truncate">{statSummary(stats) || "옵션 없음"}</p>
+                    <p className="text-xs text-dim break-words">{statSummary(stats) || "옵션 없음"}</p>
                     {it.variant_note && <p className="text-[10px] text-dim">{it.variant_note}</p>}
                   </div>
                 </button>
@@ -233,7 +242,7 @@ function ItemPicker({
           )}
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }
 
@@ -531,7 +540,7 @@ export default function GearSimPage() {
                       {eq ? (
                         <>
                           <p className="text-xs font-medium truncate flex items-center gap-1">
-                            {eq.item.icon_url && <img src={eq.item.icon_url} alt="" className="w-5 h-5 object-contain inline" />}
+                            <EntityIcon type="item" id={eq.item.id} size={20} />
                             {eq.item.name_kr || eq.item.name}
                             {unmet && <span className="text-red-500 text-[10px] font-pixel shrink-0">착용불가</span>}
                           </p>

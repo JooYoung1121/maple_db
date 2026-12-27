@@ -201,7 +201,7 @@ export default function EventDetailPage() {
           <span className="font-pixel text-[10px] px-1.5 py-0.5 bg-surface2 border border-edge">{event.world}</span>
         )}
         {event.status === "active" ? (
-          <span className="font-pixel text-[10px] px-1.5 py-0.5 bg-maple text-white border border-edge-lo">진행 중</span>
+          <span className="font-pixel text-[10px] px-1.5 py-0.5 bg-maple text-bg border border-edge-lo">진행 중</span>
         ) : (
           <span className="font-pixel text-[10px] px-1.5 py-0.5 border-2 border-edge">종료</span>
         )}

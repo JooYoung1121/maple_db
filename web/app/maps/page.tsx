@@ -1,4 +1,5 @@
 "use client";
+import CatalogLoading from "@/components/CatalogLoading";
 import NeoTokyoLink from "@/components/NeoTokyoLink";
 
 import { Suspense, useEffect, useState } from "react";
@@ -113,7 +114,7 @@ function MapsPageContent() {
       />
       <div className="mt-5" aria-live="polite" aria-busy={loading}>
         {loading ? (
-          <p className="py-12 text-center text-dim">맵을 불러오는 중...</p>
+          <CatalogLoading />
         ) : error ? (
           <div role="alert" className="pixel-panel p-8 text-center">
             <p>맵을 불러오지 못했습니다.</p>
@@ -177,7 +178,7 @@ function MapsPageContent() {
 export default function MapsPage() {
   return (
     <Suspense
-      fallback={<div className="py-12 text-center text-dim">로딩 중...</div>}
+      fallback={<CatalogLoading />}
     >
       <MapsPageContent />
     </Suspense>

@@ -1,4 +1,5 @@
 "use client";
+import EntityIcon from "@/components/EntityIcon";
 import NeoTokyoLink from "@/components/NeoTokyoLink";
 
 import { useEffect, useMemo, useState } from "react";
@@ -10,7 +11,6 @@ import DatasetComparisonNotice from "@/components/DatasetComparisonNotice";
 import CanonDiffInfo from "@/components/CanonDiffInfo";
 import { CANON_DIFFS } from "@/lib/canonDiffs";
 import mapRenderStatus from "@/data/mapRenderStatus.json";
-import { entityIconUrl, hideIconOnError } from "@/lib/icons";
 
 /* 몹별 스폰 점 색상 팔레트 (구조도·범례 공용) */
 const MOB_COLORS = ["#f59e0b", "#3b82f6", "#22c55e", "#a855f7", "#ef4444", "#14b8a6", "#eab308", "#ec4899"];
@@ -74,7 +74,7 @@ function MapSchematic({
   return (
     <svg
       viewBox={`${box.minX} ${box.minY} ${box.w} ${box.h}`}
-      className="w-full bg-[#0d0f14]"
+      className="w-full bg-surface2"
       style={{ maxHeight: "70vh", aspectRatio: `${box.w} / ${box.h}` }}
       preserveAspectRatio="xMidYMid meet"
     >
@@ -123,31 +123,32 @@ function MapMinimap({ mapId }: { mapId: number }) {
   const [failed, setFailed] = useState(false);
   const [natural, setNatural] = useState<number | null>(null);
   const [zoom, setZoom] = useState(3);
-  if (failed) return <p className="text-xs text-dim">이 맵은 미니맵도 제공되지 않습니다 (실내·소형 맵).</p>;
+  if (failed) return <p className="text-xs text-dim">미니맵을 불러오지 못했습니다.</p>;
   // 미니맵 원본은 200~300px 라 그대로 두면 너무 작다 — 기본 3배(픽셀 유지)로 키우고 배율 버튼을 둔다
   const width = natural ? natural * zoom : undefined;
   return (
     <div className="flex flex-col items-center gap-2 w-full">
-      <div className="w-full overflow-x-auto flex justify-center">
+      <div className="w-full overflow-x-auto">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={`${RENDER_BASE}/${mapId}/minimap`}
           alt="미니맵"
-          className="h-auto [image-rendering:pixelated] shrink-0"
+          className="block mx-auto h-auto max-w-none [image-rendering:pixelated]"
           style={width ? { width } : { maxWidth: "100%" }}
           onLoad={(e) => setNatural(e.currentTarget.naturalWidth || null)}
           onError={() => setFailed(true)}
           loading="lazy"
         />
       </div>
-      <div className="flex items-center gap-1 text-[11px] text-dim">
+      <div className="flex flex-wrap justify-center items-center gap-1 text-xs text-dim">
         <span className="mr-1">미니맵 배율</span>
         {[1, 2, 3, 4].map((z) => (
           <button
             key={z}
             type="button"
             onClick={() => setZoom(z)}
-            className={`px-2 py-0.5 border ${zoom === z ? "border-maple text-maple" : "border-edge hover:text-ink"}`}
+            aria-pressed={zoom === z}
+            className={`min-h-10 min-w-9 border ${zoom === z ? "border-maple text-maple" : "border-edge hover:text-ink"}`}
           >
             ×{z}
           </button>
@@ -162,7 +163,7 @@ function MapRender({ mapId }: { mapId: number }) {
   if (MISSING_RENDERS.has(mapId) || SPARSE_RENDERS.has(mapId)) {
     const sparse = SPARSE_RENDERS.has(mapId);
     return (
-      <div className="bg-[#0d0f14] p-5 flex flex-col items-center gap-4">
+      <div className="bg-surface2 p-5 flex flex-col items-center gap-4">
         <div className="pixel-panel px-4 py-3 text-sm text-dim max-w-xl text-center">
           {sparse ? (
             <>
@@ -183,7 +184,7 @@ function MapRender({ mapId }: { mapId: number }) {
   }
   const partial = PARTIAL_RENDERS.has(mapId);
   return (
-    <div className="relative min-h-[200px] bg-[#0d0f14] flex flex-col items-center justify-center">
+    <div className="relative min-h-[200px] bg-surface2 flex flex-col items-center justify-center">
       {status === "loading" && (
         <p className="absolute text-sm text-dim animate-pulse">맵 이미지를 불러오는 중... (수 초 걸릴 수 있어요)</p>
       )}
@@ -193,7 +194,10 @@ function MapRender({ mapId }: { mapId: number }) {
         </div>
       )}
       {status === "error" ? (
-        <p className="text-sm text-dim py-10">이미지를 불러오지 못했습니다 (maplestory.io 응답 없음)</p>
+        <div className="w-full px-3 py-4 text-center">
+          <p className="mb-3 text-sm text-dim">전체 맵 이미지를 불러오지 못했습니다.</p>
+          <MapMinimap mapId={mapId} />
+        </div>
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -285,8 +289,8 @@ export default function MapDetailPage() {
         .join(", ")}`}
       className="pixel-card flex items-center gap-2 px-2.5 py-1.5 hover:border-maple transition-colors"
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={entityIconUrl("item", d.item_id)} alt="" className="w-6 h-6 object-contain shrink-0" loading="lazy" onError={hideIconOnError} />
+
+      <EntityIcon type="item" id={d.item_id} size={24} />
       <span className="text-xs truncate flex-1">{d.item_name_kr || d.item_name}</span>
       {d.max_rate != null && (
         <span className="text-[10px] text-skill shrink-0 font-mono">{(d.max_rate * 100).toFixed(d.max_rate >= 0.1 ? 0 : 2)}%</span>
@@ -401,8 +405,8 @@ export default function MapDetailPage() {
               const inner = (
                 <>
                   <span className="inline-block w-2 h-2 rounded-full shrink-0" style={{ background: mobColor.get(m.mob_id) }} />
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={entityIconUrl("mob", m.mob_id)} alt="" className="w-9 h-9 object-contain shrink-0" loading="lazy" onError={hideIconOnError} />
+
+                  <EntityIcon type="mob" id={m.mob_id} size={36} />
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-medium truncate">{m.mob_name_kr || m.mob_name}</span>
                     <span className="block text-xs text-dim">
@@ -485,8 +489,9 @@ export default function MapDetailPage() {
           <h2 className="font-pixel text-lg font-semibold mb-2 text-ink">NPC</h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
             {npcs.map((n) => (
-              <Link key={n.id} href={`/npcs/${n.id}`} className="pixel-card px-3 py-2 text-sm hover:border-maple transition-colors truncate">
-                {n.name_kr || n.name}
+              <Link key={n.id} href={`/npcs/${n.id}`} className="pixel-card flex items-center gap-2 px-2 py-2 text-sm hover:border-maple transition-colors">
+                <EntityIcon type="npc" id={n.id} size={32} />
+                <span className="min-w-0 [overflow-wrap:anywhere]">{n.name_kr || n.name}</span>
               </Link>
             ))}
           </div>

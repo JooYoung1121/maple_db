@@ -243,24 +243,14 @@ function InlineLegendBar() {
 /* ── 난이도 범례 컴포넌트 ── */
 function DifficultyLegend() {
   const [open, setOpen] = useState(false);
-  const [initialized, setInitialized] = useState(false);
 
-  useEffect(() => {
-    try {
-      const seen = localStorage.getItem("quest_legend_seen");
-      if (!seen) {
-        setOpen(true);
-        localStorage.setItem("quest_legend_seen", "1");
-      }
-    } catch { /* noop */ }
-    setInitialized(true);
-  }, []);
 
   return (
     <div className="relative">
       <button
+        aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-pixel transition-all ${
+        className={`flex items-center gap-1.5 px-3 min-h-11 text-xs font-pixel transition-all ${
           open
             ? "pixel-btn"
             : "border-2 border-edge bg-surface text-dim hover:text-maple hover:border-maple"
@@ -269,8 +259,8 @@ function DifficultyLegend() {
         <span className="text-sm">&#x2753;</span>
         {open ? "색상 안내 닫기" : "색상 안내"}
       </button>
-      {open && initialized && (
-        <div className="pixel-panel absolute top-full left-0 mt-2 z-50 bg-surface p-4 min-w-[280px] animate-questFadeIn">
+      {open && (
+        <div className="pixel-panel absolute top-full left-0 mt-2 z-50 bg-surface p-4 w-[min(280px,calc(100vw-3rem))] animate-questFadeIn">
           <h4 className="text-xs font-pixel text-maple uppercase tracking-wider mb-3">난이도 색상 안내</h4>
           <div className="space-y-2">
             {LEGEND_ITEMS.map((item) => (
@@ -831,7 +821,7 @@ function QuestsTableView({
       <DatasetComparisonNotice type="quest" />
 
       {/* 필터 바 (sticky) */}
-      <div className="pixel-panel bg-surface p-4 space-y-3 sticky top-[64px] z-30">
+      <div className="pixel-panel bg-surface p-4 space-y-3 lg:sticky lg:top-[64px] lg:z-30">
         {/* 첫 번째 줄: 지역 탭 */}
         <div className="flex items-center gap-1 overflow-x-auto pb-1 quest-scrollbar-thin">
           {AREAS_BETA.map((area) => (
@@ -931,6 +921,7 @@ function QuestsTableView({
 
           {/* 즐겨찾기만 */}
           <button
+            aria-label="즐겨찾기만 보기" aria-pressed={showFavOnly}
             onClick={() => setShowFavOnly(!showFavOnly)}
             className={`flex items-center gap-1.5 px-3 py-2 text-sm font-pixel transition-all border-2 ${
               showFavOnly

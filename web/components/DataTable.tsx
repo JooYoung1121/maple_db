@@ -55,6 +55,12 @@ export default function DataTable<T extends Record<string, any>>({
             data.map((row, i) => (
               <tr
                 key={i}
+                tabIndex={onRowClick ? 0 : undefined}
+                onKeyDown={(event) => {
+                  if (event.target === event.currentTarget && event.key === "Enter" && !event.nativeEvent.isComposing) {
+                    onRowClick?.(row);
+                  }
+                }}
                 onClick={() => onRowClick?.(row)}
                 className={`border-b border-edge/40 ${onRowClick ? "cursor-pointer hover:bg-[color-mix(in_srgb,var(--c-maple)_12%,transparent)]" : ""} ${i % 2 === 0 ? "bg-surface" : "bg-surface2"}`}
               >

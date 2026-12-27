@@ -333,6 +333,7 @@ function CodiContent() {
     setView("sim");
   }, []);
 
+  const [failedPreview, setFailedPreview] = useState<string | null>(null);
   const previewUrl = useMemo(() => renderUrl(outfit, pose), [outfit, pose]);
   const savedPresets = presets.map((p, i) => ({ p, i })).filter((x) => x.p !== null);
 
@@ -478,7 +479,13 @@ function CodiContent() {
                   <img key={`${id}-${i}`} src={petIcon(id)} alt={petName(id)} title={petName(id)} className="w-10 h-10 object-contain" style={{ imageRendering: "pixelated" }} />
                 ))}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={previewUrl} alt="캐릭터 미리보기" className="max-h-44 object-contain" style={{ imageRendering: "pixelated" }} />
+                {failedPreview === previewUrl ? (
+                  <button type="button" onClick={() => setFailedPreview(null)}
+                    className="pixel-card min-h-11 px-3 py-2 text-sm text-ink">미리보기 다시 불러오기</button>
+                ) : (
+                  <img key={previewUrl} src={previewUrl} alt="캐릭터 미리보기" onError={() => setFailedPreview(previewUrl)}
+                    className="max-h-44 object-contain" style={{ imageRendering: "pixelated" }} />
+                )}
                 {(outfit.pets || []).slice(1, 3).map((id, i) => (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img key={`${id}-${i + 1}`} src={petIcon(id)} alt={petName(id)} title={petName(id)} className="w-10 h-10 object-contain" style={{ imageRendering: "pixelated" }} />

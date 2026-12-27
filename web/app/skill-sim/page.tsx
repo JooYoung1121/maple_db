@@ -91,13 +91,13 @@ function SkillRow({
 
   return (
     <div className={`pixel-card ${level > 0 ? "border-maple/60" : ""}`}>
-      <div className="flex items-center gap-3 p-2">
+      <div className="flex items-center gap-1.5 sm:gap-3 p-2">
         <img
-          src={skill.icon_path ?? ""}
+          src={skill.icon_path || undefined}
           alt=""
           className={`w-8 h-8 object-contain shrink-0 [image-rendering:pixelated] ${level === 0 ? "grayscale opacity-40" : ""}`}
         />
-        <button onClick={onToggle} className="flex-1 min-w-0 text-left">
+        <button onClick={onToggle} aria-expanded={expanded} className="flex-1 min-w-0 text-left">
           <div className="flex flex-wrap items-center gap-x-2">
             <span className={`text-sm font-medium ${level > 0 ? "text-ink" : "text-dim"}`}>{skill.name}</span>
             {!reqMet && <span className="font-pixel text-[10px] text-red-500 shrink-0">선행 필요</span>}
@@ -113,7 +113,8 @@ function SkillRow({
           <button
             onClick={(e) => onChange(skill, -1, e.shiftKey)}
             disabled={level === 0}
-            className="w-7 h-7 pixel-card font-pixel text-sm disabled:opacity-30"
+            aria-label={`${skill.name} 레벨 내리기`}
+            className="size-10 pixel-card font-pixel text-sm disabled:opacity-30"
             title="Shift+클릭: -5"
           >
             −
@@ -121,7 +122,8 @@ function SkillRow({
           <button
             onClick={(e) => onChange(skill, +1, e.shiftKey)}
             disabled={maxed || !reqMet || plusLocked}
-            className="w-7 h-7 pixel-btn text-sm disabled:opacity-30"
+            aria-label={`${skill.name} 레벨 올리기`}
+            className="size-10 pixel-btn text-sm disabled:opacity-30"
             title="Shift+클릭: +5"
           >
             +

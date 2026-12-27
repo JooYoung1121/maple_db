@@ -16,12 +16,13 @@ export function ContestHeader({ active }: { active: "vote" | "team" | "preview" 
     <div className="mb-5">
       <p className="text-xs text-dim font-pixel">추억길드 내부 이벤트 · FEAT 안산사람들</p>
       <h1 className="text-2xl font-bold font-pixel mb-3">🎅 크리수마쑤 E벤트 — 트리 꾸미기 콘테스트</h1>
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         {tabs.map((t) => (
           <Link
             key={t.key}
             href={t.href}
-            className={`pixel-btn px-3 py-1.5 text-sm ${active === t.key ? "" : "opacity-60 hover:opacity-100"}`}
+            aria-current={active === t.key ? "page" : undefined}
+            className={`flex min-h-11 items-center justify-center px-1.5 py-2 text-center text-xs sm:px-3 sm:text-sm ${active === t.key ? "pixel-btn" : "pixel-card font-pixel text-ink hover:text-maple"}`}
           >
             {t.label}
           </Link>

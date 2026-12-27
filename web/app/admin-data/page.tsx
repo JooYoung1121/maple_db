@@ -52,7 +52,7 @@ const PIE_COLORS = ["#f97316", "#3b82f6", "#9ca3af"];
 /* ─── Stat Card Component ─── */
 function StatCard({ label, value, sub, color = "orange" }: { label: string; value: string | number; sub?: string; color?: string }) {
   const colors: Record<string, string> = {
-    orange: "border-orange-400 bg-orange-50 dark:bg-orange-900/20",
+    orange: "border-maple bg-surface",
     blue: "border-blue-400 bg-blue-50 dark:bg-blue-900/20",
     green: "border-green-400 bg-green-50 dark:bg-green-900/20",
     purple: "border-purple-400 bg-purple-50 dark:bg-purple-900/20",
@@ -109,6 +109,9 @@ function AdminDataContent() {
   const [questMapleland, setQuestMapleland] = useState("all");
   const [areas, setAreas] = useState<string[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
+  const [statsFailed, setStatsFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const [questState, setQuestState] = useState<"busy" | "ok" | "failed">("busy");
   const perPage = 50;
 
   async function handleLogin(event: React.FormEvent) {
@@ -121,7 +124,7 @@ function AdminDataContent() {
       headers: { "X-Admin-Password": passwordInput },
     })
       .then((r) => {
-        if (!r.ok) throw new Error("비밀번호가 틀립니다.");
+        if (!r.ok) throw new Error(r.status === 429 ? "시도 횟수를 초과했습니다. 잠시 후 다시 로그인하세요." : "로그인에 실패했습니다. 비밀번호를 확인하세요.");
         setPw(passwordInput);
         setPasswordInput("");
         setAuthed(true);
@@ -133,17 +136,20 @@ function AdminDataContent() {
   // Fetch dashboard stats
   useEffect(() => {
     if (!authed) return;
+    setStatsFailed(false);
     fetch(`${API_BASE}/api/export/dashboard-stats`, {
       headers: { "X-Admin-Password": pw },
     })
-      .then((r) => r.json())
+      .then((r) => { if (!r.ok) throw new Error(); return r.json(); })
       .then(setStats)
-      .catch(() => {});
-  }, [authed, pw]);
+      .catch(() => setStatsFailed(true));
+  }, [authed, pw, retry]);
 
   // Fetch quest table
   const fetchQuests = useCallback(() => {
     if (!authed) return;
+    const controller = new AbortController();
+    setQuestState("busy");
     const params = new URLSearchParams({
       page: String(questPage), per_page: String(perPage),
     });
@@ -153,10 +159,13 @@ function AdminDataContent() {
     if (questMapleland !== "all") params.set("is_mapleland", questMapleland);
 
     fetch(`${API_BASE}/api/export/all-quests?${params}`, {
+      signal: controller.signal,
       headers: { "X-Admin-Password": pw },
     })
-      .then((r) => r.json())
+      .then((r) => { if (!r.ok) throw new Error(); return r.json(); })
       .then((data) => {
+        if (controller.signal.aborted) return;
+        setQuestState("ok");
         setQuests(data.quests || []);
         setQuestTotal(data.total || 0);
         if (data.filters) {
@@ -164,28 +173,33 @@ function AdminDataContent() {
           setCategories(data.filters.categories || []);
         }
       })
-      .catch(() => {});
+      .catch(() => { if (!controller.signal.aborted) setQuestState("failed"); });
+    return () => controller.abort();
   }, [authed, pw, questPage, questSearch, questArea, questCategory, questMapleland]);
 
   useEffect(() => {
-    if (tab === "table") fetchQuests();
-  }, [tab, fetchQuests]);
+    if (tab === "table") return fetchQuests();
+  }, [tab, fetchQuests, retry]);
 
   async function downloadProtected(path: string, filename: string) {
     setError("");
-    const response = await fetch(`${API_BASE}${path}`, {
-      headers: { "X-Admin-Password": pw },
-    });
-    if (!response.ok) {
-      setError("다운로드에 실패했습니다. 다시 로그인해 주세요.");
-      return;
+    try {
+      const response = await fetch(`${API_BASE}${path}`, {
+        headers: { "X-Admin-Password": pw },
+      });
+      if (!response.ok) {
+        setError("다운로드에 실패했습니다. 다시 로그인해 주세요.");
+        return;
+      }
+      const url = URL.createObjectURL(await response.blob());
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = filename;
+      anchor.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      setError("다운로드 중 연결이 끊겼습니다. 다시 시도해 주세요.");
     }
-    const url = URL.createObjectURL(await response.blob());
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = filename;
-    anchor.click();
-    URL.revokeObjectURL(url);
   }
 
   if (!authed) {
@@ -222,9 +236,9 @@ function AdminDataContent() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold font-pixel text-ink">관리자 데이터 대시보드</h1>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => downloadProtected("/api/export/quests?format=xlsx", "quests_export.xlsx")}
@@ -244,12 +258,13 @@ function AdminDataContent() {
 
       {/* Tabs */}
       <div className="border-b-2 border-edge">
-        <div className="flex gap-0">
+        <div className="grid grid-cols-3 sm:flex">
           {tabs.map((t) => (
             <button
               key={t.key}
               onClick={() => setTab(t.key)}
-              className={`px-5 py-3 text-sm font-pixel border-b-2 transition-colors ${
+              aria-pressed={tab === t.key}
+              className={`px-1 sm:px-5 py-3 text-xs sm:text-sm break-keep font-pixel border-b-2 transition-colors ${
                 tab === t.key
                   ? "border-maple text-maple"
                   : "border-transparent text-dim hover:text-maple"
@@ -266,6 +281,7 @@ function AdminDataContent() {
       {tab === "data" && stats && <DataOverview stats={stats} />}
       {tab === "table" && (
         <QuestTable
+          state={questState}
           quests={quests}
           total={questTotal}
           page={questPage}
@@ -285,7 +301,12 @@ function AdminDataContent() {
         />
       )}
       {error && <p role="alert" className="text-sm text-mush">{error}</p>}
-      {!stats && tab !== "table" && (
+      {(tab === "table" ? questState === "failed" : statsFailed) && (
+        <div role="alert" className="text-sm text-mush">데이터를 불러오지 못했습니다.
+          <button className="ml-2 min-h-11 text-maple underline" onClick={() => setRetry((n) => n + 1)}>다시 시도</button>
+        </div>
+      )}
+      {!stats && !statsFailed && tab !== "table" && (
         <div className="flex items-center justify-center py-20">
           <div className="animate-spin rounded-full h-8 w-8 border-4 border-maple border-t-transparent" />
         </div>
@@ -315,13 +336,13 @@ function QuestDashboard({ stats }: { stats: DashboardStats }) {
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Area Bar Chart */}
-        <div className="pixel-panel p-5">
+        <div className="pixel-panel min-w-0 overflow-hidden p-3 sm:p-5">
           <h3 className="text-sm font-semibold font-pixel text-ink mb-4">지역별 퀘스트 수</h3>
           <ResponsiveContainer width="100%" height={300}>
-            <BarChart data={area_distribution.slice(0, 12)} layout="vertical" margin={{ left: 20 }}>
+            <BarChart data={area_distribution.slice(0, 12)} layout="vertical" margin={{ left: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-              <XAxis type="number" tick={{ fontSize: 12 }} />
-              <YAxis type="category" dataKey="area" width={120} tick={{ fontSize: 11 }} />
+              <XAxis type="number" tick={{ fill: "var(--c-text-dim)", fontSize: 12 }} />
+              <YAxis type="category" dataKey="area" width={90} tick={{ fill: "var(--c-text-dim)", fontSize: 11 }} />
               <Tooltip
                 contentStyle={{ backgroundColor: "var(--tooltip-bg, #fff)", border: "1px solid #e5e7eb", borderRadius: 8 }}
               />
@@ -335,17 +356,17 @@ function QuestDashboard({ stats }: { stats: DashboardStats }) {
         </div>
 
         {/* Language Pie Chart */}
-        <div className="pixel-panel p-5">
+        <div className="pixel-panel min-w-0 overflow-hidden p-3 sm:p-5">
           <h3 className="text-sm font-semibold font-pixel text-ink mb-4">이름 언어 분포</h3>
           <ResponsiveContainer width="100%" height={300}>
             <PieChart>
-              <Pie data={langData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={100} label={({ name, percent }: { name?: string; percent?: number }) => `${name || ""} ${((percent || 0) * 100).toFixed(1)}%`}>
+              <Pie data={langData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius="80%">
                 {langData.map((_, i) => (
                   <Cell key={i} fill={PIE_COLORS[i]} />
                 ))}
               </Pie>
               <Tooltip />
-              <Legend />
+              <Legend formatter={(name) => `${name} ${langData.find((d) => d.name === name)?.value ?? 0}건`} />
             </PieChart>
           </ResponsiveContainer>
           <div className="text-center text-xs text-dim mt-2">
@@ -355,13 +376,13 @@ function QuestDashboard({ stats }: { stats: DashboardStats }) {
       </div>
 
       {/* Level Distribution */}
-      <div className="pixel-panel p-5">
+      <div className="pixel-panel min-w-0 overflow-hidden p-3 sm:p-5">
         <h3 className="text-sm font-semibold font-pixel text-ink mb-4">레벨 분포 히스토그램</h3>
         <ResponsiveContainer width="100%" height={250}>
           <BarChart data={level_distribution}>
             <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-            <XAxis dataKey="range" tick={{ fontSize: 11 }} />
-            <YAxis tick={{ fontSize: 12 }} />
+            <XAxis dataKey="range" tick={{ fill: "var(--c-text-dim)", fontSize: 11 }} />
+            <YAxis tick={{ fill: "var(--c-text-dim)", fontSize: 12 }} />
             <Tooltip contentStyle={{ borderRadius: 8 }} />
             <Bar dataKey="count" name="퀘스트 수" fill="#f97316" radius={[4, 4, 0, 0]} />
           </BarChart>
@@ -369,7 +390,7 @@ function QuestDashboard({ stats }: { stats: DashboardStats }) {
       </div>
 
       {/* Data Quality */}
-      <div className="pixel-panel p-5">
+      <div className="pixel-panel min-w-0 overflow-hidden p-3 sm:p-5">
         <h3 className="text-sm font-semibold font-pixel text-ink mb-4">데이터 품질 지표</h3>
         <div className="space-y-3">
           <QualityBar label="area 비어있음" count={quality.area_null_count} total={quest_stats.total} pct={quality.area_null_pct} good={false} />
@@ -411,7 +432,7 @@ function DataOverview({ stats }: { stats: DashboardStats }) {
       </div>
 
       {/* Crawling status */}
-      <div className="pixel-panel p-5">
+      <div className="pixel-panel min-w-0 overflow-hidden p-3 sm:p-5">
         <h3 className="text-sm font-semibold font-pixel text-ink mb-4">크롤링 상태</h3>
         <div className="space-y-4">
           {Object.entries(crawl_status).map(([key, info]) => {
@@ -446,9 +467,11 @@ function DataOverview({ stats }: { stats: DashboardStats }) {
 
 /* ─── Tab 3: Quest Table ─── */
 function QuestTable({
+  state,
   quests, total, page, perPage, search, area, category: difficulty, mapleland,
   areas, categories: difficulties, onPageChange, onSearchChange, onAreaChange, onCategoryChange: onDifficultyChange, onMaplelandChange, onDownload,
 }: {
+  state: "busy" | "ok" | "failed";
   quests: QuestRow[];
   total: number;
   page: number;
@@ -545,16 +568,22 @@ function QuestTable({
         </button>
       </div>
 
-      {/* Result count */}
-      <div className="text-sm text-dim">
-        총 {total.toLocaleString()}건
-      </div>
-
-      {/* Table */}
-      <DataTable columns={columns} data={quests} />
-
-      {/* Pagination */}
-      <Pagination page={page} totalPages={totalPages} onChange={onPageChange} />
+      {state === "busy" && <p role="status">퀘스트를 불러오는 중…</p>}
+      {state === "ok" && <>
+        <p className="text-sm text-dim">총 {total.toLocaleString()}건</p>
+        {quests.length > 0 && <ul className="pixel-panel divide-y divide-edge lg:hidden">
+          {quests.map((quest) => (
+            <li key={quest.id} className="p-3 text-xs text-dim space-y-1 [overflow-wrap:anywhere]">
+              <p>#{quest.id} · Lv. {quest.level_req ?? "미확인"} · {quest.is_mapleland ? "메이플랜드" : "비메이플랜드"}</p>
+              <p className="text-sm text-ink font-semibold">{quest.name_kr || quest.name}</p>
+              <p>{quest.area || "지역 미확인"} · {quest.difficulty || "난이도 미확인"}</p>
+              <p>EXP {quest.exp_reward?.toLocaleString() ?? "—"} · 메소 {quest.meso_reward?.toLocaleString() ?? "—"}</p>
+            </li>
+          ))}
+        </ul>}
+        <div className={quests.length ? "hidden lg:block" : ""}><DataTable columns={columns} data={quests} /></div>
+        <Pagination page={page} totalPages={totalPages} onChange={onPageChange} />
+      </>}
     </div>
   );
 }

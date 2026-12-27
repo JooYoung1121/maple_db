@@ -1,13 +1,11 @@
 "use client";
 
+import EntityIcon from "@/components/EntityIcon";
 import { useCallback, useEffect, useState } from "react";
 import { getMuseum, type MuseumEntry } from "@/lib/api";
 
 const PER_PAGE = 40;
 
-function iconUrl(type: "mob" | "item", id: number): string {
-  return `https://maplestory.io/api/gms/92/${type === "mob" ? "mob" : "item"}/${id}/icon`;
-}
 
 export default function MuseumPage() {
   const [type, setType] = useState<"mob" | "item">("mob");
@@ -87,13 +85,7 @@ export default function MuseumPage() {
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
             {entries.map((e) => (
               <div key={e.id} className="pixel-card p-3 flex flex-col items-center text-center gap-1">
-                <img
-                  src={iconUrl(type, e.id)}
-                  alt=""
-                  loading="lazy"
-                  className="w-14 h-14 object-contain [image-rendering:pixelated]"
-                  onError={(ev) => { ev.currentTarget.style.visibility = "hidden"; }}
-                />
+                <EntityIcon type={type} id={e.id} size={56} />
                 <div className="text-sm font-medium text-ink leading-tight">{e.name_kr}</div>
                 {e.name && e.name !== e.name_kr && (
                   <div className="text-[11px] text-dim truncate w-full">{e.name}</div>

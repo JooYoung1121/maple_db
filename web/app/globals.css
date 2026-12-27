@@ -24,7 +24,7 @@
   --c-maple-hi: #ff9a2e;
   --c-slime: #3f7518;       /* 슬라임 그린 */
   --c-mush: #b52a3e;        /* 버섯 레드 */
-  --c-skill: #2e86c4;       /* 스킬 블루 */
+  --c-skill: #186391;       /* 스킬 블루 */
 }
 
 /* 동굴 던전(다크) */
@@ -41,7 +41,7 @@
   --c-maple-fill: #f8941e;
   --c-maple-hi: #ffae44;
   --c-slime: #9bd43f;
-  --c-mush: #e2495a;
+  --c-mush: #fa7886;
   --c-skill: #46b1e0;
 }
 
@@ -178,7 +178,7 @@
 .news-content h2 {
   font-size: 0.95rem;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--c-text);
   margin-top: 1.25rem;
   margin-bottom: 0.5rem;
   padding-bottom: 0.25rem;
@@ -187,7 +187,7 @@
 .news-content h3 {
   font-size: 0.875rem;
   font-weight: 600;
-  color: #374151;
+  color: var(--c-text);
   margin-top: 1rem;
   margin-bottom: 0.4rem;
 }
@@ -210,14 +210,14 @@
   margin: 0.75rem 0;
 }
 .news-content a {
-  color: #f97316;
+  color: var(--c-maple);
   text-decoration: underline;
 }
 
 /* Dark mode overrides for news content */
 .dark .news-content h2 {
   color: #e5e7eb;
-  border-bottom-color: #374151;
+  border-bottom-color: var(--c-border);
 }
 .dark .news-content h3 {
   color: #d1d5db;

@@ -350,7 +350,7 @@ function EventCard({ ev, nick, isOwner, onChanged, nowEpoch }: {
     ? <span className="font-pixel text-[10px] px-1.5 py-0.5 border-2 border-edge text-dim">완료</span>
     : ev.status === "closed" || ev.expired
       ? <span className="font-pixel text-[10px] px-1.5 py-0.5 bg-surface2 border border-edge text-dim">지원 마감</span>
-      : <span className="font-pixel text-[10px] px-1.5 py-0.5 bg-maple text-white border border-edge-lo">모집 중</span>;
+      : <span className="font-pixel text-[10px] px-1.5 py-0.5 bg-maple text-bg border border-edge-lo">모집 중</span>;
 
   return (
     <div className={`pixel-card p-4 ${ev.status === "done" && !isLive ? "opacity-75" : ""}`}>
@@ -383,7 +383,7 @@ function EventCard({ ev, nick, isOwner, onChanged, nowEpoch }: {
             const isWinner = ev.status === "done" && ev.result?.winners?.includes(p);
             return (
               <span key={p} className={`text-xs px-2 py-0.5 border ${
-                isWinner ? "border-maple bg-maple text-white font-medium" : "border-edge bg-surface2 text-ink"
+                isWinner ? "border-maple bg-maple text-bg font-medium" : "border-edge bg-surface2 text-ink"
               }`}>
                 {isWinner ? "🏆 " : ""}{p}
               </span>
@@ -437,7 +437,7 @@ function EventCard({ ev, nick, isOwner, onChanged, nowEpoch }: {
               {(Object.keys(METHOD_META) as DrawMethod[]).map((m) => (
                 <button key={m} onClick={() => setMethod(m)}
                   className={`px-2.5 py-1 border-2 text-xs font-pixel ${
-                    method === m ? "border-maple bg-maple text-white" : "border-edge bg-surface2 text-ink hover:border-maple"
+                    method === m ? "border-maple bg-maple text-bg" : "border-edge bg-surface2 text-ink hover:border-maple"
                   }`}>
                   {METHOD_META[m].emoji} {METHOD_META[m].label}
                 </button>

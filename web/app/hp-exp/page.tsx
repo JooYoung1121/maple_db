@@ -612,7 +612,7 @@ export default function HpExpPage() {
                   setSort(key);
                   setMySort(false);
                 }}
-                className={`pixel-btn px-3 py-2 text-xs ${sort === key && !mySort ? "bg-maple text-white" : ""}`}
+                className={`pixel-btn px-3 py-2 text-xs ${sort === key && !mySort ? "bg-maple text-bg" : ""}`}
               >
                 {label}
               </button>
@@ -620,7 +620,7 @@ export default function HpExpPage() {
             {charActive && (
               <button
                 onClick={() => setMySort(true)}
-                className={`pixel-btn px-3 py-2 text-xs ${mySort ? "bg-maple text-white" : ""}`}
+                className={`pixel-btn px-3 py-2 text-xs ${mySort ? "bg-maple text-bg" : ""}`}
                 title="미스 확률을 포함한 기대 타수당 경험치가 높은 순"
               >
                 내 효율순
@@ -636,7 +636,7 @@ export default function HpExpPage() {
           <h2 className="font-pixel text-sm font-bold text-ink">⚔️ 내 캐릭터로 계산</h2>
           <button
             onClick={() => patchChar({ enabled: !char.enabled })}
-            className={`pixel-btn px-3 py-1.5 text-xs ${char.enabled ? "bg-maple text-white" : ""}`}
+            className={`pixel-btn px-3 py-1.5 text-xs ${char.enabled ? "bg-maple text-bg" : ""}`}
           >
             {char.enabled ? "켜짐" : "꺼짐"}
           </button>
@@ -761,7 +761,7 @@ export default function HpExpPage() {
           <button
             key={key}
             onClick={() => setTab(key)}
-            className={`pixel-btn px-4 py-2 text-sm ${tab === key ? "bg-maple text-white" : ""}`}
+            className={`pixel-btn px-4 py-2 text-sm ${tab === key ? "bg-maple text-bg" : ""}`}
           >
             {label}
           </button>

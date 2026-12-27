@@ -267,7 +267,7 @@ export default function DamageCalculatorPage() {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-5">
           <section className="pixel-panel p-4 sm:p-5" aria-labelledby="character-heading">
             <div className="mb-4 flex items-center justify-between gap-3">
@@ -326,8 +326,8 @@ export default function DamageCalculatorPage() {
               <p className="mt-1 text-[11px] text-dim">순수 스탯은 AP 분배값, 장비·기타는 모든 장비 옵션의 합계를 입력하세요.</p>
             </div>
             <div className="overflow-x-auto">
-              <div className="min-w-[520px]">
-                <div className="grid grid-cols-[84px_1fr_1fr_110px] gap-2 px-1 pb-2 text-center text-[10px] font-semibold text-dim">
+              <div className="min-w-0">
+                <div className="grid grid-cols-[44px_minmax(0,1fr)_minmax(0,1fr)_54px] sm:grid-cols-[84px_minmax(0,1fr)_minmax(0,1fr)_110px] gap-2 px-1 pb-2 text-center text-[10px] font-semibold text-dim">
                   <span className="text-left">능력치</span>
                   <span>순수</span>
                   <span>장비·기타</span>
@@ -337,10 +337,10 @@ export default function DamageCalculatorPage() {
                   {(Object.keys(STAT_META) as StatKey[]).map((key) => {
                     const warriorBonus = form.mapleWarrior ? Math.floor(form.pure[key] * form.mapleWarriorRate / 100) : 0;
                     return (
-                      <div key={key} className="grid grid-cols-[84px_1fr_1fr_110px] items-center gap-2">
+                      <div key={key} className="grid grid-cols-[44px_minmax(0,1fr)_minmax(0,1fr)_54px] sm:grid-cols-[84px_minmax(0,1fr)_minmax(0,1fr)_110px] items-center gap-2">
                         <div>
                           <strong className={`font-mono text-sm ${STAT_META[key].color}`}>{key}</strong>
-                          <span className="ml-1 text-[10px] text-dim">{STAT_META[key].label}</span>
+                          <span className="block sm:inline sm:ml-1 text-[10px] text-dim">{STAT_META[key].label}</span>
                         </div>
                         <input
                           aria-label={`${STAT_META[key].label} 순수 스탯`}
@@ -349,7 +349,7 @@ export default function DamageCalculatorPage() {
                           min={0}
                           value={form.pure[key]}
                           onChange={(event) => updateStat("pure", key, safeNumber(event.target.value))}
-                          className="pixel-input w-full px-2 py-2 text-right font-mono text-sm"
+                          className="pixel-input min-w-0 w-full px-1 sm:px-2 py-2 text-right font-mono text-base sm:text-sm"
                         />
                         <input
                           aria-label={`${STAT_META[key].label} 장비 및 기타 스탯`}
@@ -358,10 +358,10 @@ export default function DamageCalculatorPage() {
                           min={0}
                           value={form.gear[key]}
                           onChange={(event) => updateStat("gear", key, safeNumber(event.target.value))}
-                          className="pixel-input w-full px-2 py-2 text-right font-mono text-sm"
+                          className="pixel-input min-w-0 w-full px-1 sm:px-2 py-2 text-right font-mono text-base sm:text-sm"
                         />
                         <div className="text-right">
-                          <strong className="font-mono text-sm tabular-nums">{finalStats[key].toLocaleString()}</strong>
+                          <strong className="font-mono text-sm tabular-nums [overflow-wrap:anywhere]">{finalStats[key].toLocaleString()}</strong>
                           {warriorBonus > 0 && <p className="text-[9px] text-maple">메용 +{warriorBonus}</p>}
                         </div>
                       </div>

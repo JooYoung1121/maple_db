@@ -1,11 +1,11 @@
 "use client";
 
+import { ImageSubmission, TeamImage } from "../TeamImage";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { TEAM_NAME_MAX, POST_MAX,
   contestApi,
   fmtKst,
-  shrinkImage,
   type ContestMe,
   type ContestSettings,
   type ParticipantSpace,
@@ -168,43 +168,23 @@ function JoinPanel({ me, submitOpen, teamOpen, act }: { me: ContestMe; submitOpe
 function Space({ space, me, act }: { space: ParticipantSpace; me: ContestMe; act: Act }) {
   const team = me.team!;
   const { prize, settings, phase } = space;
-  const [preview, setPreview] = useState<{ url: string; blob: Blob } | null>(null);
-  const [uploading, setUploading] = useState(false);
   const [copied, setCopied] = useState(false);
   const [postText, setPostText] = useState("");
   const picker = usePhotoPicker(uploadBoardPhoto);
   const title = useTitleDraft(team.title);
 
-  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview.url); }, [preview]);
-
-  const pick = async (file: File | undefined) => {
-    if (!file) return;
+  const [copyError, setCopyError] = useState(false);
+  const copyCode = async () => {
+    setCopyError(false);
     try {
-      const blob = await shrinkImage(file);
-      setPreview({ url: URL.createObjectURL(blob), blob });
-    } catch (e) {
-      window.alert(String((e as Error).message));
+      await navigator.clipboard.writeText(team.invite_code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      setCopyError(true);
     }
   };
 
-  const upload = async () => {
-    if (!preview) return;
-    if (!window.confirm("팀당 이미지는 1장만 낼 수 있고, 제출하면 바꿀 수 없어요. 이 이미지로 제출할까요?\n제출하면 팀 구성원도 더 바꿀 수 없습니다.")) return;
-    setUploading(true);
-    const ok = await act(async () => {
-      if (title.changed) await contestApi.setTitle(title.draft.trim()); // 저장을 안 누르고 바로 제출해도 제목이 남게
-      await contestApi.uploadImage(preview.blob);
-    });
-    setUploading(false);
-    if (ok) setPreview(null); // 실패하면 고른 사진을 그대로 두어 바로 다시 낼 수 있게
-  };
-
-  const copyCode = () => {
-    navigator.clipboard?.writeText(team.invite_code).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    }).catch(() => {});
-  };
 
   const submitPost = () => {
     const text = postText.trim();
@@ -225,8 +205,9 @@ function Space({ space, me, act }: { space: ParticipantSpace; me: ContestMe; act
         {!team.locked && (
           <div className="flex flex-wrap items-center gap-2 mb-3 text-sm">
             <span className="text-dim">초대 코드</span>
-            <code className="font-mono text-ink text-base tracking-widest">{team.invite_code}</code>
-            <button onClick={copyCode} className="pixel-btn px-2 py-1 text-xs">{copied ? "복사됨" : "복사"}</button>
+            <code className="font-mono text-ink text-base tracking-widest select-all">{team.invite_code}</code>
+            <button onClick={copyCode} className="pixel-btn px-3 min-h-11 text-xs">{copied ? "복사됨" : "복사"}</button>
+            {copyError && <span role="status" className="text-xs text-mush">코드를 길게 눌러 직접 복사해 주세요.</span>}
             <span className="text-xs text-dim">팀원에게만 알려 주세요</span>
           </div>
         )}
@@ -267,38 +248,17 @@ function Space({ space, me, act }: { space: ParticipantSpace; me: ContestMe; act
           <div className="text-xs text-dim mb-2">트리 이미지 (팀당 1장 · {fmtKst(settings.submit_deadline)}까지)</div>
           {team.has_image ? (
             <div>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={contestApi.imageUrl(team.id, team.image_at)} alt="우리 팀 트리" className="max-h-80 rounded border border-edge" />
+              <TeamImage key={team.image_at} src={contestApi.imageUrl(team.id, team.image_at)} alt="우리 팀 트리" />
               <p className="text-xs text-maple mt-1">✅ 제출 완료 ({team.image_at && fmtKst(team.image_at)}) — 바꿀 수 없어요. 문제가 있으면 운영진에게 말해 주세요.</p>
             </div>
           ) : !phase.submit_open ? (
             <p className="text-sm text-dim">제출 기간이 끝났고, 이미지를 내지 않아 투표 대상에서 빠졌습니다.</p>
           ) : team.is_leader ? (
-            <div className="space-y-2">
-              <label className="pixel-btn inline-flex px-4 py-2 text-sm cursor-pointer">
-                📷 {preview ? "다른 스크린샷 고르기" : "트리 스크린샷 고르기"}
-                <input
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  onChange={(e) => pick(e.target.files?.[0])}
-                  className="sr-only"
-                />
-              </label>
-              {!preview && <p className="text-xs text-dim">고르면 먼저 미리보기가 나와요. 제출 버튼을 눌러야 올라갑니다.</p>}
-              {preview && (
-                <div>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={preview.url} alt="제출 전 미리보기" className="max-h-80 rounded border border-edge" />
-                  <button
-                    onClick={upload}
-                    disabled={uploading || !team.enough_members}
-                    className="pixel-btn px-4 py-2 text-sm mt-2 disabled:opacity-50"
-                  >
-                    {uploading ? "올리는 중…" : team.enough_members ? "이 이미지로 제출 (1회)" : `${settings.team_min}명 이상 모이면 제출할 수 있어요`}
-                  </button>
-                </div>
-              )}
-            </div>
+            <ImageSubmission enough={team.enough_members} minimum={settings.team_min}
+              submit={(blob) => act(async () => {
+                if (title.changed) await contestApi.setTitle(title.draft.trim());
+                await contestApi.uploadImage(blob);
+              })} />
           ) : (
             <p className="text-sm text-dim">팀장({team.leader})이 제출합니다.</p>
           )}

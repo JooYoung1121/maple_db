@@ -104,10 +104,10 @@ export default function GuildContestsAdminPage() {
           value={pw}
           onChange={(e) => setPw(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && loadList(pw)}
-          placeholder="관리자 비밀번호"
-          className="pixel-input px-3 py-2 text-sm w-56"
+          aria-label="관리자 비밀번호" autoComplete="current-password" placeholder="관리자 비밀번호"
+          className="pixel-input px-3 py-2 text-base sm:text-sm min-h-11 min-w-0 flex-1 sm:flex-none sm:w-56"
         />
-        <button onClick={() => loadList(pw)} className="pixel-btn px-4 py-2 text-sm">확인</button>
+        <button onClick={() => loadList(pw)} className="pixel-btn px-3 min-h-11 text-sm">확인</button>
         <ErrorText text={error} />
       </div>
 

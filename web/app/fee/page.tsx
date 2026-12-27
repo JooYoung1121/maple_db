@@ -323,7 +323,7 @@ function CalcTab({ onSaved }: { onSaved: () => void }) {
                   onClick={() => setTradeType(t)}
                   className={`px-3 py-2 text-sm font-medium transition-colors font-pixel ${
                     tradeType === t
-                      ? "bg-maple text-white"
+                      ? "bg-maple text-bg"
                       : "bg-surface2 text-dim hover:text-maple"
                   }`}
                 >

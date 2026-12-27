@@ -1439,7 +1439,7 @@ export default function SettlementTool() {
                       </button>
                       {count > 0 && (
                         <>
-                          <span className="absolute top-1 left-1 min-w-6 h-6 px-1 rounded-full bg-maple text-white text-[10px] font-bold leading-6 pointer-events-none">
+                          <span className="absolute top-1 left-1 min-w-6 h-6 px-1 rounded-full bg-maple text-bg text-[10px] font-bold leading-6 pointer-events-none">
                             ×{count}
                           </span>
                           <button
