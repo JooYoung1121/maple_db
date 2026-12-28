@@ -12,6 +12,7 @@ import Link from "next/link";
 import { getItem } from "@/lib/api";
 import type { Item } from "@/lib/types";
 import EquipmentNotes from "@/components/EquipmentNotes";
+import ProposeEdit from "@/components/ProposeEdit";
 import ItemTooltip, { MaplelandDiffBox } from "@/components/ItemTooltip";
 import { toCategoryKr, toSubcategoryKr } from "@/lib/translations";
 import EntityCanonDiffPanel from "@/components/EntityCanonDiffPanel";
@@ -127,6 +128,8 @@ export default function ItemDetailPage() {
           </div>
         )}
       </div>
+
+      {!original && <ProposeEdit type="item" id={item.id} drops={droppedBy.map((m) => ({ id: m.mob_id, name: m.mob_name_kr || m.mob_name }))} />}
 
       {/* 시세 차트 — 메랜지지 데이터(메팁 집계) */}
     </div>

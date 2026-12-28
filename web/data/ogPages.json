@@ -1255,5 +1255,19 @@
     "asset:default"
    ]
   }
+ },
+ "/edits": {
+  "title": "데이터 수정 제안",
+  "description": "메이플랜드 DB의 틀린 정보를 고치자고 제안하고 결과를 보는 곳 · Claude 같은 AI 앱(MCP) 연결",
+  "card": {
+   "label": "추억길드",
+   "title": "데이터 수정 제안",
+   "subtitle": "틀린 정보 고치기 · 내 제안 · AI 앱 연결",
+   "theme": "guild",
+   "art": [
+    "item:4001168"
+   ],
+   "slot": true
+  }
  }
 }

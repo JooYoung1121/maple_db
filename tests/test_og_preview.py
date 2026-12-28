@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PAGES = json.loads((ROOT / "web/data/ogPages.json").read_text(encoding="utf-8"))
 IMAGES = json.loads((ROOT / "web/data/ogImages.json").read_text(encoding="utf-8"))
 # 내용을 드러내지 않으려고 공통 이미지·상위 페이지 이미지만 쓰는 화면
-GENERIC = {"/admin", "/admin-data", "/guild/contests/admin", "/guild/tree-contest/admin", "/guild/tree-contest/team",
+GENERIC = {"/admin", "/admin-data", "/edits/admin", "/mcp/approve", "/guild/contests/admin", "/guild/tree-contest/admin", "/guild/tree-contest/team",
            "/guild/contests/[slug]", "/guild/info/[id]", "/weekly/[issueNo]"}
 DETAIL = {"/items/[id]", "/mobs/[id]", "/maps/[id]", "/npcs/[id]", "/quests/[id]", "/skills/[id]", "/events/[slug]"}
 

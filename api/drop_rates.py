@@ -79,6 +79,6 @@ def rate_text(row: dict[str, Any], mob_id: int, item_id: int) -> str:
     else:
         rate = info.get("drop_rate")
         text = format_percent(rate) if rate is not None else "확률 미상"
-        if source in SOURCE_LABELS:
+        if source in SOURCE_LABELS and not (rate is None and source == "community"):   # 세어 본 확률이 없는데 "실측"이라 쓰지 않는다
             text += f" ({SOURCE_LABELS[source]})"
     return text + (" · 패치로 변경됨" if info["patch_note"] else "")

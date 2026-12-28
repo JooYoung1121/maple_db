@@ -15,6 +15,24 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.62.0",
+    date: "2026-12-28",
+    type: "minor",
+    title: "데이터 수정 제안과 AI 앱 연결",
+    pages: ["/edits", "/mobs", "/items"],
+    features: [
+      { category: "수정 제안", items: [
+        "몬스터와 아이템 화면에서 틀린 수치와 드롭을 바로 고치자고 제안할 수 있습니다. 길드원만 낼 수 있고 운영진이 승인하면 반영됩니다.",
+        "근거를 함께 적고 게임 화면 사진을 붙일 수 있습니다. 드롭 확률은 100마리 이상 잡아 센 기록으로 받습니다.",
+        "내가 낸 제안의 결과를 데이터 수정 제안 화면에서 볼 수 있습니다.",
+      ] },
+      { category: "AI 앱 연결 (MCP)", items: [
+        "Claude 같은 AI 앱에 우리 사이트를 연결해 정보를 물어보고 수정을 제안할 수 있습니다.",
+        "AI가 낸 제안도 운영진이 승인해야 반영됩니다. 연결은 언제든 끊을 수 있습니다.",
+      ] },
+    ],
+  },
+  {
     version: "4.61.0",
     date: "2026-12-28",
     type: "minor",

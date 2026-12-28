@@ -166,6 +166,8 @@ export const SITE_SECTIONS: SiteSection[] = [
       { href: "/guild/boss", label: "보스", icon: "🐉", description: "보스 파티 · 기록" },
       { href: "/guild/board", label: "자유게시판", icon: "💬", description: "길드원 소통" },
       { href: "/guild/info", label: "정보공유", icon: "📚", description: "길드 공략과 자료 공유", keywords: ["공략 게시판", "정보 게시판"] },
+      { href: "/edits", label: "데이터 수정 제안", icon: "✏️", description: "틀린 정보 고치기 · 내 제안 · AI 앱(MCP) 연결", keywords: ["수정", "제보", "오류 신고", "MCP", "클로드", "AI 연결"] },
+      { href: "/edits/admin", label: "수정 제안 승인", icon: "✅", description: "운영진 — 제안 검토 · 승인 · 되돌리기", keywords: ["관리", "승인", "검토"] },
       { href: "/guild/discord", label: "디스코드 봇", icon: "🤖", description: "대화형 챗봇 · 알림 설정" },
     ],
   },

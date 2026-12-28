@@ -5,6 +5,7 @@ import json
 from fastapi import APIRouter, Query, HTTPException
 from typing import Optional
 
+from api.data_edits import overlay_item
 from api.drop_rates import RATE_COLUMNS, annotate
 from crawler.db import get_connection
 from crawler.catalog_data import equipment_notes
@@ -241,7 +242,7 @@ def _override_items() -> dict[str, dict]:
         return {}
 
 
-def _mapleland_block(conn, item: dict) -> dict | None:
+def _mapleland_block(conn, item: dict, with_edits: bool = True) -> dict | None:
     """상세 응답의 item.mapleland — crawler/item_sources.resolve 결과(+ 출처 메타). 출처가 하나도 없으면 None."""
     records = load_source_records(conn, item["id"])
     entry = _override_items().get(str(item["id"]))
@@ -264,7 +265,8 @@ def _mapleland_block(conn, item: dict) -> dict | None:
         resolved["attack_speed"] = str(entry["attack_speed"])
     resolved["override_note"] = note or None
     resolved["fetched_at"] = {s: records[s].get("fetched_at") for s in resolved["sources_used"] if records[s].get("fetched_at")}
-    return resolved
+    # 승인된 길드원 제안(api/data_edits.py)을 마지막에 겹친다
+    return overlay_item(conn, item["id"], resolved, original) if with_edits else resolved
 
 
 def _mapleland_flat(conn, item: dict) -> dict | None:
