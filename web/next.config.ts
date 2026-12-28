@@ -13,7 +13,23 @@ const nextConfig: NextConfig = {
         source: "/api/:path*",
         destination: `${apiUrl}/api/:path*`,
       },
+      // AI 앱이 로그인 방법을 찾는 정해진 주소 (api/routes/mcp.py)
+      {
+        source: "/.well-known/:path(oauth-protected-resource|oauth-authorization-server)/:rest*",
+        destination: `${apiUrl}/.well-known/:path/:rest*`,
+      },
     ];
+  },
+  async headers() {
+    // 허락 화면을 남의 사이트 안에 숨겨 누르게 하는 것을 막는다
+    return [{
+      source: "/mcp/approve",
+      headers: [
+        { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+        { key: "X-Frame-Options", value: "DENY" },
+        { key: "Referrer-Policy", value: "no-referrer" },
+      ],
+    }];
   },
 };
 

@@ -61,6 +61,8 @@ from api.routes import field_boss
 from api.routes import guild_events
 from api.routes import tree_contest
 from api.routes import guild_contests
+from api.routes import data_edits
+from api.routes import mcp
 from api.routes import guild_settlements
 from api.routes import playground
 from api.routes import recruit_card
@@ -328,6 +330,13 @@ async def lifespan(app: FastAPI):
             repair_broken_icon_entities(repair_conn)
             # 필드보스 정본 노출·동명 복제본 숨김 (is_hidden/is_boss 는 시드 동기화 대상이 아님)
             repair_field_boss_visibility(repair_conn)
+            # 배포로 시드 값이 된 표에 승인된 길드원 수정을 다시 입힌다
+            try:
+                from api import data_edits as edits
+                edits.ensure_tables(repair_conn)
+                print(f"[startup] data edits: {edits.apply_all(repair_conn)}")
+            except Exception as e:
+                print(f"[startup] data edits warning: {e}")
             # 검색 인덱스는 매 기동마다 재구축한다 (0.3초 내외).
             # start.sh 시드 동기화는 mobs/maps/entity_names_en 행만 추가·갱신하고
             # search_index(FTS)는 건드리지 않아, 패치로 추가된 한글명(예: 10/8 말레이시아
@@ -454,6 +463,9 @@ app.include_router(field_boss.router, prefix="/api")
 app.include_router(guild_events.router, prefix="/api")
 app.include_router(tree_contest.router, prefix="/api")
 app.include_router(guild_contests.router, prefix="/api")
+app.include_router(data_edits.router, prefix="/api")
+app.include_router(mcp.router, prefix="/api")
+app.include_router(mcp.well_known)
 app.include_router(guild_settlements.router, prefix="/api")
 app.include_router(playground.router, prefix="/api")
 app.include_router(recruit_card.router, prefix="/api")

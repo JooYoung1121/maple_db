@@ -10,6 +10,7 @@ import type { Mob, MobDrop, MobSpawn } from "@/lib/types";
 import EntityCanonDiffPanel from "@/components/EntityCanonDiffPanel";
 import DatasetComparisonNotice from "@/components/DatasetComparisonNotice";
 import FieldEvidence from "@/components/FieldEvidence";
+import ProposeEdit from "@/components/ProposeEdit";
 import { DropPatchNotes, DropRateGuide, DropRateValue, UnverifiedBadge } from "@/components/DropRateBadge";
 import { getEntityCanonDiffs } from "@/lib/entityCanonDiffs";
 import { requiredAccuracy } from "@/lib/damageFormula";
@@ -137,6 +138,8 @@ export default function MobDetailPage() {
           </div>
         </div>
       )}
+
+      <ProposeEdit type="mob" id={mob.id} drops={drops.map((d) => ({ id: d.id, name: d.name_kr || d.name }))} />
 
       {spawns.length > 0 && (
         <div className="mt-6">

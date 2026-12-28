@@ -26,7 +26,7 @@ const STAT_META = new Map(STAT_ORDER.map((s) => [s.key, s]));
 export const KEY_LABEL: Record<string, string> = Object.fromEntries(STAT_ORDER.map((s) => [s.key, s.label + (s.pct ? "(%)" : "")]));
 KEY_LABEL.level_req = "REQ LEV";
 
-const SOURCE_SHORT: Record<string, string> = { override: "인게임 확인", matip: "메팁", maplelog: "로그지지", mapledb: "mapledb(2024)", gms92: "원작 GMS v92" };
+const SOURCE_SHORT: Record<string, string> = { guild: "길드원 확인", override: "인게임 확인", matip: "메팁", maplelog: "로그지지", mapledb: "mapledb(2024)", gms92: "원작 GMS v92" };
 const ATTACK_SPEED: Record<string, string> = { "2": "매우 빠름", "3": "빠름", "4": "빠름", "5": "보통", "6": "보통", "7": "느림", "8": "느림", "9": "매우 느림" };
 
 function attackSpeedLabel(v: string | null | undefined): string | null {
