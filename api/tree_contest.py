@@ -13,7 +13,8 @@
 - 모든 참여(닉네임 등록·팀·투표)는 디스코드 로그인 + 길드 서버 멤버(users.guild_member=1)만.
 - 게임 닉네임은 디스코드 계정에 1:1로 묶는다(대회 안에서 닉네임 중복 불가).
 - 이미지는 한 번 제출하면 확정(교체는 관리자 초기화로만). 제출 후에는 팀 구성도 잠근다.
-- 누가 누구에게 투표했는지는 어떤 API로도 내보내지 않는다. 득표수는 투표 마감 뒤에만 공개.
+- 누가 누구에게 투표했는지는 어떤 API로도 내보내지 않는다. 득표수는 투표 마감 뒤에만 공개하고,
+  투표 중에는 관리자 화면(admin_view의 tally)에서만 볼 수 있다.
 - 테이블은 모두 유저 데이터 — SEED_TABLES에 넣지 않는다.
 """
 from __future__ import annotations
@@ -927,7 +928,7 @@ def save_layout(conn, uid: Optional[int], layout) -> dict:
 
 # ── 관리자 ──────────────────────────────────────────────
 def admin_view(conn, now: Optional[datetime] = None) -> dict:
-    """관리 화면 — 득표수는 마감 뒤에만(운영진에게도 비공개 원칙)."""
+    """관리 화면 — 투표 중 득표수(tally)는 여기서만 내보낸다. 투표자는 여기에도 없다."""
     now = now or now_kst()
     settings = get_settings(conn)
     ph = phase(settings, now)
@@ -952,6 +953,7 @@ def admin_view(conn, now: Optional[datetime] = None) -> dict:
         "people": [dict(r) for r in people],
         "total_votes": conn.execute("SELECT COUNT(*) AS n FROM tree_contest_votes WHERE contest=?", (_cur(),)).fetchone()["n"],
         "results": results(conn) if ph["vote_ended"] else None,
+        "tally": results(conn) if ph["vote_open"] else None,
         "notice_photos": notice_photos(conn),
         "posts": admin_posts(conn),
     }

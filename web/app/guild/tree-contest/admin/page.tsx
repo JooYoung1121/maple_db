@@ -6,13 +6,14 @@ import { ContestHeader, ErrorText } from "../Shared";
 import { AdminTeamImage, NoticePhotoAdmin } from "../Photos";
 import { AdminTitle } from "../Title";
 import { AdminBoard } from "../AdminBoard";
+import { AdminTally } from "../AdminTally";
 import { DateTimeField, ScheduleWarnings, scheduleWarnings } from "../DateTimeField";
 
 const DATE_FIELDS = [
   ["team_deadline", "팀 신청 마감 (팀 만들기·들어가기)", "이 시각까지 새 팀을 만들거나 팀에 들어갈 수 있어요."],
   ["submit_deadline", "이미지 제출·팀 구성 마감", "이 시각까지 팀장이 트리 이미지를 올려요. 팀 나가기·빼기도 이때까지."],
   ["vote_open", "투표 시작", "이 시각부터 길드원이 투표할 수 있어요."],
-  ["vote_close", "투표 마감 (이 시각 포함)", "이 시각이 지나면 득표수와 순위가 공개돼요."],
+  ["vote_close", "투표 마감 (이 시각 포함)", "이 시각이 지나면 득표수와 순위가 모두에게 공개돼요."],
 ] as const;
 
 const PW_KEY = "tree_contest_admin_pw";
@@ -105,8 +106,10 @@ export default function TreeContestAdminPage() {
             <span>제출 {data.phase.submit_open ? "열림" : "마감"}</span>
             <span>투표 {data.phase.vote_ended ? "마감" : data.phase.vote_open ? "진행 중" : "시작 전"}</span>
             <span>총 {data.total_votes}표</span>
-            <span className="text-dim">득표수는 투표 마감 뒤에만 보입니다(운영진 포함).</span>
+            <span className="text-dim">길드원에게는 투표가 끝난 뒤 공개됩니다.</span>
           </div>
+
+          <AdminTally tally={data.tally} total={data.total_votes} onRefresh={() => load(pw, false)} />
 
           <div className="pixel-panel p-4">
             <h2 className="font-pixel font-bold mb-1">⚙️ 설정</h2>
