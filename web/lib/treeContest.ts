@@ -136,6 +136,8 @@ export interface AdminView {
   people: { nickname: string; user_id: number; username: string | null; global_name: string | null; team_id: number | null }[];
   total_votes: number;
   results: ContestResult[] | null;
+  /** 투표 중 팀별 득표수 — 관리자 응답에만 있다 */
+  tally?: ContestResult[] | null;
   notice_photos?: NoticePhoto[];
   /** 참가자 게시판 글(운영진이 지울 수 있음). 팀 게시판은 팀원만 봐서 오지 않는다 */
   posts?: AdminPost[];

@@ -17,6 +17,7 @@ import { AdminTeamImage, NoticePhotoAdmin } from "../../tree-contest/Photos";
 import { DateTimeField, ScheduleWarnings, scheduleWarnings } from "../../tree-contest/DateTimeField";
 import { AdminTitle } from "../../tree-contest/Title";
 import { AdminBoard } from "../../tree-contest/AdminBoard";
+import { AdminTally } from "../../tree-contest/AdminTally";
 
 const PW_KEY = "guild_contests_admin_pw";
 const TREE_KEY = "xmas-tree-2026";
@@ -279,7 +280,7 @@ function Editor({ pw, eventKey, onChanged, onDeleted }: { pw: string; eventKey: 
           <Link href={`/guild/contests/${eventKey}`} className="text-maple underline">이벤트 페이지 열기</Link>
         )}
         <span className="text-dim">현재 {fmtKst(data.phase.now)}</span>
-        {f.vote && <span className="text-dim">총 {data.total_votes}표 (득표수는 마감 뒤 공개)</span>}
+        {f.vote && <span className="text-dim">총 {data.total_votes}표 (길드원에게는 마감 뒤 공개)</span>}
         <div className="flex flex-wrap gap-2 ml-auto">
           {status !== "published" && (
             <button onClick={() => window.confirm("발행하면 길드원 모두에게 보이고 참가를 받습니다. 발행할까요?") && save("published")} className="pixel-btn px-3 py-1.5 text-sm">🚀 저장하고 발행</button>
@@ -300,6 +301,8 @@ function Editor({ pw, eventKey, onChanged, onDeleted }: { pw: string; eventKey: 
           )}
         </div>
       </div>
+
+      {f.vote && <AdminTally tally={data.tally} total={data.total_votes} onRefresh={() => load(false)} />}
 
       <div className="pixel-panel p-4">
         <h2 className="font-pixel font-bold mb-3">📝 기본 정보</h2>
@@ -365,7 +368,7 @@ function Editor({ pw, eventKey, onChanged, onDeleted }: { pw: string; eventKey: 
             ["team_deadline", "팀 신청 마감", "이 시각까지 새 팀을 만들거나 팀에 들어갈 수 있어요.", f.teams],
             ["submit_deadline", "이미지 제출 · 팀 구성 마감", "이 시각까지 팀장이 이미지를 올려요.", f.teams],
             ["vote_open", "투표 시작", "이 시각부터 길드원이 투표할 수 있어요.", f.vote],
-            ["vote_close", "투표 마감 (이 시각 포함)", "이 시각이 지나면 득표수와 순위가 공개돼요.", f.vote],
+            ["vote_close", "투표 마감 (이 시각 포함)", "이 시각이 지나면 득표수와 순위가 모두에게 공개돼요.", f.vote],
           ] as const).filter(([, , , on]) => on).map(([k, label, hint]) => (
             <DateTimeField key={k} label={label} hint={hint} value={form[k]} onChange={(v) => set(k, v)} />
           ))}

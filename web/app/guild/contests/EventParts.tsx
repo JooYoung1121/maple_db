@@ -50,7 +50,7 @@ export function EventRules({ settings }: { settings: ContestSettings }) {
   if (f.teams) auto.push(`팀은 ${settings.team_min}명 이상이고, 팀 신청은 ${fmtKst(settings.team_deadline)}까지입니다.`);
   if (f.fee && settings.fee_note) auto.push(settings.fee_note);
   if (f.image) auto.push(`팀장이 ${fmtKst(settings.submit_deadline)}까지 이미지 1장을 올립니다. 올린 뒤에는 바꿀 수 없어요.${f.vote ? " 다른 팀 이미지는 투표가 시작되면 공개돼요." : ""}`);
-  if (f.vote) auto.push("투표는 디스코드 로그인한 길드원 1인 1회이고, 자기 팀에는 투표할 수 없습니다. 득표수는 투표가 끝난 뒤 공개합니다.");
+  if (f.vote) auto.push("투표는 디스코드 로그인한 길드원 1인 1회이고, 자기 팀에는 투표할 수 없습니다. 득표수는 투표가 끝난 뒤 공개하고, 투표 중에는 운영진만 볼 수 있습니다.");
   const all = [...custom, ...auto];
   if (all.length === 0) return null;
   return (

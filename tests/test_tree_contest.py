@@ -111,8 +111,14 @@ def test_vote_rules_and_secrecy(conn):
     ov = tc.overview(conn, 9, DURING)
     assert ov["results"] is None and ov["total_votes"] == 3
     assert ov["me"]["voted_team_id"] == 2
-    assert tc.admin_view(conn, DURING)["results"] is None  # 운영진에게도 마감 전 비공개
-    text = repr(tc.overview(conn, 9, AFTER_VOTE)) + repr(tc.admin_view(conn, AFTER_VOTE))
+    # 투표 중 득표수는 관리자 화면의 tally에만 있다
+    admin = tc.admin_view(conn, DURING)
+    assert admin["results"] is None
+    assert [(r["name"], r["votes"]) for r in admin["tally"]] == [("B", 2), ("A", 1)]
+    assert "tally" not in ov and "tally" not in tc.participant_space(conn, 1, DURING)
+    assert "votes" not in repr(ov["teams"])
+    assert tc.admin_view(conn, AFTER_VOTE)["tally"] is None
+    text = repr(tc.overview(conn, 9, AFTER_VOTE)) + repr(tc.admin_view(conn, AFTER_VOTE)) + repr(admin)
     assert "voter" not in text
     res = tc.overview(conn, 9, AFTER_VOTE)["results"]
     assert [(r["rank"], r["name"], r["votes"]) for r in res] == [(1, "B", 2), (2, "A", 1)]

@@ -90,7 +90,7 @@ export default function TreeContestGuidePage() {
 🗳️ 투표 (길드원 누구나 1인 1표)
 - ${fmtKst(settings.vote_close)}까지, 디스코드 로그인 후 투표
 - 자기 팀에는 투표 불가, 누가 누구를 뽑았는지는 비공개
-- 득표수는 마감 뒤 공개
+- 득표수는 마감 뒤 공개 (투표 중에는 운영진만 확인)
 
 🏆 1등 ${settings.first_prize} / 2등 · 3등은 모인 참가비를 60:40으로`;
   const shareText = `${settings.notice?.trim() || generated}
@@ -216,7 +216,7 @@ ${url}`;
             <li>자기 팀에는 투표할 수 없어요.</li>
             <li>다른 팀 트리는 투표가 시작되는 <b>{fmtKst(settings.vote_open)}</b>부터 보여요.</li>
             <li>누가 어느 팀을 골랐는지는 아무에게도 공개하지 않아요. 내 선택은 나에게만 보여요.</li>
-            <li>득표수는 {fmtKst(settings.vote_close)} 마감 뒤에 공개해요.</li>
+            <li>득표수는 {fmtKst(settings.vote_close)} 마감 뒤에 공개해요. 투표 중에는 운영진만 볼 수 있어요.</li>
           </ul>
           <Shot src="8-vote.webp" w={692} h={895} alt="투표 화면의 출품작 카드와 투표 버튼" />
         </Step>

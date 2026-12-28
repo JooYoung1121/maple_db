@@ -15,6 +15,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.61.0",
+    date: "2026-12-28",
+    type: "minor",
+    title: "이벤트 관리자 중간 득표 보기",
+    pages: ["/guild/tree-contest", "/guild/contests"],
+    features: [
+      { category: "길드 이벤트", items: [
+        "운영진은 투표 중에도 관리자 페이지에서 팀별 득표수를 볼 수 있습니다. 길드원에게는 지금처럼 투표가 끝난 뒤 공개됩니다.",
+        "누가 어느 팀에 투표했는지는 운영진 화면에도 나오지 않습니다.",
+      ] },
+    ],
+  },
+  {
     version: "4.60.3",
     date: "2026-12-27",
     type: "patch",
