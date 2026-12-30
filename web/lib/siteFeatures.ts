@@ -127,6 +127,7 @@ export const SITE_SECTIONS: SiteSection[] = [
     items: [
       { href: "/playground", label: "놀이터 모아보기", icon: "🎮", description: "오늘의 게임 · 파티 도구 · 최근 플레이" },
       { href: "/play", label: "룰렛 · 주사위", icon: "🎰", description: "룰렛, 주사위 굴리기" },
+      { href: "/liar", label: "라이어게임", icon: "🤥", description: "제시어를 모르는 한 명 찾기 · 방 코드로 3~20명", keywords: ["라이어", "바보 라이어", "바보모드", "파티 게임", "제시어"] },
       { href: "/lotto", label: "로또", icon: "🎱", description: "랜덤 번호 생성" },
       { href: "/fortune", label: "오늘의 운세", icon: "🔮", description: "메이플 운세 보기" },
       { href: "/quiz", label: "메이플 퀴즈", icon: "❓", description: "스피드퀴즈 · 실루엣 퀴즈" },

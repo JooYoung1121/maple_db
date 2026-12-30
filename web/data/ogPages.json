@@ -1269,5 +1269,19 @@
    ],
    "slot": true
   }
+ },
+ "/liar": {
+  "title": "라이어게임",
+  "description": "제시어를 모르는 한 명을 찾는 게임 · 방 코드로 3~20명이 함께",
+  "card": {
+   "label": "놀이터",
+   "title": "라이어게임",
+   "subtitle": "제시어를 모르는 한 명을 찾아라",
+   "theme": "play",
+   "art": [
+    "item:4080100"
+   ],
+   "slot": true
+  }
  }
 }
