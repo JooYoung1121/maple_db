@@ -2,7 +2,8 @@
 
 - 제시어와 라이어는 서버만 알고, 응답에는 요청한 사람의 카드만 담는다 (_view 가 유일한 출구).
   바보모드에서는 라이어도 자기 역할을 모르므로 응답 모양이 시민과 똑같아야 한다.
-- 참가자는 입장할 때 받은 토큰(X-Liar-Token)으로 구분한다. 로그인은 필요 없다.
+- 디스코드 로그인한 사람만 쓴다. 참가자는 계정(uid)으로 구분하므로 계정당 한 자리이고,
+  새로고침하거나 다른 기기에서 열어도 자기 자리로 돌아온다. uid 는 응답에 담지 않는다.
 - 방 상태는 SQLite(liar_rooms)에 두어 배포로 재시작돼도 판이 이어진다. 마지막 조작 6시간 뒤 정리.
 """
 from __future__ import annotations
@@ -16,10 +17,11 @@ from collections import Counter
 from contextlib import contextmanager
 from typing import Optional
 
-from fastapi import APIRouter, Header, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from api.liar_words import CATEGORIES
+from api.routes.auth import _require_user
 from crawler.db import get_connection
 
 router = APIRouter()
@@ -73,7 +75,10 @@ def _load(conn, code: str) -> tuple[dict, int]:
     ).fetchone()
     if row is None:
         raise HTTPException(status_code=404, detail="방을 찾을 수 없습니다. 코드를 다시 확인해 주세요.")
-    return json.loads(row[0]), row[1]
+    state = json.loads(row[0])
+    if any("uid" not in p for p in state["players"]):  # 로그인 전환(v4.63.1) 전에 만든 방
+        raise HTTPException(status_code=404, detail="예전에 만든 방입니다. 새로 만들어 주세요.")
+    return state, row[1]
 
 
 def _save(conn, code: str, state: dict, version: int) -> int:
@@ -99,13 +104,13 @@ def _norm(text: str) -> str:
     return re.sub(r"[\W_]+", "", text).lower()
 
 
-def _new_player(name: str) -> dict:
-    return {"id": secrets.token_hex(4), "token": secrets.token_urlsafe(18), "name": name}
+def _new_player(uid: int, name: str) -> dict:
+    return {"id": secrets.token_hex(4), "uid": uid, "name": name}
 
 
-def _player(state: dict, token: Optional[str]) -> dict:
+def _player(state: dict, uid: int) -> dict:
     for p in state["players"]:
-        if token and secrets.compare_digest(p["token"].encode(), token.encode()):
+        if p["uid"] == uid:
             return p
     raise _bad("이 방의 참가자가 아닙니다. 다시 입장해 주세요.", 403)
 
@@ -256,8 +261,8 @@ def categories():
 
 
 @router.post("/liar/rooms")
-def create_room(body: NameBody):
-    me = _new_player(_clean_name(body.name))
+def create_room(body: NameBody, request: Request):
+    me = _new_player(_require_user(request), _clean_name(body.name))
     state = {"host": me["id"], "category": RANDOM, "mode": "normal", "phase": "lobby",
              "players": [me], "round": None, "used": []}
     with _transaction() as conn:
@@ -273,35 +278,37 @@ def create_room(body: NameBody):
         conn.execute("INSERT INTO liar_rooms(code, state, version, updated_at) VALUES(?,?,1,?)",
                      (code, json.dumps(state, ensure_ascii=False), time.time()))
     _touch(code, me["id"])
-    return {"token": me["token"], **_reply(state, code, 1, me)}
+    return _reply(state, code, 1, me)
 
 
 @router.post("/liar/rooms/{code}/join")
-def join_room(code: str, body: NameBody):
-    code = code.upper()
+def join_room(code: str, body: NameBody, request: Request):
+    uid, code = _require_user(request), code.upper()
     name = _clean_name(body.name)
     with _transaction() as conn:
         state, version = _load(conn, code)
-        if len(state["players"]) >= MAX_PLAYERS:
-            raise _bad(f"방이 가득 찼습니다. 최대 {MAX_PLAYERS}명입니다.", 409)
-        if any(p["name"].lower() == name.lower() for p in state["players"]):
-            raise _bad("같은 닉네임이 이미 있습니다. 다른 이름을 써 주세요.", 409)
-        me = _new_player(name)
-        state["players"].append(me)
-        version = _save(conn, code, state, version)
+        me = next((p for p in state["players"] if p["uid"] == uid), None)
+        if me is None:  # 이미 들어와 있는 계정이면 있던 자리 그대로
+            if len(state["players"]) >= MAX_PLAYERS:
+                raise _bad(f"방이 가득 찼습니다. 최대 {MAX_PLAYERS}명입니다.", 409)
+            if any(p["name"].lower() == name.lower() for p in state["players"]):
+                raise _bad("같은 닉네임이 이미 있습니다. 다른 이름을 써 주세요.", 409)
+            me = _new_player(uid, name)
+            state["players"].append(me)
+            version = _save(conn, code, state, version)
     _touch(code, me["id"])
-    return {"token": me["token"], **_reply(state, code, version, me)}
+    return _reply(state, code, version, me)
 
 
 @router.get("/liar/rooms/{code}")
-def get_room(code: str, since: int = 0, x_liar_token: Optional[str] = Header(default=None)):
-    code = code.upper()
+def get_room(code: str, request: Request, since: int = 0):
+    uid, code = _require_user(request), code.upper()
     conn = _conn()
     try:
         state, version = _load(conn, code)
     finally:
         conn.close()
-    me = _player(state, x_liar_token)
+    me = _player(state, uid)
     _touch(code, me["id"])
     if since == version:
         return {"changed": False, **_presence(state, code)}
@@ -309,12 +316,12 @@ def get_room(code: str, since: int = 0, x_liar_token: Optional[str] = Header(def
 
 
 @router.post("/liar/rooms/{code}/action")
-def act(code: str, body: ActionBody, x_liar_token: Optional[str] = Header(default=None)):
-    code = code.upper()
+def act(code: str, body: ActionBody, request: Request):
+    uid, code = _require_user(request), code.upper()
     kind, value = body.type, body.value.strip()
     with _transaction() as conn:
         state, version = _load(conn, code)
-        me = _player(state, x_liar_token)
+        me = _player(state, uid)
         _touch(code, me["id"])
         phase, rnd = state["phase"], state.get("round")
         host = state["host"] == me["id"]
