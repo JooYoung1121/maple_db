@@ -11,7 +11,12 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from api.liar_words import CATEGORIES
-from api.routes import liar
+from api.routes import auth, liar
+
+
+def login(uid):
+    """로그인한 계정의 쿠키 헤더."""
+    return {"Cookie": f"{auth.COOKIE_NAME}={auth._make_token(uid)}"}
 
 
 class LiarWordTests(unittest.TestCase):
@@ -32,6 +37,8 @@ class LiarGameTests(unittest.TestCase):
         self.path = tmp.name
         self.patch = mock.patch.object(liar, "get_connection", lambda: sqlite3.connect(self.path))
         self.patch.start()
+        self.secret_patch = mock.patch.object(auth, "_secret_cache", b"test")
+        self.secret_patch.start()
         liar._seen.clear()
         app = FastAPI()
         app.include_router(liar.router, prefix="/api")
@@ -39,16 +46,17 @@ class LiarGameTests(unittest.TestCase):
 
     def tearDown(self):
         self.patch.stop()
+        self.secret_patch.stop()
         os.unlink(self.path)
 
     # ---- 도우미
     def room(self, n=4, mode="normal", category="음식"):
-        res = self.client.post("/api/liar/rooms", json={"name": "P0"}).json()
-        code, tokens = res["room"]["code"], [res["token"]]
+        res = self.client.post("/api/liar/rooms", json={"name": "P0"}, headers=login(100)).json()
+        code, tokens = res["room"]["code"], [login(100)]
         ids = [res["room"]["me"]]
         for i in range(1, n):
-            r = self.client.post(f"/api/liar/rooms/{code}/join", json={"name": f"P{i}"}).json()
-            tokens.append(r["token"]); ids.append(r["room"]["me"])
+            r = self.client.post(f"/api/liar/rooms/{code}/join", json={"name": f"P{i}"}, headers=login(100 + i)).json()
+            tokens.append(login(100 + i)); ids.append(r["room"]["me"])
         self.code, self.tok = code, dict(zip(ids, tokens))
         self.host = ids[0]
         self.ok(self.host, "category", category)
@@ -57,7 +65,7 @@ class LiarGameTests(unittest.TestCase):
 
     def do(self, pid, kind, value=""):
         return self.client.post(f"/api/liar/rooms/{self.code}/action", json={"type": kind, "value": value},
-                                headers={"X-Liar-Token": self.tok[pid]})
+                                headers=self.tok[pid])
 
     def ok(self, pid, kind, value=""):
         res = self.do(pid, kind, value)
@@ -65,7 +73,7 @@ class LiarGameTests(unittest.TestCase):
         return res.json().get("room")
 
     def view(self, pid):
-        return self.client.get(f"/api/liar/rooms/{self.code}", headers={"X-Liar-Token": self.tok[pid]})
+        return self.client.get(f"/api/liar/rooms/{self.code}", headers=self.tok[pid])
 
     def secret(self):
         c = sqlite3.connect(self.path)
@@ -77,6 +85,34 @@ class LiarGameTests(unittest.TestCase):
         self.ok(self.host, "open_vote")
         for pid in ids:
             self.ok(pid, "vote", target if pid != target else other)
+
+    # ---- 로그인
+    def test_login_is_required(self):
+        self.room()
+        base = f"/api/liar/rooms/{self.code}"
+        forged = {"Cookie": f"{auth.COOKIE_NAME}=100.9999999999.forged"}
+        for headers in ({}, forged):
+            self.assertEqual(self.client.post("/api/liar/rooms", json={"name": "A"}, headers=headers).status_code, 401)
+            self.assertEqual(self.client.post(base + "/join", json={"name": "A"}, headers=headers).status_code, 401)
+            self.assertEqual(self.client.get(base, headers=headers).status_code, 401)
+            self.assertEqual(self.client.post(base + "/action", json={"type": "start"}, headers=headers).status_code, 401)
+        self.assertEqual(self.client.get(base, headers=login(999)).status_code, 403)
+
+    def test_same_account_keeps_one_seat(self):
+        ids = self.room()
+        self.ok(self.host, "start")
+        again = self.client.post(f"/api/liar/rooms/{self.code}/join", json={"name": "다른이름"}, headers=login(101)).json()["room"]
+        self.assertEqual(again["me"], ids[1])
+        self.assertEqual([p["name"] for p in again["players"]], ["P0", "P1", "P2", "P3"])
+
+    def test_room_from_before_login_is_closed(self):
+        self.room()
+        c = sqlite3.connect(self.path)
+        state = json.loads(c.execute("SELECT state FROM liar_rooms").fetchone()[0])
+        for p in state["players"]:
+            p.pop("uid")
+        c.execute("UPDATE liar_rooms SET state=?", (json.dumps(state),)); c.commit(); c.close()
+        self.assertEqual(self.view(self.host).status_code, 404)
 
     # ---- 비밀 유지
     def test_only_own_card_is_sent(self):
@@ -92,8 +128,7 @@ class LiarGameTests(unittest.TestCase):
             else:
                 self.assertEqual(room["round"]["card"], {"role": "citizen", "word": rnd["word"]})
                 self.assertNotIn('"liar"', text)
-            for token in self.tok.values():
-                self.assertNotIn(token, text)
+            self.assertNotIn("uid", text)
 
     def test_fool_mode_does_not_tell_the_liar(self):
         ids = self.room(mode="fool")
@@ -191,18 +226,18 @@ class LiarGameTests(unittest.TestCase):
         for kind, value in (("start", ""), ("category", "과일"), ("mode", "fool"), ("kick", ids[0])):
             self.assertEqual(self.do(ids[1], kind, value).status_code, 403, kind)
         self.assertEqual(self.do(self.host, "category", "없는것").status_code, 400)
-        self.assertEqual(self.client.get(f"/api/liar/rooms/{self.code}").status_code, 403)
-        self.assertEqual(self.client.get("/api/liar/rooms/ZZZZZZ").status_code, 404)
-        dup = self.client.post(f"/api/liar/rooms/{self.code}/join", json={"name": " p0 "})
+        self.assertEqual(self.client.get(f"/api/liar/rooms/{self.code}").status_code, 401)
+        self.assertEqual(self.client.get("/api/liar/rooms/ZZZZZZ", headers=login(100)).status_code, 404)
+        dup = self.client.post(f"/api/liar/rooms/{self.code}/join", json={"name": " p0 "}, headers=login(500))
         self.assertEqual(dup.status_code, 409)
         self.assertEqual(self.do(ids[1], "vote", ids[0]).status_code, 409)
 
     def test_vote_rules_and_late_joiner(self):
         ids = self.room()
         self.ok(self.host, "start")
-        late = self.client.post(f"/api/liar/rooms/{self.code}/join", json={"name": "늦음"}).json()
+        late = self.client.post(f"/api/liar/rooms/{self.code}/join", json={"name": "늦음"}, headers=login(600)).json()
         self.assertIsNone(late["room"]["round"]["card"])
-        self.tok[late["room"]["me"]] = late["token"]
+        self.tok[late["room"]["me"]] = login(600)
         self.ok(self.host, "open_vote")
         self.assertEqual(self.do(late["room"]["me"], "vote", ids[0]).status_code, 403)
         self.assertEqual(self.do(ids[0], "vote", ids[0]).status_code, 400)
@@ -244,7 +279,7 @@ class LiarGameTests(unittest.TestCase):
     def test_poll_without_change_and_expiry(self):
         ids = self.room()
         v = self.view(ids[0]).json()["room"]["version"]
-        res = self.client.get(f"/api/liar/rooms/{self.code}?since={v}", headers={"X-Liar-Token": self.tok[ids[0]]}).json()
+        res = self.client.get(f"/api/liar/rooms/{self.code}?since={v}", headers=self.tok[ids[0]]).json()
         self.assertFalse(res["changed"])
         self.assertEqual(len(res["online"]), 4)
         c = sqlite3.connect(self.path)

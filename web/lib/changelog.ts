@@ -15,6 +15,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.63.1",
+    date: "2026-12-30",
+    type: "patch",
+    title: "라이어게임 로그인 연결",
+    pages: ["/liar"],
+    features: [
+      { category: "라이어게임", items: [
+        "디스코드로 로그인한 사람만 방을 만들고 참가할 수 있습니다.",
+        "닉네임이 계정 이름으로 자동으로 채워지고, 입장 전에 바꿀 수 있습니다.",
+        "새로고침하거나 다른 기기에서 열어도 같은 계정이면 있던 자리로 돌아옵니다.",
+      ] },
+    ],
+  },
+  {
     version: "4.63.0",
     date: "2026-12-30",
     type: "minor",

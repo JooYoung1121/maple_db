@@ -25,30 +25,33 @@ type Room = {
   category: string; mode: Mode; min_players: number;
   players: { id: string; name: string; playing: boolean; voted: boolean }[]; round: Round | null;
 };
-type Reply = { changed: boolean; room?: Room; online: string[]; host_away: boolean; token?: string };
+type Reply = { changed: boolean; room?: Room; online: string[]; host_away: boolean };
 
 class ApiError extends Error {
   constructor(message: string, readonly status: number) { super(message); }
 }
 
-async function call(path: string, token?: string, body?: unknown): Promise<Reply> {
+async function call(path: string, body?: unknown): Promise<Reply> {
   const res = await fetch(`${API}${path}`, {
     method: body === undefined ? "GET" : "POST",
-    headers: { ...(body === undefined ? {} : { "Content-Type": "application/json" }), ...(token ? { "X-Liar-Token": token } : {}) },
+    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
-    cache: "no-store",
+    cache: "no-store", credentials: "include",
   });
   const data = await res.json().catch(() => null);
   if (!res.ok) throw new ApiError(typeof data?.detail === "string" ? data.detail : "연결이 불안정합니다. 잠시 후 다시 시도해 주세요.", res.status);
   return data;
 }
 
-const store = {
-  get: (key: string) => { try { return localStorage.getItem(key); } catch { return null; } },
-  set: (key: string, value: string) => { try { localStorage.setItem(key, value); } catch { /* 저장소 차단 — 새로고침하면 다시 입장 */ } },
-  del: (key: string) => { try { localStorage.removeItem(key); } catch { /* 무시 */ } },
-};
-const tokenKey = (code: string) => `liar_token_${code}`;
+type Me = { name: string } | null;
+
+/** 로그인한 계정의 표시 이름. 로그인하지 않았으면 null. */
+async function fetchMe(): Promise<Me> {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ""}/api/auth/me`, { cache: "no-store", credentials: "include" });
+  if (!res.ok) throw new Error("auth");
+  const { user } = await res.json();
+  return user ? { name: String(user.display_name || "").trim().slice(0, 12) } : null;
+}
 
 const REASON: Record<string, string> = {
   tie: "표가 갈려 라이어를 지목하지 못했습니다.",
@@ -62,7 +65,8 @@ const REASON: Record<string, string> = {
 
 export default function LiarPage() {
   const [ready, setReady] = useState(false);
-  const [session, setSession] = useState<{ code: string; token: string } | null>(null);
+  const [me, setMe] = useState<Me>(null);
+  const [session, setSession] = useState<string | null>(null); // 들어가 있는 방 코드
   const [room, setRoom] = useState<Room | null>(null);
   const [online, setOnline] = useState<string[]>([]);
   const [hostAway, setHostAway] = useState(false);
@@ -71,6 +75,7 @@ export default function LiarPage() {
   const [name, setName] = useState("");
   const [codeInput, setCodeInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const version = useRef(0);
   const lock = useRef(false);
 
@@ -81,19 +86,30 @@ export default function LiarPage() {
   }, []);
 
   const exit = useCallback((message = "") => {
-    setSession(current => { if (current) store.del(tokenKey(current.code)); return null; });
-    setRoom(null); version.current = 0; setError(message);
+    setSession(null); setRoom(null); version.current = 0; setError(message);
     window.history.replaceState(null, "", "/liar");
   }, []);
 
-  useEffect(() => {
+  const load = useCallback(async () => {
+    setReady(false); setError("");
     const code = (new URLSearchParams(window.location.search).get("room") || "").toUpperCase().slice(0, 6);
-    setName(store.get("liar_name") || "");
     setCodeInput(code);
-    const token = code && store.get(tokenKey(code));
-    if (token) setSession({ code, token });
+    try {
+      const user = await fetchMe();
+      setMe(user); setName(user?.name || "");
+      if (user && code.length === 6) {
+        // 이미 참가 중인 방이면 있던 자리로 바로 돌아간다. 아니면 입장 화면을 보여 준다.
+        try { apply(await call(`/rooms/${code}`)); setSession(code); }
+        catch (e) {
+          if (!(e instanceof ApiError)) throw e;
+          if (e.status !== 403) setError(e.message);
+        }
+      }
+      setLoadFailed(false);
+    } catch { setLoadFailed(true); }
     setReady(true);
-  }, []);
+  }, [apply]);
+  useEffect(() => { load(); }, [load]);
 
   useEffect(() => {
     if (!session) return;
@@ -101,10 +117,11 @@ export default function LiarPage() {
     let timer: ReturnType<typeof setTimeout>;
     const tick = async () => {
       try {
-        const reply = await call(`/rooms/${session.code}?since=${version.current}`, session.token);
+        const reply = await call(`/rooms/${session}?since=${version.current}`);
         if (!stopped) apply(reply);
       } catch (e) {
         if (stopped) return;
+        if (e instanceof ApiError && e.status === 401) { setMe(null); exit(); return; }
         if (e instanceof ApiError && (e.status === 404 || e.status === 403)) {
           exit(e.status === 404 ? "방이 끝났거나 없는 방입니다." : "방에서 나왔습니다. 다시 하려면 입장해 주세요.");
           return;
@@ -125,20 +142,19 @@ export default function LiarPage() {
   };
 
   const enter = (code: string) => run(async () => {
-    const reply = await call(code ? `/rooms/${code}/join` : "/rooms", undefined, { name });
+    const reply = await call(code ? `/rooms/${code}/join` : "/rooms", { name });
     const joined = reply.room!.code;
-    store.set("liar_name", name.trim()); store.set(tokenKey(joined), reply.token!);
-    version.current = 0; apply(reply); setSession({ code: joined, token: reply.token! });
+    version.current = 0; apply(reply); setSession(joined); setCodeInput(joined);
     window.history.replaceState(null, "", `/liar?room=${joined}`);
   });
   const act = (type: string, value = "") => run(async () => {
     if (!session) return;
-    apply(await call(`/rooms/${session.code}/action`, session.token, { type, value }));
+    apply(await call(`/rooms/${session}/action`, { type, value }));
   });
   const leave = () => {
     if (!window.confirm("방에서 나갈까요?")) return;
     run(async () => {
-      if (session) await call(`/rooms/${session.code}/action`, session.token, { type: "leave" });
+      if (session) await call(`/rooms/${session}/action`, { type: "leave" });
       exit();
     });
   };
@@ -152,7 +168,21 @@ export default function LiarPage() {
     {offline && <p role="status" className="pixel-card p-3 text-sm text-dim">연결이 끊겨 다시 접속하는 중입니다…</p>}
     {!ready || (session && !room) ? <div className="pixel-panel p-12 text-center text-dim">불러오는 중…</div>
       : room ? <GameRoom room={room} online={online} hostAway={hostAway} busy={busy} act={act} leave={leave} />
+      : loadFailed ? <div className="pixel-panel space-y-4 p-8 text-center">
+        <p className="text-sm">연결이 불안정해 불러오지 못했습니다.</p>
+        <button type="button" onClick={load} className="pixel-btn min-h-11 px-5">다시 시도</button>
+      </div>
+      : !me ? <LoginNotice code={codeInput} />
       : <Entrance name={name} setName={setName} code={codeInput} setCode={setCodeInput} busy={busy} enter={enter} />}
+  </div>;
+}
+
+function LoginNotice({ code }: { code: string }) {
+  const next = code ? `/liar?room=${code}` : "/liar";
+  return <div className="pixel-panel space-y-4 p-8 text-center">
+    <p className="font-semibold">로그인하면 참가할 수 있습니다</p>
+    <p className="text-sm text-dim">{code ? "로그인을 마치면 초대받은 방의 입장 화면으로 돌아옵니다." : "닉네임은 계정에 등록된 이름으로 채워지고, 입장 전에 바꿀 수 있습니다."}</p>
+    <a href={`/api/auth/discord/login?next=${encodeURIComponent(next)}`} className="pixel-btn inline-flex min-h-11 items-center px-5">디스코드 로그인</a>
   </div>;
 }
 
@@ -166,6 +196,7 @@ function Entrance({ name, setName, code, setCode, busy, enter }: {
       <input value={name} onChange={e => setName(e.target.value)} maxLength={12} placeholder="방에서 쓸 이름" autoComplete="off"
         onKeyDown={e => { if (e.key === "Enter" && !e.nativeEvent.isComposing && canJoin) enter(code); }}
         className="pixel-input mt-2 block min-h-11 w-full px-3 text-base" />
+      <span className="mt-1 block text-xs font-normal text-dim">계정 이름으로 채워 두었습니다. 이 방에서만 쓸 이름으로 바꿔도 됩니다.</span>
     </label>
     <div className="grid gap-4 sm:grid-cols-2">
       <div className="pixel-card space-y-3 p-4">
