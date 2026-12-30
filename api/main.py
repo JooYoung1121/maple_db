@@ -65,6 +65,7 @@ from api.routes import data_edits
 from api.routes import mcp
 from api.routes import guild_settlements
 from api.routes import playground
+from api.routes import liar
 from api.routes import recruit_card
 from api.routes import ox_quiz
 from api.routes import analytics
@@ -468,6 +469,7 @@ app.include_router(mcp.router, prefix="/api")
 app.include_router(mcp.well_known)
 app.include_router(guild_settlements.router, prefix="/api")
 app.include_router(playground.router, prefix="/api")
+app.include_router(liar.router, prefix="/api")
 app.include_router(recruit_card.router, prefix="/api")
 app.include_router(ox_quiz.router, prefix="/api")
 app.include_router(og.router, prefix="/api")

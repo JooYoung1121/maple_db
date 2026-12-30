@@ -1,0 +1,418 @@
+"""라이어게임 — 방 코드로 모여 각자 기기에서 하는 추리 게임.
+
+- 제시어와 라이어는 서버만 알고, 응답에는 요청한 사람의 카드만 담는다 (_view 가 유일한 출구).
+  바보모드에서는 라이어도 자기 역할을 모르므로 응답 모양이 시민과 똑같아야 한다.
+- 참가자는 입장할 때 받은 토큰(X-Liar-Token)으로 구분한다. 로그인은 필요 없다.
+- 방 상태는 SQLite(liar_rooms)에 두어 배포로 재시작돼도 판이 이어진다. 마지막 조작 6시간 뒤 정리.
+"""
+from __future__ import annotations
+
+import json
+import random
+import re
+import secrets
+import time
+from collections import Counter
+from contextlib import contextmanager
+from typing import Optional
+
+from fastapi import APIRouter, Header, HTTPException
+from pydantic import BaseModel, Field
+
+from api.liar_words import CATEGORIES
+from crawler.db import get_connection
+
+router = APIRouter()
+
+ROOM_TTL = 6 * 3600
+MAX_ROOMS = 300
+MIN_PLAYERS, MAX_PLAYERS = 3, 20
+ONLINE_SECONDS = 12.0
+HOST_AWAY_SECONDS = 60.0  # 방장이 이만큼 안 보이면 다른 사람이 이어받을 수 있다
+RANDOM = "랜덤"
+CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+
+# 접속 표시는 단일 컨테이너 가정의 메모리 값
+_seen: dict[str, dict[str, float]] = {}
+
+
+def _conn():
+    conn = get_connection()
+    conn.execute("PRAGMA busy_timeout=5000")
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS liar_rooms (
+            code TEXT PRIMARY KEY,
+            state TEXT NOT NULL,
+            version INTEGER NOT NULL DEFAULT 1,
+            updated_at REAL NOT NULL
+        )"""
+    )
+    conn.commit()
+    return conn
+
+
+@contextmanager
+def _transaction():
+    """읽고 고쳐 쓰는 동안 다른 사람의 조작이 끼어들지 않게 쓰기 잠금을 먼저 잡는다."""
+    conn = _conn()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        yield conn
+        conn.commit()
+    except BaseException:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
+def _load(conn, code: str) -> tuple[dict, int]:
+    row = conn.execute(
+        "SELECT state, version FROM liar_rooms WHERE code=? AND updated_at>=?",
+        (code.upper(), time.time() - ROOM_TTL),
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="방을 찾을 수 없습니다. 코드를 다시 확인해 주세요.")
+    return json.loads(row[0]), row[1]
+
+
+def _save(conn, code: str, state: dict, version: int) -> int:
+    conn.execute(
+        "UPDATE liar_rooms SET state=?, version=?, updated_at=? WHERE code=?",
+        (json.dumps(state, ensure_ascii=False), version + 1, time.time(), code.upper()),
+    )
+    return version + 1
+
+
+def _bad(message: str, status: int = 400) -> HTTPException:
+    return HTTPException(status_code=status, detail=message)
+
+
+def _clean_name(raw: str) -> str:
+    name = re.sub(r"\s+", " ", raw).strip()[:12]
+    if not name:
+        raise _bad("닉네임을 입력해 주세요.")
+    return name
+
+
+def _norm(text: str) -> str:
+    return re.sub(r"[\W_]+", "", text).lower()
+
+
+def _new_player(name: str) -> dict:
+    return {"id": secrets.token_hex(4), "token": secrets.token_urlsafe(18), "name": name}
+
+
+def _player(state: dict, token: Optional[str]) -> dict:
+    for p in state["players"]:
+        if token and secrets.compare_digest(p["token"].encode(), token.encode()):
+            return p
+    raise _bad("이 방의 참가자가 아닙니다. 다시 입장해 주세요.", 403)
+
+
+def _touch(code: str, pid: str) -> None:
+    _seen.setdefault(code, {})[pid] = time.time()
+
+
+def _away(code: str, pid: str) -> float:
+    now = time.time()
+    # 재시작 직후처럼 기록이 없으면 지금부터 센다
+    return now - _seen.setdefault(code, {}).setdefault(pid, now)
+
+
+# ---------------------------------------------------------------- 진행
+
+def _start(state: dict) -> None:
+    if len(state["players"]) < MIN_PLAYERS:
+        raise _bad(f"{MIN_PLAYERS}명 이상 모이면 시작할 수 있습니다.")
+    category = state["category"]
+    if category == RANDOM:
+        category = random.choice(list(CATEGORIES))
+    used = state.setdefault("used", [])
+    pool = [w for w in CATEGORIES[category] if w not in used]
+    if len(pool) < 2:
+        state["used"] = used = [w for w in used if w not in CATEGORIES[category]]
+        pool = list(CATEGORIES[category])
+    word, fake = random.sample(pool, 2)
+    used.append(word)
+    order = [p["id"] for p in state["players"]]
+    random.shuffle(order)
+    state["phase"] = "talk"
+    state["round"] = {
+        "no": (state.get("round") or {}).get("no", 0) + 1,
+        "mode": state["mode"], "category": category, "word": word,
+        "fake": fake if state["mode"] == "fool" else None,
+        "liar": random.choice(order), "order": order, "turn": 0, "lap": 1,
+        "hints": [], "votes": {}, "suspect": None, "guess": None, "winner": None, "reason": None,
+        "names": {p["id"]: p["name"] for p in state["players"]},
+    }
+
+
+def _finish(state: dict, winner: Optional[str], reason: str) -> None:
+    state["phase"] = "result"
+    state["round"].update(winner=winner, reason=reason)
+
+
+def _tally(state: dict) -> None:
+    rnd = state["round"]
+    ranked = Counter(rnd["votes"].values()).most_common()
+    if not ranked or (len(ranked) > 1 and ranked[0][1] == ranked[1][1]):
+        _finish(state, "liar", "tie")
+        return
+    rnd["suspect"] = ranked[0][0]
+    if rnd["suspect"] != rnd["liar"]:
+        _finish(state, "liar", "wrong")
+    elif rnd["mode"] == "fool":
+        _finish(state, "citizen", "caught")
+    else:
+        state["phase"] = "guess"
+
+
+def _remove(state: dict, pid: str) -> None:
+    """나가거나 내보낸 사람을 뺀다. 진행 중인 판이 멈추지 않게 순서와 투표도 정리한다."""
+    state["players"] = [p for p in state["players"] if p["id"] != pid]
+    if state["players"] and state["host"] == pid:
+        state["host"] = state["players"][0]["id"]
+    rnd = state.get("round")
+    if not rnd or pid not in rnd["order"] or state["phase"] not in ("talk", "vote", "guess"):
+        return
+    if pid == rnd["liar"]:
+        _finish(state, None, "liar_left")
+        return
+    at = rnd["order"].index(pid)
+    rnd["order"].remove(pid)
+    if at < rnd["turn"]:
+        rnd["turn"] -= 1
+    if len(rnd["order"]) < MIN_PLAYERS and state["phase"] != "guess":
+        _finish(state, None, "short")
+        return
+    rnd["votes"] = {k: v for k, v in rnd["votes"].items() if pid not in (k, v)}
+    if state["phase"] == "vote" and len(rnd["votes"]) == len(rnd["order"]):
+        _tally(state)
+
+
+# ---------------------------------------------------------------- 응답
+
+def _view(state: dict, code: str, version: int, me: dict) -> dict:
+    rnd = state.get("round")
+    phase = state["phase"]
+    order = rnd["order"] if rnd else []
+    out = {
+        "code": code, "version": version, "phase": phase, "me": me["id"], "host": state["host"],
+        "category": state["category"], "mode": state["mode"], "min_players": MIN_PLAYERS,
+        "players": [{"id": p["id"], "name": p["name"], "playing": p["id"] in order,
+                     "voted": bool(rnd and p["id"] in rnd["votes"])} for p in state["players"]],
+        "round": None,
+    }
+    if not rnd or phase == "lobby":
+        return out
+    mine = None
+    if me["id"] in order:
+        is_liar = me["id"] == rnd["liar"]
+        if rnd["mode"] == "fool":
+            mine = {"role": "unknown", "word": rnd["fake"] if is_liar else rnd["word"]}
+        else:
+            mine = {"role": "liar" if is_liar else "citizen", "word": None if is_liar else rnd["word"]}
+    view = {
+        "no": rnd["no"], "mode": rnd["mode"], "category": rnd["category"], "order": order,
+        "turn": rnd["turn"], "lap": rnd["lap"], "hints": rnd["hints"], "names": rnd["names"],
+        "card": mine, "my_vote": rnd["votes"].get(me["id"]), "suspect": None, "result": None,
+    }
+    if phase in ("guess", "result"):
+        view["suspect"] = rnd["suspect"]
+        view["votes"] = rnd["votes"]
+    if phase == "result":
+        view["result"] = {k: rnd[k] for k in ("winner", "reason", "liar", "word", "fake", "guess")}
+    out["round"] = view
+    return out
+
+
+def _presence(state: dict, code: str) -> dict:
+    away = {p["id"]: _away(code, p["id"]) for p in state["players"]}
+    return {
+        "online": [pid for pid, sec in away.items() if sec < ONLINE_SECONDS],
+        "host_away": away.get(state["host"], 0) >= HOST_AWAY_SECONDS,
+    }
+
+
+def _reply(state: dict, code: str, version: int, me: dict) -> dict:
+    return {"changed": True, "room": _view(state, code, version, me), **_presence(state, code)}
+
+
+# ---------------------------------------------------------------- API
+
+class NameBody(BaseModel):
+    name: str = Field(max_length=40)
+
+
+class ActionBody(BaseModel):
+    type: str = Field(max_length=20)
+    value: str = Field(default="", max_length=60)
+
+
+@router.get("/liar/categories")
+def categories():
+    return {"random": RANDOM, "categories": list(CATEGORIES)}
+
+
+@router.post("/liar/rooms")
+def create_room(body: NameBody):
+    me = _new_player(_clean_name(body.name))
+    state = {"host": me["id"], "category": RANDOM, "mode": "normal", "phase": "lobby",
+             "players": [me], "round": None, "used": []}
+    with _transaction() as conn:
+        conn.execute("DELETE FROM liar_rooms WHERE updated_at<?", (time.time() - ROOM_TTL,))
+        live = {row[0] for row in conn.execute("SELECT code FROM liar_rooms")}
+        for gone in set(_seen) - live:
+            _seen.pop(gone, None)
+        if len(live) >= MAX_ROOMS:
+            raise _bad("지금은 방이 너무 많습니다. 잠시 후 다시 시도해 주세요.", 503)
+        code = ""
+        while not code or code in live:
+            code = "".join(secrets.choice(CODE_ALPHABET) for _ in range(6))
+        conn.execute("INSERT INTO liar_rooms(code, state, version, updated_at) VALUES(?,?,1,?)",
+                     (code, json.dumps(state, ensure_ascii=False), time.time()))
+    _touch(code, me["id"])
+    return {"token": me["token"], **_reply(state, code, 1, me)}
+
+
+@router.post("/liar/rooms/{code}/join")
+def join_room(code: str, body: NameBody):
+    code = code.upper()
+    name = _clean_name(body.name)
+    with _transaction() as conn:
+        state, version = _load(conn, code)
+        if len(state["players"]) >= MAX_PLAYERS:
+            raise _bad(f"방이 가득 찼습니다. 최대 {MAX_PLAYERS}명입니다.", 409)
+        if any(p["name"].lower() == name.lower() for p in state["players"]):
+            raise _bad("같은 닉네임이 이미 있습니다. 다른 이름을 써 주세요.", 409)
+        me = _new_player(name)
+        state["players"].append(me)
+        version = _save(conn, code, state, version)
+    _touch(code, me["id"])
+    return {"token": me["token"], **_reply(state, code, version, me)}
+
+
+@router.get("/liar/rooms/{code}")
+def get_room(code: str, since: int = 0, x_liar_token: Optional[str] = Header(default=None)):
+    code = code.upper()
+    conn = _conn()
+    try:
+        state, version = _load(conn, code)
+    finally:
+        conn.close()
+    me = _player(state, x_liar_token)
+    _touch(code, me["id"])
+    if since == version:
+        return {"changed": False, **_presence(state, code)}
+    return _reply(state, code, version, me)
+
+
+@router.post("/liar/rooms/{code}/action")
+def act(code: str, body: ActionBody, x_liar_token: Optional[str] = Header(default=None)):
+    code = code.upper()
+    kind, value = body.type, body.value.strip()
+    with _transaction() as conn:
+        state, version = _load(conn, code)
+        me = _player(state, x_liar_token)
+        _touch(code, me["id"])
+        phase, rnd = state["phase"], state.get("round")
+        host = state["host"] == me["id"]
+
+        def need(*phases: str) -> None:
+            if phase not in phases:
+                raise _bad("이미 다음 단계로 넘어갔습니다.", 409)
+
+        def need_host() -> None:
+            if not host:
+                raise _bad("방장만 할 수 있습니다.", 403)
+
+        if kind == "leave":
+            _remove(state, me["id"])
+            if state["players"]:
+                _save(conn, code, state, version)
+            else:
+                conn.execute("DELETE FROM liar_rooms WHERE code=?", (code,))
+                _seen.pop(code, None)
+            return {"left": True}
+        if kind == "claim_host":
+            if _away(code, state["host"]) < HOST_AWAY_SECONDS:
+                raise _bad("방장이 아직 접속해 있습니다.", 409)
+            state["host"] = me["id"]
+        elif kind == "kick":
+            need_host()
+            if value == me["id"] or not any(p["id"] == value for p in state["players"]):
+                raise _bad("내보낼 사람을 찾을 수 없습니다.")
+            _remove(state, value)
+        elif kind == "category":
+            need_host(); need("lobby")
+            if value != RANDOM and value not in CATEGORIES:
+                raise _bad("없는 카테고리입니다.")
+            state["category"] = value
+        elif kind == "mode":
+            need_host(); need("lobby")
+            if value not in ("normal", "fool"):
+                raise _bad("없는 모드입니다.")
+            state["mode"] = value
+        elif kind == "start":
+            need_host(); need("lobby", "result")
+            _start(state)
+        elif kind == "lobby":
+            need_host(); need("result")
+            state["phase"] = "lobby"
+        elif kind in ("hint", "skip"):
+            need("talk")
+            if rnd["turn"] >= len(rnd["order"]):
+                raise _bad("모두 설명을 마쳤습니다.", 409)
+            speaker = rnd["order"][rnd["turn"]]
+            if kind == "skip":
+                need_host()
+                if value != speaker:  # 화면이 늦은 방장이 엉뚱한 사람을 넘기지 않게
+                    raise _bad("이미 다음 차례로 넘어갔습니다.", 409)
+                rnd["hints"].append({"id": speaker, "lap": rnd["lap"], "text": "", "skipped": True})
+            else:
+                if speaker != me["id"]:
+                    raise _bad("아직 내 차례가 아닙니다.", 409)
+                own = rnd["word"] if me["id"] != rnd["liar"] else rnd["fake"]
+                if own and _norm(own) in _norm(value):
+                    raise _bad("제시어를 그대로 쓰면 안 됩니다. 돌려서 설명해 주세요.")
+                rnd["hints"].append({"id": speaker, "lap": rnd["lap"], "text": value, "skipped": False})
+            rnd["turn"] += 1
+        elif kind == "lap":
+            need_host(); need("talk")
+            if rnd["turn"] < len(rnd["order"]):
+                raise _bad("이번 바퀴가 아직 끝나지 않았습니다.", 409)
+            rnd["turn"], rnd["lap"] = 0, rnd["lap"] + 1
+        elif kind == "open_vote":
+            need_host(); need("talk")
+            state["phase"] = "vote"
+        elif kind == "vote":
+            need("vote")
+            if me["id"] not in rnd["order"]:
+                raise _bad("이번 판 참가자만 투표할 수 있습니다.", 403)
+            if value not in rnd["order"] or value == me["id"]:
+                raise _bad("나를 뺀 참가자 중에서 골라 주세요.")
+            rnd["votes"][me["id"]] = value
+            if len(rnd["votes"]) == len(rnd["order"]):
+                _tally(state)
+        elif kind == "close_vote":
+            need_host(); need("vote")
+            if not rnd["votes"]:
+                raise _bad("아직 아무도 투표하지 않았습니다.", 409)
+            _tally(state)
+        elif kind == "guess":
+            need("guess")
+            if me["id"] != rnd["liar"]:
+                raise _bad("라이어만 정답을 말할 수 있습니다.", 403)
+            if not _norm(value):
+                raise _bad("정답을 입력해 주세요.")
+            rnd["guess"] = value
+            right = _norm(value) == _norm(rnd["word"])
+            _finish(state, "liar" if right else "citizen", "guessed" if right else "missed")
+        elif kind == "close_guess":
+            need_host(); need("guess")
+            _finish(state, "citizen", "missed")
+        else:
+            raise _bad("알 수 없는 조작입니다.")
+        version = _save(conn, code, state, version)
+    return _reply(state, code, version, me)

@@ -15,6 +15,21 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.63.0",
+    date: "2026-12-30",
+    type: "minor",
+    title: "라이어게임",
+    pages: ["/liar", "/playground"],
+    features: [
+      { category: "라이어게임", items: [
+        "방 코드나 링크로 모여 각자 휴대폰과 PC에서 라이어게임을 할 수 있습니다. 3명부터 20명까지, 로그인 없이 참가합니다.",
+        "음식, 장소, 영화, 아이돌, 게임 등 카테고리 21개에서 고르거나 전체 랜덤으로 시작합니다. 메이플 카테고리도 있습니다.",
+        "바보모드에서는 라이어가 다른 단어를 받고, 자기가 라이어인 줄 모릅니다.",
+        "설명 차례, 투표, 라이어의 마지막 정답 맞히기까지 화면에서 진행합니다.",
+      ] },
+    ],
+  },
+  {
     version: "4.62.0",
     date: "2026-12-28",
     type: "minor",

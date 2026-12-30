@@ -593,6 +593,19 @@
   "keywords": []
  },
  {
+  "href": "/liar",
+  "label": "라이어게임",
+  "homeLabel": null,
+  "description": "제시어를 모르는 한 명 찾기 · 방 코드로 3~20명",
+  "keywords": [
+   "라이어",
+   "바보 라이어",
+   "바보모드",
+   "파티 게임",
+   "제시어"
+  ]
+ },
+ {
   "href": "/lotto",
   "label": "로또",
   "homeLabel": null,
