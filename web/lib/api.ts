@@ -529,6 +529,8 @@ export async function getDiscordStatus() {
     chat_channel_ok?: boolean;
     chat_channel_error?: string;
     chat_channel_help?: string;
+    liar_channel_name?: string;
+    liar_channel_help?: string;
   }>(`/api/discord/status`);
 }
 

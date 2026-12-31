@@ -19,6 +19,7 @@ ALLOWED_KEYS = {
     "mention_role_id",
     "chat_enabled",
     "chat_channel_id",
+    "liar_channel_id",
     "web_search_enabled",
     "memory_enabled",
     "ai_user_daily_limit",
@@ -81,6 +82,12 @@ async def discord_status():
                 result["chat_channel_error"] = str(e)
                 result["chat_channel_help"] = _explain_channel_error(e)
                 result["chat_channel_ok"] = False
+        liar_ch_id = bot.get_setting("liar_channel_id")
+        if liar_ch_id:
+            try:
+                result["liar_channel_name"] = (await bot.fetch_channel(int(liar_ch_id))).name
+            except Exception as e:
+                result["liar_channel_help"] = _explain_channel_error(e)
     return result
 
 
@@ -103,6 +110,7 @@ class SettingsUpdate(BaseModel):
     mention_role_id: Optional[str] = None
     chat_enabled: Optional[str] = None
     chat_channel_id: Optional[str] = None
+    liar_channel_id: Optional[str] = None
     web_search_enabled: Optional[str] = None
     memory_enabled: Optional[str] = None
     ai_user_daily_limit: Optional[str] = None

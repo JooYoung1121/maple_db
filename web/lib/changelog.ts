@@ -15,6 +15,24 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.64.0",
+    date: "2026-12-31",
+    type: "minor",
+    title: "디스코드 알림 — 개인 DM · 라이어게임 모집",
+    pages: ["/me", "/liar"],
+    features: [
+      { category: "마이페이지", items: [
+        "길드 공지·이벤트, 공홈 소식, 주간 메랜, 라이어게임 모집·시작 알림을 디스코드 DM으로 받을 수 있습니다. 기본은 모두 꺼져 있고 원하는 것만 켭니다.",
+      ] },
+      { category: "라이어게임", items: [
+        "방장이 디스코드 채널에 모집을 알릴 수 있습니다. 참가자와 진행 상태가 바뀌면 올린 카드도 바뀝니다.",
+      ] },
+      { category: "수정", items: [
+        "길드 공지와 이벤트를 올려도 디스코드 채널에 알림이 가지 않던 문제를 고쳤습니다.",
+      ] },
+    ],
+  },
+  {
     version: "4.63.1",
     date: "2026-12-30",
     type: "patch",

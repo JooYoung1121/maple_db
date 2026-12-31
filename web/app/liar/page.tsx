@@ -23,7 +23,7 @@ type Mode = "normal" | "fool";
 type Room = {
   code: string; version: number; phase: "lobby" | "talk" | "vote" | "guess" | "result"; me: string; host: string;
   category: string; mode: Mode; min_players: number;
-  players: { id: string; name: string; playing: boolean; voted: boolean }[]; round: Round | null;
+  recruit: "off" | "ready" | "sent"; players: { id: string; name: string; playing: boolean; voted: boolean }[]; round: Round | null;
 };
 type Reply = { changed: boolean; room?: Room; online: string[]; host_away: boolean };
 
@@ -151,6 +151,9 @@ export default function LiarPage() {
     if (!session) return;
     apply(await call(`/rooms/${session}/action`, { type, value }));
   });
+  const recruit = () => run(async () => {
+    if (session) apply(await call(`/rooms/${session}/recruit`, {}));
+  });
   const leave = () => {
     if (!window.confirm("방에서 나갈까요?")) return;
     run(async () => {
@@ -167,7 +170,7 @@ export default function LiarPage() {
     {error && <p role="alert" className="pixel-card border-red-500 p-3 text-sm">{error}</p>}
     {offline && <p role="status" className="pixel-card p-3 text-sm text-dim">연결이 끊겨 다시 접속하는 중입니다…</p>}
     {!ready || (session && !room) ? <div className="pixel-panel p-12 text-center text-dim">불러오는 중…</div>
-      : room ? <GameRoom room={room} online={online} hostAway={hostAway} busy={busy} act={act} leave={leave} />
+      : room ? <GameRoom room={room} online={online} hostAway={hostAway} busy={busy} act={act} recruit={recruit} leave={leave} />
       : loadFailed ? <div className="pixel-panel space-y-4 p-8 text-center">
         <p className="text-sm">연결이 불안정해 불러오지 못했습니다.</p>
         <button type="button" onClick={load} className="pixel-btn min-h-11 px-5">다시 시도</button>
@@ -219,8 +222,8 @@ function Entrance({ name, setName, code, setCode, busy, enter }: {
 
 type Act = (type: string, value?: string) => void;
 
-function GameRoom({ room, online, hostAway, busy, act, leave }: {
-  room: Room; online: string[]; hostAway: boolean; busy: boolean; act: Act; leave: () => void;
+function GameRoom({ room, online, hostAway, busy, act, recruit, leave }: {
+  room: Room; online: string[]; hostAway: boolean; busy: boolean; act: Act; recruit: () => void; leave: () => void;
 }) {
   const isHost = room.me === room.host;
   const round = room.round;
@@ -228,6 +231,8 @@ function GameRoom({ room, online, hostAway, busy, act, leave }: {
     <div className="flex flex-wrap items-center gap-2">
       <span className="pixel-card px-3 py-2 font-pixel tracking-widest">{room.code}</span>
       <InviteButton code={room.code} />
+      {isHost && room.recruit === "ready" && <button type="button" onClick={recruit} disabled={busy} className="pixel-btn min-h-11 px-3 text-sm disabled:opacity-50">디스코드에 모집 알리기</button>}
+      {room.recruit === "sent" && <span className="px-1 text-sm text-dim">디스코드에 알렸습니다</span>}
       <button type="button" onClick={leave} disabled={busy} className="ml-auto min-h-11 px-3 text-sm text-dim underline">나가기</button>
     </div>
     {hostAway && !isHost && <div className="pixel-card flex flex-wrap items-center gap-3 p-3 text-sm">

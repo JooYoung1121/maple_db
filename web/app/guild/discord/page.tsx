@@ -52,6 +52,9 @@ export default function DiscordBotPage() {
   const [notifyGuildPost, setNotifyGuildPost] = useState(true);
   const [notifyWeeklyNews, setNotifyWeeklyNews] = useState(true);
   const [weeklyReminderChannelId, setWeeklyReminderChannelId] = useState("");
+  const [liarChannelId, setLiarChannelId] = useState("");
+  const [liarChannelName, setLiarChannelName] = useState("");
+  const [liarChannelHelp, setLiarChannelHelp] = useState("");
   const [mentionType, setMentionType] = useState("none");
   const [mentionRoleId, setMentionRoleId] = useState("");
   const [settingsSaved, setSettingsSaved] = useState(false);
@@ -85,6 +88,8 @@ export default function DiscordBotPage() {
         );
         setChatChannelError(d.chat_channel_error ?? null);
         setChatChannelHelp(d.chat_channel_help ?? null);
+        setLiarChannelName(d.liar_channel_name ?? "");
+        setLiarChannelHelp(d.liar_channel_help ?? "");
       })
       .catch(() => {});
   }, []);
@@ -120,6 +125,7 @@ export default function DiscordBotPage() {
       setNotifyGuildPost(s.notify_guild_post === "true");
       setNotifyWeeklyNews(s.notify_weekly_news !== "false");
       setWeeklyReminderChannelId(s.weekly_reminder_channel_id ?? "");
+      setLiarChannelId(s.liar_channel_id ?? "");
       setMentionType(s.mention_type ?? "none");
       setMentionRoleId(s.mention_role_id ?? "");
       setAuthed(true);
@@ -145,6 +151,7 @@ export default function DiscordBotPage() {
           notify_guild_post: notifyGuildPost ? "true" : "false",
           notify_weekly_news: notifyWeeklyNews ? "true" : "false",
           weekly_reminder_channel_id: weeklyReminderChannelId,
+          liar_channel_id: liarChannelId.trim(),
           mention_type: mentionType,
           mention_role_id: mentionRoleId,
         },
@@ -528,6 +535,22 @@ export default function DiscordBotPage() {
               />
               <p className="mt-1 text-[11px] leading-5 text-dim">
                 일요일 저녁 &quot;발행 실행&quot; 리마인더만 이 채널로 갑니다. 새 호 발행 알림은 위 알림 채널로 전송됩니다.
+              </p>
+            </div>
+
+            <div>
+              <label htmlFor="liar-channel" className="block text-xs text-dim mb-1">라이어게임 모집 채널 ID</label>
+              <input
+                id="liar-channel"
+                type="text"
+                inputMode="numeric"
+                value={liarChannelId}
+                onChange={(e) => setLiarChannelId(e.target.value)}
+                placeholder="비워두면 모집 알리기 버튼이 나오지 않음"
+                className="pixel-input w-full px-3 py-2 text-sm font-mono"
+              />
+              <p className={`mt-1 text-[11px] leading-5 ${liarChannelHelp ? "text-red-500" : "text-dim"}`}>
+                {liarChannelHelp || (liarChannelName ? `연결됨: ${liarChannelName}` : "방장이 모집을 알리면 이 채널에 카드가 올라가고, 참가 인원이 바뀔 때마다 그 카드가 고쳐집니다.")}
               </p>
             </div>
 

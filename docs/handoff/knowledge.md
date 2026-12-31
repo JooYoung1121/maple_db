@@ -694,3 +694,9 @@ v4.10.0·v4.10.1 모두 머지·태그·릴리즈·배포 검증 완료 (2026-10
 - 시드의 커뮤니티 실측(`drop_rate_source='community'`) 드롭은 제안으로 바꾸거나 지울 수 없다.
 - MCP 주소는 `{사이트}/api/mcp`, 로그인은 `api/mcp_auth.py`(OAuth 2.1 · PKCE · 토큰은 해시만 저장). 도구는 조회와 제안뿐이고 승인 도구는 일부러 두지 않았다.
 - 새 AI 앱을 받으려면 `mcp_auth.REDIRECT_HOSTS` 에 그 앱의 돌아갈 호스트를 더한다.
+
+## 디스코드 알림 (v4.64.0)
+- 개인 DM은 `api/notify.py`. 항목은 `TOPICS`, 켠 사람은 `notify_prefs`(**유저 데이터 테이블**, `SEED_TABLES`에 넣지 않는다). 새 알림은 `TOPICS`에 더하고 일이 생긴 곳에서 `notify.dm(...)`을 부른다.
+- 일반 `def` 라우트에는 이벤트 루프가 없어 `asyncio.create_task`가 실패한다(길드 공지·이벤트 채널 알림이 이 때문에 나가지 않았다). 봇에게 시킬 일은 `notify.spawn`으로 넘긴다.
+- `/guild/events`는 비로그인도 등록할 수 있어 길드원이 만든 이벤트만 디스코드로 알린다.
+- 라이어게임 모집 카드는 `bot_settings.liar_channel_id`(관리자 → 디스코드 봇)를 정해야 쓸 수 있다. 카드 하나를 계속 고치고, 5분마다 `card_job`이 빈 방·닫힌 방을 반영한다.

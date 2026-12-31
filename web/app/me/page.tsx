@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ALL_SITE_FEATURES, SITE_SECTIONS } from "@/lib/siteFeatures";
+import NotificationSettings from "./NotificationSettings";
 import { JOB_BRANCHES, subJobsFor } from "@/lib/jobs";
 import {
   DEFAULT_MY_MAPLE_PROFILE,
@@ -395,11 +396,7 @@ export default function MyPage() {
         ) : <p className="text-sm text-dim">기능을 둘러보면 여기에 최근 경로가 모입니다.</p>}
       </section>
 
-      {/* 알림 설정 예고 */}
-      <div className="pixel-card p-4 border-dashed">
-        <p className="font-pixel font-bold text-sm">🔔 알림 설정</p>
-        <p className="text-xs text-dim mt-1">준비 중 — 새 주간 메랜·공지 디스코드 알림</p>
-      </div>
+      {user && <NotificationSettings />}
     </div>
   );
 }
