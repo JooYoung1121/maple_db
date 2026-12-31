@@ -13,6 +13,7 @@ from typing import Optional
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
+from api import notify
 from api.admin_auth import is_admin
 from crawler.db import get_connection
 
@@ -164,17 +165,9 @@ def create_event(body: EventCreate, request: Request):
     finally:
         conn.close()
 
-    # 디스코드 알림 (실패해도 이벤트 생성은 유지)
-    try:
-        import asyncio
-
-        from api.discord_bot import get_bot
-
-        bot = get_bot()
-        if bot and bot.is_ready():
-            asyncio.create_task(bot.send_guild_post_embed("event", f"[이벤트 모집] {title}", author))
-    except Exception:
-        pass
+    # 로그인 없이도 등록할 수 있는 화면이라, 길드원이 연 이벤트만 디스코드로 알린다
+    if notify.is_guild_member(uid):
+        notify.announce_guild("event", title, author, "/guild/events")
     return result
 
 
@@ -381,18 +374,9 @@ def draw_event(event_id: int, body: DrawBody, request: Request):
     finally:
         conn.close()
 
-    try:
-        import asyncio
-
-        from api.discord_bot import get_bot
-
-        bot = get_bot()
-        if bot and bot.is_ready():
-            asyncio.create_task(bot.send_guild_post_embed(
-                "event", f"[추첨 결과] {row['title']} → {', '.join(winners)}", row["author"]
-            ))
-    except Exception:
-        pass
+    if notify.is_guild_member(row["user_id"]):
+        text = f"[추첨 결과] {row['title']} → {', '.join(winners)}"[:250]
+        notify.spawn(lambda bot: bot.send_guild_post_embed("event", text, row["author"]))
     return {"ok": True, "result": result}
 
 

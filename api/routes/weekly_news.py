@@ -16,6 +16,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import Response
 from pydantic import BaseModel
 
+from api import notify
 from crawler.db import get_connection
 from crawler.weekly_material import updated_official_posts
 from crawler.observability import crawl_status
@@ -386,6 +387,8 @@ async def create_issue(body: IssueUpsert, request: Request):
     finally:
         conn.close()
     if should_notify:
+        notify.dm("weekly", {"title": f"🗞️ 주간 메랜 제{issue_no}호", "text": notify.plain(body.title),
+                             "url": notify.site_url(f"/weekly/{issue_no}"), "button": "읽으러 가기"})
         await _notify_published(request, issue_no, body.title)
     return {"ok": True, "issue_no": issue_no}
 

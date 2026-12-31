@@ -66,11 +66,13 @@ from api.routes import mcp
 from api.routes import guild_settlements
 from api.routes import playground
 from api.routes import liar
+from api.routes import notifications
 from api.routes import recruit_card
 from api.routes import ox_quiz
 from api.routes import analytics
 from api.routes import route_finder
 from api.discord_bot import start_bot, get_bot
+from api import notify
 
 
 def _env_bool(name: str, default: bool) -> bool:
@@ -125,6 +127,12 @@ async def _maple_land_crawl_job():
                             )
                     except Exception as ke:
                         print(f"[kakao-bot] 알림 큐 적재 오류: {ke}")
+                    # 개인 DM 알림 — 빈 DB 를 처음 채울 때는 보내지 않는다
+                    if existing_ids:
+                        try:
+                            notify.announce_official(new_posts)
+                        except Exception as ne:
+                            print(f"[notify] 공홈 알림 오류: {ne}")
                     # 디스코드 알림
                     bot = get_bot()
                     if bot and bot.is_ready():
@@ -383,8 +391,10 @@ async def lifespan(app: FastAPI):
         print("[scheduler] channel video crawler disabled")
     bot_task = asyncio.create_task(start_bot())
     backup_task = asyncio.create_task(_user_backup_job())
+    liar_card_task = asyncio.create_task(liar.card_job())
     yield
     backup_task.cancel()
+    liar_card_task.cancel()
     if crawl_task:
         crawl_task.cancel()
     if community_task:
@@ -438,6 +448,7 @@ app.include_router(guild_members.router, prefix="/api")
 app.include_router(guild_boss.router, prefix="/api")
 app.include_router(fee_records.router, prefix="/api")
 app.include_router(discord_admin.router, prefix="/api")
+app.include_router(notifications.router, prefix="/api")
 app.include_router(free_board.router, prefix="/api")
 app.include_router(info_board.router, prefix="/api")
 app.include_router(itemchart.router, prefix="/api")

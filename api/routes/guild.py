@@ -1,5 +1,4 @@
 """추억길드 전용 게시판 API"""
-import asyncio
 from datetime import datetime, timezone, timedelta
 from fastapi import APIRouter, Query, HTTPException, Request
 from pydantic import BaseModel
@@ -7,7 +6,7 @@ from typing import Optional
 
 from api.admin_auth import require_admin
 from crawler.db import get_connection
-from api.discord_bot import get_bot
+from api import notify
 
 router = APIRouter()
 KST = timezone(timedelta(hours=9))
@@ -66,14 +65,7 @@ def create_guild_post(body: GuildPostCreate, request: Request):
         conn.commit()
         new_id = cur.lastrowid
         conn.close()
-        # 디스코드 봇 알림
-        bot = get_bot()
-        if bot and bot.is_ready():
-            asyncio.create_task(
-                bot.send_guild_post_embed(
-                    body.post_type, body.title, body.author or "추억길드"
-                )
-            )
+        notify.announce_guild(body.post_type, body.title.strip(), body.author or "추억길드", "/guild")
         return {"id": new_id, "post_type": body.post_type, "title": body.title}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
